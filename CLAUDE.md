@@ -40,7 +40,7 @@ npx electron-builder build --win nsis --x64
 - **`src/shared/physics/PhysicsEngine.ts`**: 6-DoF rigid body mechanics engine with RK4 integration, aerodynamic drag, Magnus spin force, and non-linear impulse bouncing.
 - **`src/shared/physics/TeleopController.ts`**: WASD translation and QE turning teleop driver controller for real-time code testing. (Not used by the app; the Drive Sim tab has its own input handling.)
 - **`src/shared/physics/ShotLaunch.ts` / `ShotErrorModel.ts` / `ShotLab.ts`**: shooter launch state + spin modes, the 13-source shot error model with Monte Carlo + error budget, and the Shot Lab runner/log writer (`/SolversSim/ShotLab`).
-- **`src/shared/physics/DriveSim.ts` / `DriveShooting.ts`**: drivetrain physics (mecanum/swerve/tank wheel limits, traction, battery sag + drain, walls, HIVE-leg collisions) and shooting on the move. Drive Sim's "Live 3D view" records and drives the timeline like a live robot (`window.selection.setLiveConnected`) and opens a 3D Field in a satellite window (`Tabs.addTabInSatellite`).
+- **`src/shared/physics/DriveSim.ts` / `DriveShooting.ts`**: drivetrain physics (mecanum/swerve/tank wheel limits, traction, battery sag + drain, walls, HIVE-leg collisions) and shooting on the move. Drive Sim's 3D display records and drives the timeline like a live robot (`window.selection.setLiveConnected`), see **Drive Sim = the auto sim's field** below.
 - **`src/shared/physics/ShotCalibration.ts`**: fits restitution (drop test) and drag coefficient (measured shots) for the Shot Lab "Calibrate game piece" section; fits are stored per piece in `ShotLabConfig.calibration`.
 - **CELL mouths** (`GamePresets.cellMouth`): a BIOBUZZ CELL is scored only through its tilted mouth (geometry from the robot repo's Constants: pivot 43.95 in, 30° tilt). `PhysicsEngine` counts a hit when the piece crosses the mouth plane inward inside its rectangle; `ShotLab.placeRobotForCell` keeps the robot on the mouth side.
 - **Auto Check tab** (`src/shared/physics/AutoShotCheck.ts`, `src/hub/autoShotExtract.ts`, `AutoCheckController`/`AutoCheckRenderer`): when a robot-sim log opens, it pulls each launch out of the log (`RealOutputs/Sim/Launch/count` + `Field/Pollen` tracks) and re-flies it in SolversScope physics three ways: no spin, with Magnus spin, and Monte Carlo with every Shot Lab error source turned on. Results go to `/SolversSim/AutoCheck/*` and the Telemetry .md report.
@@ -127,8 +127,28 @@ SolversScope watches). Per-computer setup:
   bottom along the floor and up into the robot over 0.15 s, ending where `Field/HeldPollen` draws it, and the balls above glide down a slot.
   `/SolversSim/Anim/FlowerHeld` is the hold with that spot left out until the ball arrives (so it isn't drawn twice). While a roll or glide is in progress the copy is sampled every 5 ms (the log has 20 ms samples), and the roll is one curve that speeds up the whole way like a ball rolling downhill (`rollEase`), about 0.4 s long (it may overlap the next pickup's; the hold spots wait for each arrival, and a roll is cut short only if the robot launches first). `Field/Pollen` has no ball ids, so balls are found by position (FLOWER columns from the first
   frame; the taken ball is the lowest in the column the wedge faces). It only draws; the log's data is untouched.
-- **Drive Sim ammo:** `Intake.ts`: the robot holds at most 4 (G407), a shot uses one, a miss lands on the floor and is picked up by
-  driving over it (HUD chip, `/Held` log).
+- **Live score:** `src/hub/liveScore.ts` computes the AUTO score at the playhead for a robot-code sim log (HIVE TIP 20 from the
+  `Sim/Hive/{red,blue}Tips` counters, LEAVE 3 / PARK 5 from the robot pose against the wall and the alliance LOADING ZONE; Table 10-2).
+  `Field3dController.getCommand` adds `liveScore` to the command and `Field3dRenderer.updateScoreHud` draws the FTC-style scoreboard
+  (`div.field-3d-score` in `renderers.css`). Works per run under a merge prefix, so Multi Field panes each show their own.
+- **Drive Sim = the auto sim's field:** `DriveSimController` owns a hidden normal `Field3dController` whose sources come from the
+  3D Field tab of `www/layouts/biobuzz-sim.json` (`loadLayoutTab` / `applyFieldState`), with `RealOutputs/Field/*` remapped to
+  `/SolversSim/Drive/Field/*` (Pose keeps `/SolversSim/Drive/Pose`). So the field (`TIPPING_FIELD_ID` when installed), robot CAD,
+  HIVE models and graphics level are the auto sim's own; `DriveSimRenderer` hosts a normal `Field3dRenderer` (from the `renderer3`
+  template) plus a DOM HUD. Displaying 3D auto-starts recording + the live clock (deferred with `setTimeout`, stopped by a watchdog
+  when the tab stops asking for frames, and skipped when a robot already owns the live connection). The moving parts are
+  `src/shared/physics/TeleopWorld.ts`, a port of the robot repo's `BioBuzzField`/`BioBuzzSim` numbers (HIVE bar torque model, FLOWER
+  stacks, GARDEN POLLEN, 3 NECTAR per up CELL, intake mouth + pollinator wedge geometry, held queue). `npm run test:sim` checks the same
+  tuning the Java test does (8 POLLEN tip a HIVE, 7 don't, 3 NECTAR + 3 POLLEN do). A hit shot glides in from the mouth and becomes a piece in the CELL that weighs the
+  bar; when the bar tips, pieces in the CELL that swings down roll out of its mouth (`rollPieces`), fall (`updateLoose`) and rest on the
+  floor. All loose pieces run through `src/shared/physics/PiecePhysics.ts`, which copies SimLoop's `GamePiecePhysicsConfig` numbers (gravity,
+  floor/wall/obstacle restitution 0.55, ball-ball 0.68 with friction 0.6, robot 0.3, rolling decel 28 in/s^2, rest 2 in/s, 5 ms substeps, 3 contact
+  iterations): the robot's CAD chassis + floor wedges push balls (wedges are not solid while the intake is on and has room), balls collide with
+  each other, the walls and `BIOBUZZ.obstacles`. The HUD's controller light is `padIconSvg`/`padMessage` (DriveSimRenderer) fed by
+  `DriveSimController.updatePadStatus`. `BIOBUZZ.obstacles` are the robot's solids (both frame bars, the four FLOWER feet), from the robot repo's `BioBuzzField.world()`. `Log.putPose3d` writes the HIVE poses. Controls: keyboard (WASD, QE, Space shoot, Shift intake, X reverse) or the gamepad
+  bindings of FullTeleOp (LT intake, RT reverse, LB precise clear, Y fast clear, RB full speed else MIN_DRIVE_SPEED = 0.35). Not ported:
+  flywheel spin-up, turret park/goal lock, the operator gamepad, FLOWER roll animation, loose-piece bumping. `Intake.ts` is the old
+  2D intake (tests only).
 - **Auto Check tuning:** each shot also gets where it crosses the CELL mouth (with spin) and the exit speed that
   centers it (`centeringExitSpeed`), with its hit chance under match error ("Tune" column, "With tuned speeds" card).
 - **3D backdrop:** `src/shared/renderers/field3d/SolversArena.ts` (dome, lit floor, gold grid, fog in the theme
@@ -146,6 +166,10 @@ SolversScope watches). Per-computer setup:
 - **User guide:** `www/guide/guide.md` (the one copy; plain language for new members), shown in the app by
   `www/guide/index.html` (Help → How to Use SolversScope, F1; `open-guide` message with a section id, e.g. the
   Multi Field "?" opens `#compare`). Update it when a feature's buttons or wording change. `HOW_TO_USE.md` points to it.
+- **Camera POV tab:** `CameraPovController` (camera mount form in inches/degrees, presets, Sources panel wrapping a normal `Field3dController`,
+  filled once from the first 3D Field tab) + `CameraPovRenderer` (a `Field3dRenderer`). The controller adds `povCamera` to the 3D command;
+  `Field3dRendererImpl` then forces the fixed-camera branch and mounts the camera on `primaryRobotGroup` (robot frame, roll/pitch/yaw degrees,
+  pitch positive looks down). `TabType.CameraPov` (Alt+B) is in `SOLVERS_TAB_TYPES`; templates `controller18` / `renderer18` in `hub.html`.
 - **Keep it simple for new members:** prefer buttons that do the whole job (Choose run…, Compare Runs) over
   drag-and-drop, plain-language status text, and views that show results on open (Shot Lab runs once on open).
 - **Theme:** black and gold by default. "Match System" (the old default) also shows dark; only Preferences → Light

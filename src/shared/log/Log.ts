@@ -958,6 +958,32 @@ export default class Log {
     }
   }
 
+  /** Writes a 3D pose (translation + quaternion w, x, y, z) with the "Pose3d" structured type. */
+  putPose3d(key: string, timestamp: number, translation: Translation3d, quaternion: [number, number, number, number]) {
+    const translationKey = key + "/translation";
+    const rotationKey = key + "/rotation";
+    const quaternionKey = rotationKey + "/q";
+    this.putNumber(translationKey + "/x", timestamp, translation[0]);
+    this.putNumber(translationKey + "/y", timestamp, translation[1]);
+    this.putNumber(translationKey + "/z", timestamp, translation[2]);
+    (["w", "x", "y", "z"] as const).forEach((axis, i) =>
+      this.putNumber(quaternionKey + "/" + axis, timestamp, quaternion[i])
+    );
+    const types: [string, string][] = [
+      [key, "Pose3d"],
+      [translationKey, "Translation3d"],
+      [rotationKey, "Rotation3d"],
+      [quaternionKey, "Quaternion"]
+    ];
+    for (const [fieldKey, type] of types) {
+      if (fieldKey in this.fields) continue;
+      this.createBlankField(fieldKey, LoggableType.Empty);
+      this.setStructuredType(fieldKey, type);
+      if (fieldKey === key) this.setGeneratedParent(key);
+      this.processTimestamp(fieldKey, timestamp);
+    }
+  }
+
   /** Writes a translation array with the "Translation2d[]" structured type. */
   putTranslationArray(key: string, timestamp: number, translations: Translation2d[]) {
     if (!(key in this.fields)) {

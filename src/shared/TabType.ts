@@ -25,7 +25,8 @@ enum TabType {
   DriveSim,
   Telemetry,
   AutoCheck,
-  MultiField
+  MultiField,
+  CameraPov
 }
 
 export default TabType;
@@ -40,7 +41,8 @@ export const SOLVERS_TAB_TYPES = [
   TabType.DriveSim,
   TabType.Telemetry,
   TabType.AutoCheck,
-  TabType.MultiField
+  TabType.MultiField,
+  TabType.CameraPov
 ];
 
 /** Tab types offered in the New Tab menus (everything but Documentation; plain mode drops SolversScope's tabs). */
@@ -107,6 +109,8 @@ export function getDefaultTabTitle(type: TabType): string {
       return "Auto Check";
     case TabType.MultiField:
       return "Multisim";
+    case TabType.CameraPov:
+      return "Camera POV";
     default:
       return "";
   }
@@ -150,6 +154,8 @@ export function getTabIcon(type: TabType): string {
       return "✅";
     case TabType.MultiField:
       return "🧩";
+    case TabType.CameraPov:
+      return "🎥";
     default:
       return "";
   }
@@ -195,6 +201,8 @@ export function getTabAccelerator(type: TabType): string {
           return "U";
         case TabType.MultiField:
           return "N";
+        case TabType.CameraPov:
+          return "B";
         default:
           return "";
       }

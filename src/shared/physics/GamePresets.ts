@@ -98,6 +98,8 @@ export interface PresetObstacle {
   maxX: number;
   minY: number;
   maxY: number;
+  /** Height above the tiles (m). Pieces roll over a short bar but not a FLOWER foot. Default: taller than any piece. */
+  height?: number;
 }
 
 export interface GamePreset {
@@ -212,15 +214,50 @@ function flower(id: string, x: number, y: number): PresetTarget {
 const HALF = 72 * IN;
 const FLOWER_INSET = 3 * IN; // flowers hang on the perimeter wall; inset is an estimate
 
-// Frame base: 49.46 in wide (across, X) by 38.95 in deep (Y) (9.6.1); the A-frame feet are at its corners
-const FRAME_HX = (49.46 / 2) * IN;
-const FRAME_HY = (38.95 / 2) * IN;
-const LEG = 1.5 * IN;
+// HIVE frame base bars and FLOWER feet: the solid parts a robot can't drive through, from the robot repo's BioBuzzField
+// (FRAME_BAR_IN/OUT, FRAME_FOOT_Y, FLOWER_ALONG, FLOWER_FOOT_*). The frame is two floor bars joined by sloped legs and a
+// crossbar high overhead, so a robot can drive between the bars (under the HIVEs) but not across them.
+const FRAME_BAR_IN = 24 * IN;
+const FRAME_BAR_OUT = 25 * IN;
+const FRAME_FOOT_Y = 19.4 * IN;
+const FRAME_HX = FRAME_BAR_IN;
+const FRAME_HY = FRAME_FOOT_Y;
+const FLOWER_ALONG = 23.392 * IN;
+const FLOWER_FOOT_ALONG = 5.951 * IN;
+const FLOWER_FOOT_DEEP = 5.013 * IN;
+const FLOWER_HEIGHT = 22 * IN;
 
-function leg(id: string, sx: number, sy: number): PresetObstacle {
-  const cx = sx * FRAME_HX;
-  const cy = sy * FRAME_HY;
-  return { id, name: "HIVE frame leg", minX: cx - LEG, maxX: cx + LEG, minY: cy - LEG, maxY: cy + LEG };
+function bar(id: string, minX: number, maxX: number): PresetObstacle {
+  return { id, name: "HIVE frame bar", minX, maxX, minY: -FRAME_FOOT_Y, maxY: FRAME_FOOT_Y, height: 1 * IN };
+}
+
+/** The box a FLOWER's foot fills against its wall. `wallX` / `wallY` is the wall it sits on (+-1 on one axis). */
+function flowerFoot(id: string, wallX: number, wallY: number, along: number): PresetObstacle {
+  const half = FLOWER_FOOT_ALONG / 2;
+  if (wallX !== 0) {
+    const wall = wallX * HALF;
+    const inner = wall - wallX * FLOWER_FOOT_DEEP;
+    return {
+      id,
+      name: "FLOWER foot",
+      minX: Math.min(wall, inner),
+      maxX: Math.max(wall, inner),
+      minY: along - half,
+      maxY: along + half,
+      height: FLOWER_HEIGHT
+    };
+  }
+  const wall = wallY * HALF;
+  const inner = wall - wallY * FLOWER_FOOT_DEEP;
+  return {
+    id,
+    name: "FLOWER foot",
+    minX: along - half,
+    maxX: along + half,
+    minY: Math.min(wall, inner),
+    maxY: Math.max(wall, inner),
+    height: FLOWER_HEIGHT
+  };
 }
 
 export const BIOBUZZ: GamePreset = {
@@ -326,7 +363,15 @@ export const BIOBUZZ: GamePreset = {
       maxY: 48.5 * IN
     }
   ],
-  obstacles: [leg("leg-1", -1, -1), leg("leg-2", -1, 1), leg("leg-3", 1, -1), leg("leg-4", 1, 1)],
+  obstacles: [
+    bar("frame-bar-red", -FRAME_BAR_OUT, -FRAME_BAR_IN),
+    bar("frame-bar-blue", FRAME_BAR_IN, FRAME_BAR_OUT),
+    // Same four FLOWERs as the field: red wall (-x), rear wall (+y), blue wall (+x), audience wall (-y)
+    flowerFoot("flower-red-foot", -1, 0, -FLOWER_ALONG),
+    flowerFoot("flower-rear-foot", 0, 1, -FLOWER_ALONG),
+    flowerFoot("flower-blue-foot", 1, 0, FLOWER_ALONG),
+    flowerFoot("flower-audience-foot", 0, -1, FLOWER_ALONG)
+  ],
   frame: { minX: -FRAME_HX, maxX: FRAME_HX, minY: -FRAME_HY, maxY: FRAME_HY },
   hives: [
     { alliance: "red", x: -HIVE_X, y: 0 },

@@ -24,19 +24,22 @@ import {
   makeDriveState
 } from "../../shared/physics/DriveSim";
 import {
+  Alliance,
   GamePreset,
+  HiveCell,
   getGamePreset,
-  mirrorCell,
   simToLogHeading,
   simToLogTranslation
 } from "../../shared/physics/GamePresets";
-import { HOLD_CAPACITY, collectPieces } from "../../shared/physics/Intake";
 import { FTC_FIELD } from "../../shared/physics/PhysicsEngine";
-import { ShotLabConfig } from "../../shared/physics/ShotLab";
+import { ShotLabConfig, applyGamePreset } from "../../shared/physics/ShotLab";
+import { HOLD_LIMIT, TIP_GRAMS, TeleopWorld } from "../../shared/physics/TeleopWorld";
 import { Random } from "../../shared/physics/vector";
-import { DriveSimRendererCommand, DriveSimView } from "../../shared/renderers/DriveSimRenderer";
+import { DriveSimRendererCommand, DriveSimView, GamepadStatus } from "../../shared/renderers/DriveSimRenderer";
 import TabType from "../../shared/TabType";
 import { createUUID } from "../../shared/util";
+import { SIM_LAYOUT_URL, TIPPING_FIELD_ID } from "../simLayout";
+import Field3dController from "./Field3dController";
 import { FormSection, SimForm, getSharedShotLabConfig } from "./SimForm";
 import TabController from "./TabController";
 
@@ -47,10 +50,10 @@ export const DRIVE_SIM_LOG_PREFIX = "/SolversSim/Drive";
 export interface DriveSimConfig {
   drivetrain: DrivetrainConfig;
   fieldCentric: boolean;
-  /** driver = your alliance wall at the bottom (follows the Shot Lab alliance). */
+  /** 3d = the auto sim's own 3D Field view (same field, models, graphics level). 2d = flat top-down. */
+  display: "3d" | "2d";
+  /** 2D view only. driver = your alliance wall at the bottom (follows the Shot Lab alliance). */
   view: DriveSimView | "driver";
-  /** Speed multiplier while holding Shift / LB. */
-  slowFactor: number;
   shooting: ShootingOptions & { shotsPerSecond: number };
   /** alliance = the season preset's legal start for the Shot Lab alliance; custom = `start`. */
   startMode: "alliance" | "custom";
@@ -60,9 +63,10 @@ export interface DriveSimConfig {
 function defaultConfig(): DriveSimConfig {
   return {
     drivetrain: { ...DEFAULT_DRIVETRAIN },
-    fieldCentric: true,
+    // The team's FullTeleOp drives robot-centric (stick up = toward the intake)
+    fieldCentric: false,
+    display: "3d",
     view: "driver",
-    slowFactor: 0.4,
     shooting: { aim: "turret", autoSpeed: true, applyError: true, shotsPerSecond: 3 },
     startMode: "alliance",
     start: { x: -1.2, y: -1.2, headingDeg: 0 }
@@ -76,8 +80,8 @@ function mergeConfig(saved: unknown): DriveSimConfig {
   return {
     drivetrain: { ...base.drivetrain, ...s.drivetrain },
     fieldCentric: typeof s.fieldCentric === "boolean" ? s.fieldCentric : base.fieldCentric,
+    display: s.display === "2d" ? "2d" : "3d",
     view: s.view === "x-right" || s.view === "x-up" ? s.view : "driver",
-    slowFactor: typeof s.slowFactor === "number" ? s.slowFactor : base.slowFactor,
     shooting: { ...base.shooting, ...s.shooting },
     startMode: s.startMode === "custom" ? "custom" : "alliance",
     start: { ...base.start, ...s.start }
@@ -167,18 +171,27 @@ const SECTIONS: FormSection[] = [
   {
     title: "Driving",
     fields: [
-      { kind: "checkbox", path: "fieldCentric", label: "Field-centric (F)" },
+      {
+        kind: "select",
+        path: "display",
+        label: "Display",
+        options: [
+          { value: "3d", label: "3D field (same as the auto sim)" },
+          { value: "2d", label: "2D top-down" }
+        ],
+        hint: "3D uses the same field, robot CAD and graphics level as the auto sim's 3D Field tab"
+      },
+      { kind: "checkbox", path: "fieldCentric", label: "Field-centric (F)", hint: "Off = robot-centric like the real TeleOp" },
       {
         kind: "select",
         path: "view",
-        label: "View",
+        label: "2D view",
         options: [
           { value: "driver", label: "Driver station (your wall at bottom)" },
           { value: "x-up", label: "+X up the screen" },
           { value: "x-right", label: "+X to the right" }
         ]
-      },
-      { kind: "number", path: "slowFactor", label: "Slow mode speed", unit: "×", step: 0.05, min: 0.1, max: 1 }
+      }
     ]
   },
   {
@@ -237,6 +250,7 @@ const HANDLED_KEYS = new Set([
   "KeyQ",
   "KeyE",
   "KeyF",
+  "KeyX",
   "KeyR",
   "KeyC",
   "Space",
@@ -249,6 +263,13 @@ const HANDLED_KEYS = new Set([
 ]);
 
 const DEADBAND = 0.08;
+/** Trigger pull that counts as pressed (the team's INTAKE_TRIGGER_THRESHOLD is in the same range). */
+const TRIGGER_THRESHOLD = 0.3;
+/** Drive speed fraction without the right bumper (Constants.MIN_DRIVE_SPEED in the robot code). */
+const MIN_DRIVE_SPEED = 0.35;
+/** POLLEN per second while clearing: a precise clear leaves a ball about every 0.4 s; a fast clear as fast as it can. */
+const PRECISE_CLEAR_RATE = 2.5;
+const FAST_CLEAR_RATE = 6;
 
 function deadband(v: number): number {
   if (Math.abs(v) < DEADBAND) return 0;
@@ -259,8 +280,12 @@ function deadband(v: number): number {
 
 export default class DriveSimController implements TabController {
   UUID = createUUID();
+  /** The Drive Sim tab that owns the live clock right now (only one can). */
+  private static liveOwner: DriveSimController | null = null;
 
   private CANVAS: HTMLCanvasElement;
+  /** The focusable stage around the 2D canvas / 3D view: keys only drive while it has focus. */
+  private STAGE: HTMLElement;
   private form: SimForm;
   private recordButton: HTMLButtonElement;
 
@@ -271,14 +296,13 @@ export default class DriveSimController implements TabController {
 
   private shotConfig: ShotLabConfig = getSharedShotLabConfig();
   private rng = new Random(Date.now() & 0xffffffff);
-  private shots: (LiveShot & { revealed: boolean })[] = [];
-  private rests: { x: number; y: number; hit: boolean }[] = [];
+  /** The BIOBUZZ field's moving parts: HIVE bars, FLOWER stacks, floor POLLEN, what the robot holds. */
+  private world = new TeleopWorld();
+  private shots: (LiveShot & { revealed: boolean; cell: HiveCell; alliance: Alliance })[] = [];
   private feed: { text: string; hit: boolean; time: number }[] = [];
   /** Shots whose result is known (scored in the HUD). */
   private shotCount = 0;
   private firedCount = 0;
-  /** POLLEN in the robot. It starts with its 4 preloads (G304) and can hold at most 4 (G407). */
-  private held = HOLD_CAPACITY;
   private hitCount = 0;
   private nextShotId = 0;
   private lastShotTime = -Infinity;
@@ -289,19 +313,52 @@ export default class DriveSimController implements TabController {
   private trail: [number, number][] = [];
   private lastTrailTime = -Infinity;
 
+  /** A clear (LB / Y on the gamepad) fires every held POLLEN, one after another. */
+  private clearMode: "none" | "precise" | "fast" = "none";
+  private nextEject = 0;
+  private lastIntake = false;
+  private lastReverse = false;
+  private lastShotCell: HiveCell = "audience";
+  private lastShotTrail: [number, number, number][] = [];
+
+  private field3d: Field3dController;
+  /** The 3D Field tab from the sim layout, whose sources the Drive Sim reuses (so it is the same view). */
+  private layoutTab: { controller?: { sources?: Record<string, any>[] } & Record<string, unknown> } | null | undefined =
+    undefined;
+  private notice: string | null = null;
+  /** 3D needs the log + a live clock; false once something else (a robot) owns the live connection. */
+  private force2d = false;
+  private autoRecording = false;
+  private starting3d = false;
+  /** When the renderer last asked for a frame: a hidden tab stops the live clock so it never blocks a real connection. */
+  private lastCommandMs = 0;
+  private watchdog: ReturnType<typeof setInterval> | null = null;
+
   private inputSource: "keyboard" | "gamepad" | "none" = "none";
   private gamepadConnected = false;
+  /** What the HUD's controller light shows (updated every frame in readInput). */
+  private padStatus: GamepadStatus = {
+    connected: false,
+    name: "",
+    standard: true,
+    active: false,
+    windowFocused: true,
+    sticks: [0, 0, 0, 0],
+    buttons: [],
+    triggers: [0, 0]
+  };
+  private lastPadInputMs = 0;
   private gamepadButtons: boolean[] = [];
 
   private recording = false;
   private live = false;
-  private liveButton: HTMLButtonElement;
   private recordStart = 0;
   private lastRecordTime = -Infinity;
   private lastSidebarRefresh = 0;
 
   constructor(root: HTMLElement) {
     this.CANVAS = root.getElementsByClassName("drivesim-canvas")[0] as HTMLCanvasElement;
+    this.STAGE = root.getElementsByClassName("drivesim-stage")[0] as HTMLElement;
     const container = root.getElementsByClassName("drivesim-form")[0] as HTMLElement;
     this.form = new SimForm(
       container,
@@ -314,40 +371,53 @@ export default class DriveSimController implements TabController {
           this.resetRobot();
         }
         if (spec.path.startsWith("drivetrain.")) this.state = { ...this.state }; // takes effect next step
+        if (spec.path === "display" && this.config.display === "2d") this.stop3d();
+        if (spec.path === "display") this.force2d = false;
       }
     );
-    this.form.addAction("Drive", "Focus the field so the keyboard drives the robot", true, () => this.CANVAS.focus());
+    this.form.addAction("Drive", "Focus the field so the keyboard drives the robot", true, () => this.STAGE.focus());
     this.recordButton = this.form.addAction(
       "● Record",
-      "Write the robot pose, speeds, game pieces and shots to the log under " + DRIVE_SIM_LOG_PREFIX,
+      "Write the robot pose, speeds, game pieces and shots to the log under " +
+        DRIVE_SIM_LOG_PREFIX +
+        " (always on in the 3D display)",
       false,
       () => this.toggleRecording()
     );
     this.form.addAction("Reset robot", "Move the robot back to the start position (R)", false, () => {
       this.resetRobot();
-      this.CANVAS.focus();
+      this.STAGE.focus();
     });
-    this.form.addAction("Clear shots", "Clear the score and the pieces on the field, and reload the robot with 4 (C)", false, () => {
-      this.clearShots();
-      this.CANVAS.focus();
-    });
-    this.liveButton = this.form.addAction(
-      "▶ Live 3D view",
-      "Record and stream the drive to a 3D Field in its own window, live, on the season field",
-      true,
-      () => this.toggleLive()
+    this.form.addAction(
+      "New match",
+      "Restock the field (FLOWERs, GARDENs, NECTAR), level the HIVEs and reload the robot with 4 (C)",
+      false,
+      () => {
+        this.clearShots();
+        this.STAGE.focus();
+      }
     );
-    this.liveButton.classList.add("wide");
     const note = document.createElement("div");
     note.innerText = "Shooter, game piece, target and error settings come from the Shot Lab tab.";
     this.form.addNote(note);
     this.form.sync();
 
+    // The auto sim's own 3D Field controller, kept out of sight: its sources are what the 3D display draws
+    const holder = document.createElement("div");
+    holder.hidden = true;
+    const template = document.getElementById("controller3");
+    const controls = (template?.cloneNode(true) ?? document.createElement("div")) as HTMLElement;
+    controls.removeAttribute("id");
+    holder.appendChild(controls);
+    root.appendChild(holder);
+    this.field3d = new Field3dController(controls);
+    this.loadLayoutTab();
+
     const start = this.startPose();
     this.state = makeDriveState(start.x, start.y, start.headingDeg);
 
     // Keyboard only while the field has focus, so typing elsewhere in the app never drives the robot
-    this.CANVAS.addEventListener("keydown", (event) => {
+    this.STAGE.addEventListener("keydown", (event) => {
       if (!HANDLED_KEYS.has(event.code)) return;
       event.preventDefault();
       // Keep driving keys away from the app's global shortcuts (Space = play/pause, arrows = step)
@@ -358,12 +428,13 @@ export default class DriveSimController implements TabController {
       if (event.code === "KeyR") this.resetRobot();
       if (event.code === "KeyC") this.clearShots();
     });
-    this.CANVAS.addEventListener("keyup", (event) => {
+    this.STAGE.addEventListener("keyup", (event) => {
       if (HANDLED_KEYS.has(event.code)) event.stopPropagation();
       this.keys.delete(event.code);
     });
-    this.CANVAS.addEventListener("blur", () => this.keys.clear());
-    this.CANVAS.addEventListener("mousedown", () => this.CANVAS.focus());
+    this.STAGE.addEventListener("blur", () => this.keys.clear());
+    // Capture phase: the 3D view handles its own mouse (orbit), but a click should still focus the stage for driving
+    this.STAGE.addEventListener("mousedown", () => this.STAGE.focus(), true);
   }
 
   // -------------------------------------------------------------------------------------------
@@ -394,109 +465,171 @@ export default class DriveSimController implements TabController {
     this.trail = [];
   }
 
+  /** New match: restocks the field, levels the HIVEs, reloads the robot. */
   private clearShots() {
     this.shots = [];
-    this.rests = [];
     this.feed = [];
     this.shotCount = 0;
     this.firedCount = 0;
     this.hitCount = 0;
-    this.held = HOLD_CAPACITY;
+    this.clearMode = "none";
+    this.lastShotTrail = [];
+    this.world.reset();
   }
 
-  /** Intake: the robot picks up missed pieces it drives over (see Intake.ts). */
-  private collectPieces() {
-    const result = collectPieces(
-      this.rests,
-      this.state,
-      this.config.drivetrain,
-      this.held,
-      this.shotConfig.piece.diameterM / 2
-    );
-    if (result.picked === 0) return;
-    this.rests = result.pieces;
-    this.held = result.held;
+  /** Intake: floor POLLEN under the intake mouth, FLOWER POLLEN under the pollinator wedge (see TeleopWorld). */
+  private runIntake(input: { intake: boolean; reverse: boolean }) {
+    const t = this.state.time;
+    if (input.reverse) {
+      if (t >= this.nextEject && this.world.eject(this.state)) {
+        this.nextEject = t + 0.3;
+        this.feed.unshift({ text: "Ejected · holding " + this.world.held + " / " + HOLD_LIMIT, hit: false, time: t });
+        this.feed = this.feed.slice(0, 5);
+      }
+      return;
+    }
+    if (!input.intake) return;
+    const result = this.world.intake(this.state, t);
+    if (result.floor === 0 && result.flower < 0) return;
     this.feed.unshift({
-      text: "Picked up · holding " + this.held + " / " + HOLD_CAPACITY,
+      text:
+        (result.flower >= 0 ? "FLOWER pickup" : "Picked up") + " · holding " + this.world.held + " / " + HOLD_LIMIT,
       hit: true,
-      time: this.state.time
+      time: t
     });
     this.feed = this.feed.slice(0, 5);
   }
 
-  /**
-   * Live 3D: records, makes the sim clock drive the timeline (like a live robot connection), and
-   * opens a 3D Field in its own window showing the robot + game pieces on the season field.
-   */
-  private toggleLive() {
-    if (this.live) {
-      this.stopLive();
-      this.CANVAS.focus();
-      return;
+  // -------------------------------------------------------------------------------------------
+  // 3D display: the auto sim's own 3D Field, drawing this sim's log
+  // -------------------------------------------------------------------------------------------
+
+  private display3d(): boolean {
+    return this.config.display === "3d" && !this.force2d;
+  }
+
+  /** The sim layout's 3D Field tab: the same sources (robot CAD, HIVE models, POLLEN, NECTAR, shot arc) as the auto sim. */
+  private async loadLayoutTab() {
+    try {
+      const layout = await (await fetch(SIM_LAYOUT_URL)).json();
+      const tabs = layout.hubs?.[0]?.state?.tabs?.tabs as { type: number; controller?: unknown }[] | undefined;
+      this.layoutTab = (tabs?.find((tab) => tab.type === TabType.Field3d) as typeof this.layoutTab) ?? null;
+    } catch (error) {
+      console.error("Drive Sim: could not load the sim layout", error);
+      this.layoutTab = null;
     }
-    if (window.selection.getCurrentLiveTime() !== null) {
-      window.sendMainMessage("error", {
-        title: "Already connected",
-        content: "Disconnect from the robot / live source before starting the live 3D view."
-      });
-      return;
+    this.applyFieldState();
+  }
+
+  /** Points the layout's 3D sources at this sim's own log keys and picks the same field the auto sim uses. */
+  private applyFieldState() {
+    if (this.layoutTab === undefined) return; // layout still loading
+    const P = DRIVE_SIM_LOG_PREFIX;
+    const F = P + "/Field/";
+    const keyMap: Record<string, string> = {
+      "RealOutputs/Field/Robot": P + "/Pose",
+      "RealOutputs/Field/Pollen": F + "Pollen",
+      "RealOutputs/Field/HeldPollen": F + "HeldPollen",
+      "RealOutputs/Field/NectarRed": F + "NectarRed",
+      "RealOutputs/Field/NectarBlue": F + "NectarBlue",
+      "RealOutputs/Field/HiveRed": F + "HiveRed",
+      "RealOutputs/Field/HiveBlue": F + "HiveBlue",
+      "RealOutputs/Field/LastShot": F + "LastShot"
+    };
+    const hiveKeys = [keyMap["RealOutputs/Field/HiveRed"], keyMap["RealOutputs/Field/HiveBlue"]];
+    const fields = window.assets?.field3ds ?? [];
+    const tipping = fields.some((field) => field.id === TIPPING_FIELD_ID);
+    const robots = window.assets?.robots ?? [];
+
+    const base = (this.layoutTab?.controller ?? {}) as { sources?: Record<string, any>[] };
+    type SourceState = { logKey: string; options?: Record<string, string> } & Record<string, unknown>;
+    let sources: SourceState[] = (base.sources ?? [])
+      .filter((source) => keyMap[source.logKey as string] !== undefined)
+      .map((source) => ({ ...source, logKey: keyMap[source.logKey as string] }) as SourceState);
+    if (!tipping) sources = sources.filter((source) => !hiveKeys.includes(source.logKey));
+    // The layout names the team CAD; if that isn't installed use any FTC robot so something is drawn
+    const robotSource = sources.find((source) => source.logKey === P + "/Pose");
+    const fallback = robots.find((robot) => robot.isFTC)?.name;
+    const wantedModel = robotSource?.options?.model;
+    if (
+      robotSource !== undefined &&
+      wantedModel !== undefined &&
+      robots.length > 0 &&
+      !robots.some((robot) => robot.name === wantedModel) &&
+      fallback !== undefined
+    ) {
+      robotSource.options = { ...robotSource.options, model: fallback };
     }
-    if (!this.recording) this.toggleRecording();
-    this.live = true;
-    window.selection.setLiveConnected(() => Math.max(0, this.state.time - this.recordStart));
-    this.liveButton.innerText = "■ Stop live 3D";
-    this.liveButton.classList.add("recording");
-    window.tabs.addTabInSatellite(TabType.Field3d, this.live3dState());
-    this.CANVAS.focus();
+
+    let game: string | undefined = tipping ? TIPPING_FIELD_ID : undefined;
+    if (game === undefined) {
+      const year = (id: string) => Number(/(20\d{2})/.exec(id)?.[1] ?? -1);
+      game = fields
+        .filter((field) => field.isFTC && field.id !== TIPPING_FIELD_ID)
+        .reduce<string | undefined>((best, field) => (best === undefined || year(field.id) > year(best) ? field.id : best), undefined);
+    }
+    this.notice = tipping || fields.length === 0
+      ? null
+      : "Tipping field not installed: HIVEs won't tip on screen (the sim still weighs them) and the stock field's own pieces stay put.";
+    this.field3d.restoreState({ ...base, sources, ...(game !== undefined ? { game } : {}) });
+  }
+
+  /** Starts the live clock + log recording the 3D view reads from (once; deferred out of the render loop). */
+  private start3d() {
+    if (this.live || this.starting3d || !this.display3d()) return;
+    this.starting3d = true;
+    setTimeout(() => {
+      this.starting3d = false;
+      if (this.live || !this.display3d()) return;
+      // Another Drive Sim tab may hold the live clock (a saved tab that was hidden a moment ago): this one takes over
+      if (DriveSimController.liveOwner !== null && DriveSimController.liveOwner !== this) {
+        DriveSimController.liveOwner.stop3d();
+      }
+      if (window.selection.getCurrentLiveTime() !== null) {
+        // A robot / live source owns the timeline: fall back to the flat view instead of fighting it
+        this.force2d = true;
+        this.notice = "A live source is connected, so the 3D display is off. Disconnect it to drive in 3D.";
+        return;
+      }
+      if (!this.recording) {
+        this.setRecording(true);
+        this.autoRecording = true;
+      }
+      this.live = true;
+      DriveSimController.liveOwner = this;
+      window.selection.setLiveConnected(() => Math.max(0, this.state.time - this.recordStart));
+      this.watchdog = setInterval(() => {
+        if (Date.now() - this.lastCommandMs > 2500) this.stop3d();
+      }, 1000);
+    }, 0);
+  }
+
+  private stop3d() {
+    if (this.watchdog !== null) clearInterval(this.watchdog);
+    this.watchdog = null;
+    this.stopLive();
+    if (this.autoRecording && this.recording) this.setRecording(false);
+    this.autoRecording = false;
   }
 
   private stopLive() {
     if (!this.live) return;
     this.live = false;
+    if (DriveSimController.liveOwner === this) DriveSimController.liveOwner = null;
     window.selection.setLiveDisconnected();
-    this.liveButton.innerText = "▶ Live 3D view";
-    this.liveButton.classList.remove("recording");
-  }
-
-  /** 3D Field tab state: FTC robot on the drive pose + the season's game piece model on the balls. */
-  private live3dState(): unknown {
-    const robots = window.assets?.robots ?? [];
-    const model = (robots.find((r) => r.isFTC) ?? robots[0])?.name ?? "";
-    const fields = (window.assets?.field3ds ?? []).filter((f) => f.isFTC);
-    // Newest season field (same rule the 3D tab uses for its default)
-    const year = (id: string) => Number(/(20\d{2})/.exec(id)?.[1] ?? -1);
-    const field = fields.reduce<(typeof fields)[number] | undefined>(
-      (best, f) => (best === undefined || year(f.id) > year(best.id) ? f : best),
-      undefined
-    );
-    const pieceNames = field?.gamePieces.map((g) => g.name) ?? [];
-    const wanted = this.shotConfig.game.piece.toLowerCase();
-    const variant = pieceNames.find((n) => n.toLowerCase().includes(wanted)) ?? pieceNames[0] ?? "";
-    return {
-      sources: [
-        {
-          type: "robot",
-          logKey: DRIVE_SIM_LOG_PREFIX + "/Pose",
-          logType: "Pose2d",
-          visible: true,
-          options: { model }
-        },
-        {
-          type: "gamePiece",
-          logKey: DRIVE_SIM_LOG_PREFIX + "/GamePieces",
-          logType: "Translation3d[]",
-          visible: true,
-          options: { variant }
-        }
-      ],
-      ...(field !== undefined ? { game: field.id } : {})
-    };
   }
 
   private toggleRecording() {
-    this.recording = !this.recording;
-    if (!this.recording) this.stopLive();
-    if (this.recording) {
+    if (this.recording && this.display3d() && this.live) return; // the 3D view needs the log
+    this.autoRecording = false;
+    this.setRecording(!this.recording);
+    this.STAGE.focus();
+  }
+
+  private setRecording(on: boolean) {
+    this.recording = on;
+    if (!on) this.stopLive();
+    if (on) {
       window.log.deleteFieldsWithPrefix(DRIVE_SIM_LOG_PREFIX);
       this.recordStart = this.state.time;
       this.lastRecordTime = -Infinity;
@@ -508,24 +641,44 @@ export default class DriveSimController implements TabController {
     }
     window.sidebar.refresh();
     window.tabs.refresh();
-    this.CANVAS.focus();
   }
 
   // -------------------------------------------------------------------------------------------
   // Input
   // -------------------------------------------------------------------------------------------
 
-  /** Stick input in screen terms (up/left) + turn, from the keyboard or the first active gamepad. */
-  private readInput(): { up: number; left: number; turn: number; shoot: boolean; slow: boolean } {
+  /**
+   * Stick input in screen terms (up/left) + turn, intake, reverse and shooting, from the keyboard or the first active
+   * gamepad. The gamepad follows the team's FullTeleOp (driver gamepad): left stick drives, right stick X turns, RB =
+   * full speed (otherwise MIN_DRIVE_SPEED), left trigger = intake, right trigger = reverse intake, LB = precise clear,
+   * Y / triangle = fast clear, PS / touchpad = cancel.
+   */
+  private readInput(): {
+    up: number;
+    left: number;
+    turn: number;
+    shoot: boolean;
+    intake: boolean;
+    reverse: boolean;
+    speed: number;
+  } {
     const k = (code: string) => (this.keys.has(code) ? 1 : 0);
     const keyboard = {
       up: k("KeyW") + k("ArrowUp") - k("KeyS") - k("ArrowDown"),
       left: k("KeyA") + k("ArrowLeft") - k("KeyD") - k("ArrowRight"),
       turn: k("KeyQ") - k("KeyE"),
       shoot: this.keys.has("Space"),
-      slow: this.keys.has("ShiftLeft") || this.keys.has("ShiftRight")
+      intake: this.keys.has("ShiftLeft") || this.keys.has("ShiftRight"),
+      reverse: this.keys.has("KeyX"),
+      speed: 1
     };
-    const keyboardActive = keyboard.up !== 0 || keyboard.left !== 0 || keyboard.turn !== 0 || keyboard.shoot;
+    const keyboardActive =
+      keyboard.up !== 0 ||
+      keyboard.left !== 0 ||
+      keyboard.turn !== 0 ||
+      keyboard.shoot ||
+      keyboard.intake ||
+      keyboard.reverse;
 
     let pad: Gamepad | null = null;
     try {
@@ -534,6 +687,7 @@ export default class DriveSimController implements TabController {
       pad = null;
     }
     this.gamepadConnected = pad !== null;
+    this.updatePadStatus(pad);
     if (pad !== null) {
       const axis = (i: number) => (pad!.axes.length > i ? pad!.axes[i] : 0);
       const pressed = (i: number) => pad!.buttons.length > i && pad!.buttons[i].pressed;
@@ -542,15 +696,22 @@ export default class DriveSimController implements TabController {
         up: -deadband(axis(1)),
         left: -deadband(axis(0)),
         turn: -deadband(axis(2)),
-        shoot: value(7) > 0.5 || pressed(0),
-        slow: pressed(4)
+        shoot: false,
+        intake: value(6) > TRIGGER_THRESHOLD,
+        reverse: value(7) > TRIGGER_THRESHOLD,
+        // The real TeleOp drives at MIN_DRIVE_SPEED unless the right bumper is held
+        speed: pressed(5) ? 1 : MIN_DRIVE_SPEED
       };
-      // Edge-triggered buttons: Y toggles field-centric, Back resets
+      // Edge-triggered buttons
       const buttons = pad.buttons.map((b) => b.pressed);
-      if (buttons[3] && !this.gamepadButtons[3]) this.toggleFieldCentric();
-      if (buttons[8] && !this.gamepadButtons[8]) this.resetRobot();
+      const edge = (i: number) => buttons[i] === true && !this.gamepadButtons[i];
+      if (edge(4)) this.clearMode = "precise"; // LB
+      if (edge(3)) this.clearMode = "fast"; // Y / triangle
+      if (edge(16) || edge(17)) this.clearMode = "none"; // PS / touchpad cancel
+      if (edge(8)) this.resetRobot(); // Back / share
+      if (edge(9)) this.clearShots(); // Start / options
       this.gamepadButtons = buttons;
-      const gamepadActive = gp.up !== 0 || gp.left !== 0 || gp.turn !== 0 || gp.shoot;
+      const gamepadActive = gp.up !== 0 || gp.left !== 0 || gp.turn !== 0 || gp.intake || gp.reverse;
       if (gamepadActive && !keyboardActive) {
         this.inputSource = "gamepad";
         return gp;
@@ -558,24 +719,52 @@ export default class DriveSimController implements TabController {
     }
     if (keyboardActive || this.inputSource !== "gamepad") {
       this.inputSource =
-        document.activeElement === this.CANVAS ? "keyboard" : this.gamepadConnected ? "gamepad" : "none";
+        document.activeElement === this.STAGE ? "keyboard" : this.gamepadConnected ? "gamepad" : "none";
     }
     return keyboard;
   }
 
-  /** Driver-station view puts your own alliance wall at the bottom of the screen. */
+  /** Fills the controller light's data from the browser's gamepad (or marks it absent). */
+  private updatePadStatus(pad: Gamepad | null) {
+    const windowFocused = document.hasFocus();
+    if (pad === null) {
+      this.padStatus = { ...this.padStatus, connected: false, active: false, windowFocused, name: "", buttons: [] };
+      return;
+    }
+    const axis = (i: number) => (pad.axes.length > i ? pad.axes[i] : 0);
+    const buttons = pad.buttons.map((b) => b.pressed);
+    const triggers: [number, number] = [pad.buttons[6]?.value ?? 0, pad.buttons[7]?.value ?? 0];
+    const moved =
+      pad.axes.some((a) => Math.abs(a) > 0.15) || buttons.some((b) => b) || triggers[0] > 0.1 || triggers[1] > 0.1;
+    if (moved) this.lastPadInputMs = Date.now();
+    this.padStatus = {
+      connected: true,
+      name: pad.id,
+      standard: pad.mapping === "standard",
+      active: Date.now() - this.lastPadInputMs < 700,
+      windowFocused,
+      sticks: [axis(0), axis(1), axis(2), axis(3)],
+      buttons,
+      triggers
+    };
+  }
+
+  /** Driver-station view puts your own alliance wall at the bottom of the screen (2D view only). */
   private screenView(): DriveSimView {
     if (this.config.view !== "driver") return this.config.view;
     return this.shotConfig.game.alliance === "blue" ? "x-down" : "x-up";
   }
 
-  /** Converts screen-relative sticks to the drive's (x, y) input for the current mode + view. */
-  private toDriveInput(up: number, left: number, turn: number, slow: boolean): DriveInput {
-    const scale = slow ? this.config.slowFactor : 1;
+  /**
+   * Converts the sticks to the drive's (x, y) input. Robot-centric: up = toward the intake. Field-centric: up is the way
+   * the screen's top points, which only means something in the 2D view (the 3D camera can orbit), so the 3D display
+   * uses the alliance's driver-station direction.
+   */
+  private toDriveInput(up: number, left: number, turn: number, scale: number): DriveInput {
     let x = up;
     let y = left;
     if (this.config.fieldCentric) {
-      const view = this.screenView();
+      const view = this.display3d() ? (this.shotConfig.game.alliance === "blue" ? "x-down" : "x-up") : this.screenView();
       if (view === "x-right") {
         // Screen up = +Y, screen left = -X
         x = -left;
@@ -593,25 +782,77 @@ export default class DriveSimController implements TabController {
   // Simulation
   // -------------------------------------------------------------------------------------------
 
+  /** Shot Lab's setup with the target on the CELL that is facing up on your alliance's HIVE right now. */
+  private refreshShotConfig() {
+    const config = getSharedShotLabConfig();
+    config.game.upCell = this.world.upCell(config.game.alliance);
+    this.shotConfig = applyGamePreset(config);
+  }
+
+  private fire(t: number) {
+    // Back-to-back shots drain the flywheel (shotIndex feeds the flywheel recovery error source)
+    this.burstIndex = t - this.lastShotTime < 1.0 ? this.burstIndex + 1 : 0;
+    const solution = computeSolution(this.shotConfig, this.state, this.config.shooting);
+    this.solution = solution;
+    const alliance = this.shotConfig.game.alliance;
+    const cell = this.world.upCell(alliance);
+    const shot = fireShot(
+      this.shotConfig,
+      this.state,
+      this.config.shooting,
+      solution,
+      this.rng,
+      this.nextShotId++,
+      this.burstIndex
+    );
+    this.shots.push({ ...shot, revealed: false, cell, alliance });
+    this.firedCount++;
+    this.world.held--;
+    this.lastShotTime = t;
+    this.lastShotCell = cell;
+    // The arc up to where it reached the CELL (or the floor), for the 3D view's yellow shot line
+    const samples = shot.trajectory.samples;
+    const end = (shot.trajectory.target?.time ?? shot.trajectory.landing?.time ?? 2) + 0.05;
+    this.lastShotTrail = samples
+      .filter((sample, i) => sample.time <= end && i % 5 === 0)
+      .map((sample) => simToLogTranslation([sample.position[0], sample.position[1], sample.position[2]]));
+    if (this.recording) this.recordShot(shot);
+  }
+
   private step() {
     const now = performance.now();
     const dt = this.lastFrameMs === null ? 0 : Math.min(0.05, Math.max(0, (now - this.lastFrameMs) / 1000));
     this.lastFrameMs = now;
-    this.shotConfig = getSharedShotLabConfig();
+    this.refreshShotConfig();
 
     const input = this.readInput();
     if (dt > 0) {
       this.state = advanceDrive(
         this.state,
-        this.toDriveInput(input.up, input.left, input.turn, input.slow),
+        this.toDriveInput(input.up, input.left, input.turn, input.speed),
         this.config.drivetrain,
         this.config.fieldCentric,
         dt,
         this.preset()?.obstacles ?? []
       );
     }
-    this.collectPieces();
     const t = this.state.time;
+
+    // The field's moving parts: HIVE bars tip under the weight in their CELLs; the intake takes POLLEN
+    const tipsBefore = this.world.hives[0].tips + this.world.hives[1].tips;
+    // The robot's body shoves loose balls; while the intake is on (and has room) balls ride over the wedges into the mouth
+    this.world.update(dt, this.state, input.intake && !input.reverse);
+    const tipsAfter = this.world.hives[0].tips + this.world.hives[1].tips;
+    if (tipsAfter > tipsBefore) {
+      const hive = this.world.hives.find((h) => h.alliance === this.shotConfig.game.alliance) ?? this.world.hives[0];
+      this.feed.unshift({ text: "HIVE TIP · " + hive.alliance + " " + hive.tips + " total", hit: true, time: t });
+      this.feed = this.feed.slice(0, 5);
+    }
+    // Squeezing either trigger (or Shift) interrupts a clear, like the real TeleOp
+    if (input.intake || input.reverse) this.clearMode = "none";
+    this.lastIntake = input.intake && !input.reverse;
+    this.lastReverse = input.reverse;
+    this.runIntake(input);
 
     // Shot solution for the HUD/aim line (cheap enough at ~8 Hz)
     if (t - this.lastSolveTime > 0.12 || dt === 0) {
@@ -619,40 +860,27 @@ export default class DriveSimController implements TabController {
       this.lastSolveTime = t;
     }
 
-    // Fire
-    if (
-      input.shoot &&
-      this.held > 0 &&
-      t - this.lastShotTime >= 1 / Math.max(0.1, this.config.shooting.shotsPerSecond)
-    ) {
-      // Back-to-back shots drain the flywheel (shotIndex feeds the flywheel recovery error source)
-      this.burstIndex = t - this.lastShotTime < 1.0 ? this.burstIndex + 1 : 0;
-      const solution = computeSolution(this.shotConfig, this.state, this.config.shooting);
-      this.solution = solution;
-      const shot = fireShot(
-        this.shotConfig,
-        this.state,
-        this.config.shooting,
-        solution,
-        this.rng,
-        this.nextShotId++,
-        this.burstIndex
-      );
-      this.shots.push({ ...shot, revealed: false });
-      this.firedCount++;
-      this.held--;
-      this.lastShotTime = t;
-      if (this.recording) this.recordShot(shot);
+    // Fire: Space fires while held; a clear (LB / Y) empties the robot. A precise clear waits until the shot will score.
+    const clearing = this.clearMode !== "none";
+    const rate = this.clearMode === "fast" ? FAST_CLEAR_RATE : this.clearMode === "precise" ? PRECISE_CLEAR_RATE : this.config.shooting.shotsPerSecond;
+    if ((input.shoot || clearing) && this.world.held > 0 && t - this.lastShotTime >= 1 / Math.max(0.1, rate)) {
+      if (this.clearMode !== "precise" || this.solution.valid) this.fire(t);
     }
+    if (this.clearMode !== "none" && this.world.held === 0) this.clearMode = "none";
 
-    // Advance pieces in flight, reveal results when the piece gets there
+    // Pieces in flight: reveal the result when the piece gets there. A hit goes into the CELL (and its weight on the bar)
     for (const shot of this.shots) {
       const age = t - shot.fireTime;
       const revealTime = shot.trajectory.target?.time ?? shot.trajectory.landing?.time ?? Infinity;
       if (!shot.revealed && (age >= revealTime || shotPositionAt(shot, age) === null)) {
         shot.revealed = true;
         this.shotCount++;
-        if (shot.hit) this.hitCount++;
+        if (shot.hit) {
+          this.hitCount++;
+          // The ball glides in from where it crossed the mouth (not a pop into its spot)
+          const crossing = shotPositionAt(shot, age) ?? shotPositionAt(shot, Math.max(0, age - 0.02));
+          this.world.addToCell(shot.alliance, shot.cell, "pollen", crossing ?? undefined);
+        }
         this.feed.unshift({
           text:
             (shot.hit ? "Hit" : "Miss") +
@@ -667,15 +895,16 @@ export default class DriveSimController implements TabController {
         this.feed = this.feed.slice(0, 5);
       }
     }
+    this.shots = this.shots.filter((shot) => !(shot.revealed && shot.hit));
     const finished = this.shots.filter((s) => s.revealed && shotPositionAt(s, t - s.fireTime) === null);
     for (const s of finished) {
       const p = shotFinalPosition(s);
       if (Math.abs(p[0]) <= FTC_FIELD.halfX && Math.abs(p[1]) <= FTC_FIELD.halfY) {
-        this.rests.push({ x: p[0], y: p[1], hit: s.hit });
+        this.world.addFloorPiece(p[0], p[1]);
       }
     }
     this.shots = this.shots.filter((s) => !finished.includes(s));
-    this.rests = this.rests.slice(-60);
+    if (this.world.free.length > 90) this.world.free = this.world.free.slice(-90);
 
     // Trail
     if (t - this.lastTrailTime > 0.05) {
@@ -685,6 +914,13 @@ export default class DriveSimController implements TabController {
     }
 
     if (this.recording) this.record();
+  }
+
+  /** POLLEN in flight, as sim-frame points. */
+  private flightPositions(): [number, number, number][] {
+    return this.shots
+      .map((shot) => shotPositionAt(shot, this.state.time - shot.fireTime))
+      .filter((p): p is [number, number, number] => p !== null);
   }
 
   // -------------------------------------------------------------------------------------------
@@ -726,16 +962,30 @@ export default class DriveSimController implements TabController {
     log.putNumber(P + "/TargetDistance", t, this.solution.distance);
     log.putNumber(P + "/TurretYawDeg", t, this.solution.turretYawDeg);
     log.putNumber(P + "/Shots/Fired", t, this.firedCount);
-    log.putNumber(P + "/Held", t, this.held);
+    log.putNumber(P + "/Held", t, this.world.held);
     log.putNumber(P + "/Shots/Hits", t, this.hitCount);
+    log.putBoolean(P + "/Intake", t, this.lastIntake);
+    log.putNumber(P + "/Hive/redTips", t, this.world.hives[0].tips);
+    log.putNumber(P + "/Hive/blueTips", t, this.world.hives[1].tips);
+    const flight = this.flightPositions();
     log.putTranslation3dArray(
       P + "/GamePieces",
       t,
-      this.shots
-        .map((shot) => shotPositionAt(shot, this.state.time - shot.fireTime))
-        .filter((p): p is [number, number, number] => p !== null)
-        .map((p) => simToLogTranslation(p))
+      flight.map((p) => simToLogTranslation(p))
     );
+
+    // The same tracks the auto sim writes (RealOutputs/Field/*), so the 3D view is the auto sim's view
+    const F = P + "/Field/";
+    log.putTranslation3dArray(F + "Pollen", t, [...this.world.pollenLog(), ...flight.map((p) => simToLogTranslation(p))]);
+    log.putTranslation3dArray(F + "HeldPollen", t, this.world.heldLog(s));
+    log.putTranslation3dArray(F + "NectarRed", t, this.world.nectarLog("red"));
+    log.putTranslation3dArray(F + "NectarBlue", t, this.world.nectarLog("blue"));
+    for (const alliance of ["red", "blue"] as const) {
+      const pose = this.world.hivePose(alliance);
+      log.putPose3d(F + (alliance === "red" ? "HiveRed" : "HiveBlue"), t, pose.translation, pose.quaternion);
+    }
+    log.putTranslation3dArray(F + "LastShot", t, this.lastShotTrail);
+
     const nowMs = Date.now();
     if (nowMs - this.lastSidebarRefresh > 1000) {
       this.lastSidebarRefresh = nowMs;
@@ -761,16 +1011,22 @@ export default class DriveSimController implements TabController {
 
   restoreState(state: unknown): void {
     this.config = mergeConfig(state);
+    this.force2d = false;
     this.form.sync();
     this.resetRobot();
   }
 
-  refresh(): void {}
+  refresh(): void {
+    this.field3d.refresh();
+  }
 
-  newAssets(): void {}
+  newAssets(): void {
+    this.field3d.newAssets();
+    this.applyFieldState(); // the sim field / team CAD may have just finished loading
+  }
 
   getActiveFields(): string[] {
-    return [];
+    return this.display3d() ? this.field3d.getActiveFields() : [];
   }
 
   showTimeline(): boolean {
@@ -785,7 +1041,7 @@ export default class DriveSimController implements TabController {
   private gameLayer(): DriveSimRendererCommand["game"] {
     const preset = this.preset();
     if (preset === null) return null;
-    const { alliance, upCell, piece } = this.shotConfig.game;
+    const { alliance, piece } = this.shotConfig.game;
     return {
       name: preset.name + " " + preset.season,
       zones: preset.zones.map((z) => ({
@@ -799,22 +1055,25 @@ export default class DriveSimController implements TabController {
       frame: preset.frame,
       legs: preset.obstacles,
       hives: preset.hives.map((h) => ({ alliance: h.alliance, x: h.x, y: h.y })),
-      cells: preset.cells.map((c) => ({
-        alliance: c.alliance,
-        x: c.x,
-        y: c.y,
-        sizeX: c.sizeX,
-        sizeY: c.sizeY,
-        // HIVEs tip independently; the other HIVE is shown in the rotationally symmetric state
-        up: c.hiveCell === (c.alliance === alliance ? upCell : mirrorCell(upCell)),
-        active: c.alliance === alliance && c.hiveCell === upCell,
-        facing:
-          c.mouth !== undefined
-            ? ([c.mouth.normal[0], c.mouth.normal[1]].map(
-                (v) => v / (Math.hypot(c.mouth!.normal[0], c.mouth!.normal[1]) || 1)
-              ) as [number, number])
-            : null
-      })),
+      cells: preset.cells.map((c) => {
+        // The HIVEs tip for real now: a CELL is up when its bar is tipped that way
+        const up = this.world.upCell(c.alliance) === c.hiveCell;
+        return {
+          alliance: c.alliance,
+          x: c.x,
+          y: c.y,
+          sizeX: c.sizeX,
+          sizeY: c.sizeY,
+          up,
+          active: c.alliance === alliance && up,
+          facing:
+            c.mouth !== undefined
+              ? ([c.mouth.normal[0], c.mouth.normal[1]].map(
+                  (v) => v / (Math.hypot(c.mouth!.normal[0], c.mouth!.normal[1]) || 1)
+                ) as [number, number])
+              : null
+        };
+      }),
       flowers: preset.flowers.map((f) => ({ x: f.x, y: f.y, diameter: f.sizeX })),
       alliance,
       pieceColor:
@@ -827,11 +1086,14 @@ export default class DriveSimController implements TabController {
   }
 
   getCommand(): DriveSimRendererCommand {
+    this.lastCommandMs = Date.now();
+    if (this.display3d()) this.start3d();
     this.step();
     const s = this.state;
     const d = this.config.drivetrain;
     const t = this.shotConfig.target;
     const radius = this.shotConfig.piece.diameterM / 2;
+    const alliance = this.shotConfig.game.alliance;
     return {
       view: this.screenView(),
       field: { halfX: FTC_FIELD.halfX, halfY: FTC_FIELD.halfY },
@@ -851,33 +1113,41 @@ export default class DriveSimController implements TabController {
         wallContact: s.wallContact
       },
       trail: this.trail,
-      balls: this.shots
-        .map((shot) => shotPositionAt(shot, s.time - shot.fireTime))
-        .filter((p): p is [number, number, number] => p !== null)
-        .map((p) => ({ x: p[0], y: p[1], z: p[2], radius })),
-      rests: this.rests,
+      balls: this.flightPositions().map((p) => ({ x: p[0], y: p[1], z: p[2], radius })),
+      rests: this.world.free.filter((p) => p.nectar === undefined).map((p) => ({ x: p.x, y: p.y, hit: false })),
       target: { x: t.x, y: t.y, sizeX: t.sizeX, sizeY: t.sizeY, z: t.z },
       game: this.gameLayer(),
       hud: {
         speed: Math.hypot(s.vx, s.vy),
         headingDeg: s.heading / DEG,
         fieldCentric: this.config.fieldCentric,
-        slow: this.keys.has("ShiftLeft") || this.keys.has("ShiftRight"),
+        intake: this.lastIntake,
+        reverse: this.lastReverse,
         input: this.inputSource,
         shots: this.shotCount,
         hits: this.hitCount,
-        held: this.held,
-        capacity: HOLD_CAPACITY,
+        held: this.world.held,
+        capacity: HOLD_LIMIT,
         solution: { valid: this.solution.valid, exitSpeed: this.solution.exitSpeed, distance: this.solution.distance },
         aim: this.config.shooting.aim as AimMode,
         battery: isFinite(s.batteryVolts) ? s.batteryVolts : d.batteryVolts,
         wheelLoad: s.wheelLoad,
         recording: this.recording,
         recordTime: this.recording ? s.time - this.recordStart : 0,
-        focused: document.activeElement === this.CANVAS,
-        gamepadConnected: this.gamepadConnected
+        focused: document.activeElement === this.STAGE,
+        gamepadConnected: this.gamepadConnected,
+        gamepad: this.padStatus
       },
-      feed: this.feed.map((f) => ({ text: f.text, hit: f.hit, age: s.time - f.time }))
+      feed: this.feed.map((f) => ({ text: f.text, hit: f.hit, age: s.time - f.time })),
+      field3d: this.display3d() ? this.field3d.getCommand() : null,
+      world: {
+        tips: { red: this.world.hives[0].tips, blue: this.world.hives[1].tips },
+        upCellGrams: this.world.cellLoad(alliance, this.world.upCell(alliance)).grams,
+        tipGrams: TIP_GRAMS,
+        flowers: [...this.world.flowers],
+        floor: this.world.free.length
+      },
+      notice: this.notice
     };
   }
 }

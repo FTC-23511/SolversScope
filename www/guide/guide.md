@@ -7,7 +7,7 @@ This guide is for everyone on the team, including people who have never used it.
 and then **exactly what to click**.
 
 **In this guide:** [Words you'll see](#words) · [Get it running](#install) · [Open a run](#open) ·
-[Watch a run in 3D](#watch) · [Compare runs side by side](#compare) · [Check an auto's shots](#autocheck) ·
+[Watch a run in 3D](#watch) · [Compare runs side by side](#compare) · [Check an auto's shots](#autocheck) · [Robot camera view](#camerapov) ·
 [Try a shot (Shot Lab)](#shotlab) · [Drive the robot (Drive Sim)](#drivesim) · [Save a report](#report) ·
 [Something looks wrong](#help)
 
@@ -78,6 +78,11 @@ Click the **3D Field** tab.
 What you're seeing: our robot (the CAD model), the POLLEN balls, the HIVEs tipping, and a **yellow arc** for the last
 shot.
 
+**Live score:** the top of the 3D Field has a small scoreboard laid out like the FTC match display (blue half on the left, red half on the right; the **Scoreboard** button at the bottom right hides it): Blue | Red totals, a
+table of LEAVE & PARK / HIVE / FLOWER / GARDEN / FOUL, and an AUTO countdown clock at the bottom. It adds up the points
+as the run plays: HIVE TIP +20 each, LEAVE +3, PARK +5. LEAVE and PARK are really judged at the end of AUTO, so they show up the moment the robot earns them and then stay (they never switch off again). FLOWER, GARDEN and FOUL stay 0 (they only score in TELEOP, and the sim has
+one robot, so the other alliance stays at 0). The score follows the timeline, so scrubbing back lowers it too.
+
 <a id="compare"></a>
 
 ## Compare runs side by side
@@ -132,6 +137,22 @@ draws and which field model it uses (you can switch seasons there, e.g. BioBuzz 
 
 <a id="autocheck"></a>
 
+<a id="camerapov"></a>
+
+## See what the robot's camera sees (Camera POV)
+
+The **Camera POV** tab (🎥, Alt+B, or New Tab) shows the field through a camera mounted on the robot while the auto
+plays: use it to check what a webcam, Limelight or driver view would see.
+
+1. Open a run. The tab fills itself from your 3D Field tab (**Sources ▸** shows what it draws).
+2. Move the camera with the sliders or type numbers: **Forward / Left / Height** in inches from the robot's center
+   and **Turn left (yaw) / Look down (pitch) / Tilt (roll)** in degrees. **Field of view** and the image shape
+   (4:3, 16:9, 1:1) match your real camera.
+3. **Presets…** jumps to a common spot (front, rear, sides, low intake, shooter, chase, top-down). **Reset** goes back
+   to the start. **Copy settings** copies the numbers so you can paste them into the robot code.
+
+The view follows the robot as the auto plays; use the timeline as usual.
+
 ## Check an auto's shots
 
 Click the **Auto Check** tab (✅). It runs by itself when you open a sim run.
@@ -181,24 +202,43 @@ Click **+** → **Shot Lab**. It runs once when it opens, so you see results rig
 
 ## Drive the robot (Drive Sim)
 
-Click **+** → **Drive Sim**, then click on the field.
+Click **+** → **Drive Sim**, then click on the field. You drive on **the same 3D field the auto sim uses**: same
+field, same robot CAD, same graphics level, and the HIVEs really tip. (Pick **2D top-down** under *Display* for a flat
+view.)
 
-| Key         | Does                 |
-| ----------- | -------------------- |
-| **W A S D** | drive                |
-| **Q E**     | turn                 |
-| **Space**   | shoot                |
-| **Shift**   | slow mode            |
-| **F**       | field-centric on/off |
-| **R**       | reset the robot      |
-| **C**       | clear shots and reload |
+| Key         | Does                                      |
+| ----------- | ----------------------------------------- |
+| **W A S D** | drive (robot-centric: **W** = toward the intake) |
+| **Q E**     | turn                                      |
+| **Space**   | shoot (hold to keep firing)               |
+| **Shift**   | intake (hold)                             |
+| **X**       | reverse the intake (drops a ball)         |
+| **F**       | field-centric on/off                      |
+| **R**       | reset the robot                           |
+| **C**       | new match (restock the field)             |
 
-Like a real robot, yours holds at most **4** POLLEN (the chip at the top says **HOLDING 4 / 4**). Every shot uses
-one up. When it says **EMPTY**, drive the front of the robot over a ball that missed to pick it back up. Balls that
-scored are in the CELL and can't be picked up. **C** reloads you with 4.
+**Gamepad** (the same buttons as the team's TeleOp): left stick drives, right stick turns, **hold RB** for full speed
+(without it you drive at the TeleOp's slow minimum speed), **LT** intake, **RT** reverse, **LB** precise clear (fires
+what you hold, each ball when it will score), **Y / △** fast clear, **PS / touchpad** cancel, **Back** reset the robot,
+**Start** new match. Squeezing a trigger stops a clear.
 
-A gamepad works too. **▶ Live 3D view** opens a 3D window that follows your driving. If it says **"Can't score from
-here"**, drive in front of the CELL's open side (the **MOUTH** arrow).
+Like a real robot, yours holds at most **4** POLLEN. Every shot uses one up. Get more by holding the intake and driving
+over floor POLLEN (missed shots, the GARDEN's four), or by pushing the front of the robot into a **FLOWER**'s bottom
+opening. The frame bars under the HIVEs and the FLOWER feet are solid, so you can't drive through them. A shot that
+scores lands in the CELL and **its weight goes on the HIVE**: about 8 POLLEN (186 g) tips it, as on the field. When the
+HIVE tips, whatever is in the CELL that swings down **rolls out and lands on the floor** (you can pick the POLLEN back
+up). If it says **"No solution from here"**, drive in front of the CELL's open side.
+
+Loose POLLEN and NECTAR **behave like balls**: your robot shoves them ahead of it, they roll to a stop, bounce off the
+walls, the frame bars and the FLOWER feet, and collide with each other. Turn the intake on (**Shift** / **LT**) and the
+balls go in the mouth instead of being pushed (when you have room).
+
+**Controller light** (top right of the field): grey = no controller found, **amber = connected**, **green and glowing =
+input arriving** (its sticks and buttons light up as you press them). If it stays grey, plug the controller in and press
+any button on it (browsers hide a controller until then), and click the SolversScope window so it has focus.
+
+The 3D display records to the log (`/SolversSim/Drive/...`) as you drive, so the Telemetry and graph tabs can read it.
+It turns off if a robot is connected, since only one thing can drive the timeline.
 
 <a id="report"></a>
 

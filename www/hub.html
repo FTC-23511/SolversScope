@@ -534,6 +534,9 @@
 
       <!-- Multi Field (SolversScope): built by MultiFieldController -->
       <div id="controller17"></div>
+
+      <!-- Camera POV (SolversScope): built by CameraPovController -->
+      <div id="controller18"></div>
     </span>
 
     <span id="rendererTemplates" hidden>
@@ -758,11 +761,11 @@
       <div id="renderer14">
         <div class="shotlab">
           <div class="shotlab-form drivesim-form"></div>
-          <div class="drivesim-stage">
-            <canvas class="drivesim-canvas" tabindex="0" title="Click to drive"></canvas>
+          <div class="drivesim-stage" tabindex="0" title="Click to drive">
+            <canvas class="drivesim-canvas" title="Click to drive"></canvas>
             <div class="drivesim-focus-hint">
               <div class="title">Click the field to drive</div>
-              <div class="detail">W A S D to move · Q E to turn · Space to shoot · or press a gamepad stick</div>
+              <div class="detail">W A S D move · Q E turn · Space shoot · Shift intake · or use a gamepad</div>
             </div>
           </div>
         </div>
@@ -867,6 +870,9 @@
 
       <!-- Multi Field (SolversScope): built by MultiFieldRenderer from the 3D Field template -->
       <div id="renderer17"></div>
+
+      <!-- Camera POV (SolversScope): built by CameraPovRenderer from the 3D Field template -->
+      <div id="renderer18"></div>
     </span>
 
     <span id="sourceListItemTemplate" hidden>

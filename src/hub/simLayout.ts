@@ -41,6 +41,17 @@ function isUnconfiguredView(tab: TabsState["tabs"][number]): boolean {
   return lists.every((list) => list.length === 0);
 }
 
+/**
+ * The 3D Field controller state ({ sources, game }) of a tab: the tab's own controller for a 3D Field, the
+ * 3D view inside a Camera POV tab, or null for any other tab. The sim layout keeps all of these in step
+ * (field model, robot model, HIVE models, match misses), so a Camera POV tab never shows a different field.
+ */
+function field3dState(tab: TabsState["tabs"][number]): unknown {
+  if (tab.type === TabType.Field3d) return tab.controller;
+  if (tab.type === TabType.CameraPov) return (tab.controller as { field3d?: unknown } | null)?.field3d ?? null;
+  return null;
+}
+
 /** The sim layout's 3D field: the 2026-2027 field without its fixed HIVE bars and staged balls. */
 export const TIPPING_FIELD_ID = "FTC:BioBuzz Sim Field";
 const HIVE_SOURCE_KEY = "RealOutputs/Field/HiveRed";
@@ -58,8 +69,7 @@ function restoreHiveModels() {
   const state = window.tabs.saveState();
   let changed = false;
   for (const tab of state.tabs) {
-    if (tab.type !== TabType.Field3d) continue;
-    const controller = tab.controller as { sources?: { logKey: string; options?: Record<string, string> }[] } | null;
+    const controller = field3dState(tab) as { sources?: { logKey: string; options?: Record<string, string> }[] } | null;
     if (controller === null || !Array.isArray(controller.sources)) continue;
     for (const source of controller.sources) {
       const model = HIVE_MODELS[source.logKey];
@@ -88,8 +98,7 @@ function restoreRealSources() {
   const state = window.tabs.saveState();
   let changed = false;
   for (const tab of state.tabs) {
-    if (tab.type !== TabType.Field3d) continue;
-    const controller = tab.controller as {
+    const controller = field3dState(tab) as {
       sources?: { logKey: string; options?: Record<string, string> }[];
       game?: string;
     } | null;
@@ -127,8 +136,7 @@ function addMatchMissesSource() {
   const state = window.tabs.saveState();
   let changed = false;
   for (const tab of state.tabs) {
-    if (tab.type !== TabType.Field3d) continue;
-    const controller = tab.controller as { sources?: Record<string, unknown>[] } | null;
+    const controller = field3dState(tab) as { sources?: Record<string, unknown>[] } | null;
     if (controller === null || !Array.isArray(controller.sources)) continue;
     if (!controller.sources.some((source) => source.logKey === HIVE_SOURCE_KEY)) continue;
     if (controller.sources.some((source) => source.logKey === MATCH_MISSES_KEY)) continue;
@@ -171,8 +179,7 @@ export function useRobotModel(model: string) {
   const state = window.tabs.saveState();
   let changed = false;
   for (const tab of state.tabs) {
-    if (tab.type !== TabType.Field3d) continue;
-    const controller = tab.controller as { sources?: { logKey: string; options?: Record<string, string> }[] } | null;
+    const controller = field3dState(tab) as { sources?: { logKey: string; options?: Record<string, string> }[] } | null;
     if (controller === null || !Array.isArray(controller.sources)) continue;
     for (const source of controller.sources) {
       if (ROBOT_SOURCE_KEYS.includes(source.logKey) && source.options !== undefined && source.options.model !== model) {
@@ -207,8 +214,7 @@ function checkRobotModel() {
   };
   let current: string | undefined = undefined;
   for (const tab of window.tabs.saveState().tabs) {
-    if (tab.type !== TabType.Field3d) continue;
-    const controller = tab.controller as { sources?: { logKey: string; options?: Record<string, string> }[] } | null;
+    const controller = field3dState(tab) as { sources?: { logKey: string; options?: Record<string, string> }[] } | null;
     const source = controller?.sources?.find((s) => s.logKey === SIM_ROBOT_KEY);
     if (source !== undefined) current = source.options?.model;
   }
@@ -244,8 +250,7 @@ function useTippingField() {
   const state = window.tabs.saveState();
   let changed = false;
   for (const tab of state.tabs) {
-    if (tab.type !== TabType.Field3d) continue;
-    const controller = tab.controller as { sources?: { logKey: string }[]; game?: string } | null;
+    const controller = field3dState(tab) as { sources?: { logKey: string }[]; game?: string } | null;
     if (controller === null || !Array.isArray(controller.sources)) continue;
     if (!controller.sources.some((source) => source.logKey === HIVE_SOURCE_KEY)) continue;
     if (controller.game !== TIPPING_FIELD_ID) {
@@ -283,8 +288,7 @@ export function syncFieldToLog() {
   const state = window.tabs.saveState();
   let changed = false;
   for (const tab of state.tabs) {
-    if (tab.type !== TabType.Field3d) continue;
-    const controller = tab.controller as { sources?: { logKey: string }[]; game?: string } | null;
+    const controller = field3dState(tab) as { sources?: { logKey: string }[]; game?: string } | null;
     if (controller === null || !Array.isArray(controller.sources)) continue;
     if (!controller.sources.some((source) => source.logKey === HIVE_SOURCE_KEY)) continue;
     if (controller.game !== wanted) {

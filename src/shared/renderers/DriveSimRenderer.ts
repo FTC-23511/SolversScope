@@ -9,7 +9,34 @@ import { themeColor } from "../themeColors";
 import TabRenderer from "./TabRenderer";
 
 /** Screen orientation: which field axis points up the screen. */
+import Field3dRenderer, { Field3dRendererCommand } from "./Field3dRenderer";
+
 export type DriveSimView = "x-up" | "x-down" | "x-right";
+
+/** Controls shown in the HUD (keyboard, and the team's FullTeleOp gamepad bindings). */
+export const DRIVE_KEY_HINTS: { keyboard: [string, string][]; gamepad: [string, string][] } = {
+  keyboard: [
+    ["W A S D", "drive"],
+    ["Q E", "turn"],
+    ["Space", "shoot"],
+    ["Shift", "intake"],
+    ["X", "reverse"],
+    ["F", "field-centric"],
+    ["R", "reset robot"],
+    ["C", "new match"]
+  ],
+  gamepad: [
+    ["L stick", "drive"],
+    ["R stick", "turn"],
+    ["RB", "full speed"],
+    ["LT", "intake"],
+    ["RT", "reverse"],
+    ["LB", "precise clear"],
+    ["Y / △", "fast clear"],
+    ["Back", "reset robot"],
+    ["Start", "new match"]
+  ]
+};
 
 export type DriveSimRendererCommand = {
   view: DriveSimView;
@@ -66,7 +93,9 @@ export type DriveSimRendererCommand = {
     speed: number;
     headingDeg: number;
     fieldCentric: boolean;
-    slow: boolean;
+    /** Intake running (Shift / left trigger) and reversing (X / right trigger). */
+    intake: boolean;
+    reverse: boolean;
     input: "keyboard" | "gamepad" | "none";
     shots: number;
     hits: number;
@@ -81,9 +110,95 @@ export type DriveSimRendererCommand = {
     recordTime: number;
     focused: boolean;
     gamepadConnected: boolean;
+    gamepad: GamepadStatus;
   };
   feed: { text: string; hit: boolean; age: number }[];
+  /** The auto sim's own 3D Field view (same field, models and graphics level). null = draw the 2D top-down view. */
+  field3d: Field3dRendererCommand | null;
+  /** Moving parts of the field, for the 3D HUD. */
+  world: {
+    tips: { red: number; blue: number };
+    /** Grams in the up CELL of your alliance's HIVE, and the weight that tips it. */
+    upCellGrams: number;
+    tipGrams: number;
+    flowers: number[];
+    floor: number;
+  };
+  /** Something the person should know (e.g. the tipping field isn't installed). */
+  notice: string | null;
 };
+
+/** What the controller indicator shows (see DriveSimController.readInput). */
+export type GamepadStatus = {
+  connected: boolean;
+  /** Browser's name for it ("Xbox 360 Controller (STANDARD GAMEPAD ...)"). */
+  name: string;
+  /** The browser could map its buttons to the standard layout (if not, buttons may do the wrong thing). */
+  standard: boolean;
+  /** Input arrived in the last moment (a stick moved or a button was down). */
+  active: boolean;
+  /** This window has the keyboard focus (browsers only deliver controller input to the focused window). */
+  windowFocused: boolean;
+  /** Left stick x/y and right stick x/y, -1..1 (screen sense: y down). */
+  sticks: [number, number, number, number];
+  /** Standard buttons held: A B X Y LB RB LT RT Back Start LS RS Up Down Left Right. */
+  buttons: boolean[];
+  triggers: [number, number];
+};
+
+const PAD_BODY =
+  "M15 5h34c6 0 9.5 3 11.5 10l4.5 15c1.500 5-1 9-5.5 9-3.5 0-5.5-2.5-8-6l-3-4.5H20l-3 4.5c-2.5 3.5-4.5 6-8 6-4.5 0-7-4-5.5-9l4.5-15C5.5 8 9 5 15 5z";
+const PAD_OFF = "#8a8a8a";
+const PAD_READY = "#f2ce00";
+const PAD_LIVE = "#4cd964";
+
+/** Short text under / beside the indicator. */
+export function padMessage(g: GamepadStatus): string {
+  if (!g.connected) return "No controller · plug it in, then press any button on it";
+  const name = g.name.replace(/\s*\(.*$/, "").slice(0, 30) || "Controller";
+  if (!g.windowFocused) return name + " · click this window to give it the controller";
+  if (!g.standard) return name + " · unusual button layout (some buttons may be off)";
+  if (!g.active) return name + " · connected (move a stick)";
+  // The real TeleOp drives at its slow minimum speed until the right bumper is held
+  const stick = Math.max(Math.hypot(g.sticks[0], g.sticks[1]), Math.abs(g.sticks[2]));
+  return name + " · receiving input" + (stick > 0.3 && g.buttons[5] !== true ? " · hold RB for full speed" : "");
+}
+
+/** The controller-shaped light as inline SVG (the 3D HUD). Grey = none, amber = connected, green + glow = input arriving. */
+export function padIconSvg(g: GamepadStatus): string {
+  const stroke = !g.connected ? PAD_OFF : g.active ? PAD_LIVE : PAD_READY;
+  const fill = !g.connected ? "rgba(255,255,255,0.06)" : g.active ? "rgba(76,217,100,0.28)" : "rgba(242,206,0,0.16)";
+  const b = (i: number) => g.buttons[i] === true;
+  const dot = (cx: number, cy: number, r: number, lit: boolean, color = PAD_LIVE) =>
+    '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + (lit ? color : "rgba(255,255,255,0.18)") + '"/>';
+  const ring = (cx: number, cy: number, r: number) =>
+    '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + stroke + '" stroke-opacity="0.55" stroke-width="1"/>';
+  const stickDot = (cx: number, cy: number, x: number, y: number) =>
+    '<circle cx="' + (cx + x * 3.5).toFixed(2) + '" cy="' + (cy + y * 3.5).toFixed(2) + '" r="2.4" fill="' + (g.connected ? stroke : PAD_OFF) + '"/>';
+  const bar = (x: number, w: number, level: number) =>
+    '<rect x="' + x + '" y="0" width="' + w + '" height="3" rx="1.5" fill="rgba(255,255,255,0.18)"/>' +
+    '<rect x="' + x + '" y="0" width="' + (w * Math.max(0, Math.min(1, level))).toFixed(2) + '" height="3" rx="1.5" fill="' + PAD_LIVE + '"/>';
+  const [lx, ly, rx, ry] = g.sticks;
+  const glow = g.connected && g.active ? ' style="filter: drop-shadow(0 0 4px ' + PAD_LIVE + ')"' : "";
+  return (
+    '<svg class="pad-icon" viewBox="0 -3 64 50" width="64" height="50"' + glow + ">" +
+    '<path d="' + PAD_BODY + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2" stroke-linejoin="round"/>' +
+    // Bumpers + triggers
+    '<g transform="translate(8 -2)">' + bar(0, 12, g.triggers[0]) + "</g>" +
+    '<g transform="translate(44 -2)">' + bar(0, 12, g.triggers[1]) + "</g>" +
+    '<rect x="10" y="3.5" width="10" height="2" rx="1" fill="' + (b(4) ? PAD_LIVE : "rgba(255,255,255,0.18)") + '"/>' +
+    '<rect x="44" y="3.5" width="10" height="2" rx="1" fill="' + (b(5) ? PAD_LIVE : "rgba(255,255,255,0.18)") + '"/>' +
+    // Sticks
+    ring(21, 17, 5.5) + stickDot(21, 17, lx, ly) +
+    ring(43, 27, 5.5) + stickDot(43, 27, rx, ry) +
+    // D-pad (up, down, left, right)
+    dot(31, 21, 1.7, b(12)) + dot(31, 29, 1.7, b(13)) + dot(27, 25, 1.7, b(14)) + dot(35, 25, 1.7, b(15)) +
+    // A B X Y
+    dot(43, 21, 2, b(0), "#7be07b") + dot(43, 13, 2, b(3), "#f2c94c") +
+    dot(47, 17, 2, b(1), "#ff6b6b") + dot(39, 17, 2, b(2), "#5aa9ff") +
+    "</svg>"
+  );
+}
 
 type Palette = ReturnType<typeof palette>;
 type HintItem = { k: string; label: string; kw: number; total: number };
@@ -161,17 +276,108 @@ function palette(dark: boolean) {
 export default class DriveSimRenderer implements TabRenderer {
   private CANVAS: HTMLCanvasElement;
   private FOCUS_HINT: HTMLElement | null;
+  private STAGE: HTMLElement;
+  /** The auto sim's 3D Field renderer, built the first time the 3D view is shown. */
+  private view3d: HTMLElement | null = null;
+  private field3d: Field3dRenderer | null = null;
+  private hud3d: HTMLElement | null = null;
+  private lastHud3d = "";
+  private stateRestoreCache: unknown | null = null;
 
   constructor(root: HTMLElement) {
     this.CANVAS = root.getElementsByClassName("drivesim-canvas")[0] as HTMLCanvasElement;
     this.FOCUS_HINT = root.getElementsByClassName("drivesim-focus-hint")[0] as HTMLElement | null;
+    this.STAGE = root.getElementsByClassName("drivesim-stage")[0] as HTMLElement;
   }
 
   saveState(): unknown {
-    return null;
+    return this.field3d?.saveState() ?? this.stateRestoreCache;
   }
 
-  restoreState(): void {}
+  restoreState(state: unknown): void {
+    if (state === null || state === undefined) return;
+    if (this.field3d === null) this.stateRestoreCache = state;
+    else this.field3d.restoreState(state);
+  }
+
+  /** Builds the 3D view from the same template the 3D Field tab uses, so it is the same renderer. */
+  private ensure3d() {
+    if (this.field3d !== null) return;
+    const template = document.getElementById("renderer3");
+    if (template === null) return;
+    const view = template.cloneNode(true) as HTMLElement;
+    view.removeAttribute("id");
+    view.className = "drivesim-3d";
+    this.STAGE.insertBefore(view, this.STAGE.firstChild);
+    this.view3d = view;
+    this.field3d = new Field3dRenderer(view);
+    if (this.stateRestoreCache !== null) {
+      this.field3d.restoreState(this.stateRestoreCache);
+      this.stateRestoreCache = null;
+    }
+    this.hud3d = document.createElement("div");
+    this.hud3d.className = "drivesim-hud3d";
+    this.STAGE.appendChild(this.hud3d);
+  }
+
+  private render3d(command: DriveSimRendererCommand, field3d: Field3dRendererCommand) {
+    this.ensure3d();
+    if (this.field3d === null || this.view3d === null || this.hud3d === null) return;
+    this.view3d.hidden = false;
+    this.hud3d.hidden = false;
+    this.CANVAS.hidden = true;
+    this.field3d.render(field3d);
+
+    const { hud, world } = command;
+    const keys = hud.input === "gamepad" ? DRIVE_KEY_HINTS.gamepad : DRIVE_KEY_HINTS.keyboard;
+    const esc = (text: string) =>
+      text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);
+    const chips = [
+      hud.fieldCentric ? "FIELD-CENTRIC" : "ROBOT-CENTRIC",
+      hud.intake ? "INTAKE" : "",
+      hud.reverse ? "REVERSE" : "",
+      hud.input === "gamepad" ? "GAMEPAD" : hud.input === "keyboard" ? "KEYBOARD" : "",
+      hud.recording ? "● " + formatTime(hud.recordTime) : ""
+    ].filter((c) => c !== "");
+    const pad = hud.gamepad;
+    const padClass = !pad.connected ? "off" : pad.active ? "live" : "ready";
+    const html =
+      '<div class="pad ' + padClass + '" title="' + esc(pad.name || "No controller") + '">' +
+      padIconSvg(pad) +
+      "<span>" + esc(padMessage(pad)) + "</span></div>" +
+      '<div class="row chips">' +
+      chips.map((c) => "<span>" + esc(c) + "</span>").join("") +
+      "</div>" +
+      '<div class="row stats">' +
+      "<span>" + hud.speed.toFixed(2) + " m/s</span>" +
+      "<span>Holding " + hud.held + " / " + hud.capacity + "</span>" +
+      "<span>Hits " + hud.hits + " / " + hud.shots + "</span>" +
+      "<span>Battery " + hud.battery.toFixed(1) + " V</span>" +
+      "<span>CELL " + Math.round(world.upCellGrams) + " / " + world.tipGrams + " g</span>" +
+      "<span>TIPS red " + world.tips.red + " · blue " + world.tips.blue + "</span>" +
+      "</div>" +
+      '<div class="row aim' +
+      (hud.solution.valid ? "" : " bad") +
+      '">' +
+      (hud.solution.valid
+        ? "Target " + hud.solution.distance.toFixed(2) + " m · exit " + hud.solution.exitSpeed.toFixed(1) + " m/s"
+        : "No solution from here") +
+      "</div>" +
+      (command.notice === null ? "" : '<div class="row notice">' + esc(command.notice) + "</div>") +
+      '<div class="row feed">' +
+      command.feed
+        .filter((f) => f.age < 6)
+        .map((f) => '<span class="' + (f.hit ? "hit" : "miss") + '">' + esc(f.text) + "</span>")
+        .join("") +
+      "</div>" +
+      '<div class="row keys">' +
+      keys.map(([k, label]) => "<span><b>" + esc(k) + "</b> " + esc(label) + "</span>").join("") +
+      "</div>";
+    if (html !== this.lastHud3d) {
+      this.lastHud3d = html;
+      this.hud3d.innerHTML = html;
+    }
+  }
 
   getAspectRatio(): number | null {
     return null;
@@ -182,6 +388,13 @@ export default class DriveSimRenderer implements TabRenderer {
     if (this.FOCUS_HINT) {
       this.FOCUS_HINT.hidden = command.hud.focused || command.hud.input === "gamepad";
     }
+    if (command.field3d !== null) {
+      this.render3d(command, command.field3d);
+      return;
+    }
+    if (this.view3d !== null) this.view3d.hidden = true;
+    if (this.hud3d !== null) this.hud3d.hidden = true;
+    this.CANVAS.hidden = false;
 
     const canvas = this.CANVAS;
     const w = canvas.clientWidth;
@@ -706,24 +919,7 @@ export default class DriveSimRenderer implements TabRenderer {
   /** Works out where the HUD pieces go for this canvas size, so the field can fit around them. */
   private layoutHud(ctx: CanvasRenderingContext2D, command: DriveSimRendererCommand, w: number): HudLayout {
     const keys: [string, string][] =
-      command.hud.input === "gamepad"
-        ? [
-            ["L stick", "drive"],
-            ["R stick", "turn"],
-            ["RT / A", "shoot"],
-            ["LB", "slow"],
-            ["Y", "field-centric"],
-            ["Back", "reset"]
-          ]
-        : [
-            ["W A S D", "drive"],
-            ["Q E", "turn"],
-            ["Space", "shoot"],
-            ["Shift", "slow"],
-            ["F", "field-centric"],
-            ["R", "reset"],
-            ["C", "clear"]
-          ];
+      command.hud.input === "gamepad" ? DRIVE_KEY_HINTS.gamepad : DRIVE_KEY_HINTS.keyboard;
     const items: HintItem[] = keys.map(([k, label]) => {
       ctx.font = "bold 11px 'Inter Variable', sans-serif";
       const kw = ctx.measureText(k).width + 12;
@@ -797,7 +993,8 @@ export default class DriveSimRenderer implements TabRenderer {
     const chipY = 64;
     let chipX = 10;
     chipX += chip(ctx, colors, chipX, chipY, hud.fieldCentric ? "FIELD-CENTRIC" : "ROBOT-CENTRIC", colors.accent) + 6;
-    if (hud.slow) chipX += chip(ctx, colors, chipX, chipY, "SLOW", colors.robot) + 6;
+    if (hud.intake) chipX += chip(ctx, colors, chipX, chipY, "INTAKE", colors.robot) + 6;
+    if (hud.reverse) chipX += chip(ctx, colors, chipX, chipY, "REVERSE", colors.robot) + 6;
     chipX +=
       chip(
         ctx,
@@ -807,9 +1004,46 @@ export default class DriveSimRenderer implements TabRenderer {
         hud.held > 0 ? "HOLDING " + hud.held + " / " + hud.capacity : "EMPTY · drive over a missed ball",
         hud.held > 0 ? colors.hit : colors.miss
       ) + 6;
-    const inputText =
-      hud.input === "gamepad" ? "GAMEPAD" : hud.gamepadConnected ? "KEYBOARD · GAMEPAD READY" : "KEYBOARD";
-    chipX += chip(ctx, colors, chipX, chipY, inputText, colors.textDim) + 6;
+    chipX += chip(ctx, colors, chipX, chipY, hud.input === "gamepad" ? "GAMEPAD DRIVING" : "KEYBOARD", colors.textDim) + 6;
+    // Controller-shaped light: grey = none, amber = connected, green = input arriving
+    {
+      const g = hud.gamepad;
+      const color = !g.connected ? PAD_OFF : g.active ? PAD_LIVE : PAD_READY;
+      ctx.save();
+      ctx.translate(chipX, chipY - 3);
+      ctx.scale(0.5, 0.5);
+      const body = new Path2D(PAD_BODY);
+      ctx.fillStyle = !g.connected ? "rgba(255,255,255,0.08)" : g.active ? "rgba(76,217,100,0.3)" : "rgba(242,206,0,0.2)";
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.lineJoin = "round";
+      if (g.connected && g.active) {
+        ctx.shadowColor = PAD_LIVE;
+        ctx.shadowBlur = 8;
+      }
+      ctx.fill(body);
+      ctx.stroke(body);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = color;
+      for (const [cx, cy, sx, sy] of [
+        [21, 17, g.sticks[0], g.sticks[1]],
+        [43, 27, g.sticks[2], g.sticks[3]]
+      ]) {
+        ctx.beginPath();
+        ctx.arc(cx + sx * 3.5, cy + sy * 3.5, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      chipX += 36;
+      const text = !g.connected
+        ? "NO CONTROLLER"
+        : !g.windowFocused
+          ? "CLICK WINDOW FOR CONTROLLER"
+          : g.active
+            ? "CONTROLLER LIVE"
+            : "CONTROLLER READY";
+      chipX += chip(ctx, colors, chipX, chipY, text, color) + 6;
+    }
     if (hud.recording) {
       const blink = Math.floor(Date.now() / 500) % 2 === 0;
       chip(ctx, colors, chipX, chipY, (blink ? "● " : "○ ") + "REC " + formatTime(hud.recordTime), colors.rec);

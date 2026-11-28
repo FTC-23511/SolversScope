@@ -916,7 +916,10 @@ export default class Field3dRendererImpl implements TabRenderer {
     {
       // Reset camera index if invalid
       let robotConfig = window.assets?.robots.find((robotData) => robotData.name === this.primaryRobotModel);
-      if (robotConfig !== undefined && this.cameraIndex >= robotConfig.cameras.length)
+      // Camera POV tab: a camera mounted on the robot, always a fixed view (index 0 is just "not an orbit/DS camera")
+      const pov = this.cinematic === null ? command.povCamera ?? null : null;
+      if (pov !== null) this.cameraIndex = 0;
+      else if (robotConfig !== undefined && this.cameraIndex >= robotConfig.cameras.length)
         this.cameraIndex = CameraIndexEnum.OrbitField;
 
       // Update camera controls
@@ -997,7 +1000,22 @@ export default class Field3dRendererImpl implements TabRenderer {
         this.canvasContainer.classList.add("fixed");
 
         // Get fixed aspect ratio and FOV
-        let cameraConfig = robotConfig === undefined ? undefined : robotConfig.cameras[this.cameraIndex];
+        let cameraConfig =
+          pov !== null
+            ? {
+                name: "Camera POV",
+                position: pov.position,
+                rotations: [
+                  { axis: "x" as const, degrees: pov.roll },
+                  { axis: "y" as const, degrees: pov.pitch },
+                  { axis: "z" as const, degrees: pov.yaw }
+                ],
+                resolution: [pov.aspectRatio, 1] as [number, number],
+                fov: pov.fov
+              }
+            : robotConfig === undefined
+            ? undefined
+            : robotConfig.cameras[this.cameraIndex];
         let aspectRatio = cameraConfig === undefined ? 4 / 3 : cameraConfig.resolution[0] / cameraConfig.resolution[1];
         if (cameraConfig !== undefined) fov = cameraConfig.fov / aspectRatio;
         this.aspectRatio = aspectRatio;
@@ -1042,7 +1060,7 @@ export default class Field3dRendererImpl implements TabRenderer {
         this.alert.hidden = this.primaryRobotGroup.visible || this.fixedCameraOverrideObj.visible;
         this.alert.innerHTML =
           'Robot pose not available</br>for camera "' +
-          (robotConfig ? robotConfig.cameras[this.cameraIndex].name : "???") +
+          (pov !== null ? "Camera POV" : robotConfig ? robotConfig.cameras[this.cameraIndex].name : "???") +
           '".';
       }
 

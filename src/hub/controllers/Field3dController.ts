@@ -24,6 +24,8 @@ import LoggableType from "../../shared/log/LoggableType";
 import { ALLIANCE_KEYS, DRIVER_STATION_KEYS, getDriverStation, getIsRedAlliance } from "../../shared/log/RobotState";
 import { Field3dRendererCommand, Field3dRendererCommand_AnyObj } from "../../shared/renderers/Field3dRenderer";
 import { clampValue, createUUID } from "../../shared/util";
+import { extractMergePrefix } from "../../shared/log/LogKeyUtils";
+import { getLiveScore } from "../liveScore";
 import SourceList from "../SourceList";
 import Field3dController_Config from "./Field3dController_Config";
 import TabController, { setupKeyboardControls } from "./TabController";
@@ -590,8 +592,17 @@ export default class Field3dController implements TabController {
       objects: objects,
       cameraOverride: cameraOverride,
       autoDriverStation: getDriverStation(window.log, time!),
-      allRobotModels: [...allRobotModels]
+      allRobotModels: [...allRobotModels],
+      liveScore: this.getLiveScore(sources, time)
     };
+  }
+
+  /** Live BioBuzz score for the run this tab shows (found from its robot source's merge prefix). */
+  private getLiveScore(sources: SourceListItemState[], time: number | null): Field3dRendererCommand["liveScore"] {
+    if (time === null) return null;
+    const robot = sources.find((source) => source.type === "robot" && source.logKey.endsWith("Field/Robot"));
+    if (robot === undefined) return null;
+    return getLiveScore(extractMergePrefix(robot.logKey), time);
   }
 }
 

@@ -21,6 +21,7 @@ import LineGraphRenderer from "../shared/renderers/LineGraphRenderer";
 import MechanismRenderer from "../shared/renderers/MechanismRenderer";
 import MetadataRenderer from "../shared/renderers/MetadataRenderer";
 import MultiFieldRenderer from "../shared/renderers/MultiFieldRenderer";
+import CameraPovRenderer from "../shared/renderers/CameraPovRenderer";
 import PointsRenderer from "../shared/renderers/PointsRenderer";
 import ShotLabRenderer from "../shared/renderers/ShotLabRenderer";
 import StatisticsRenderer from "../shared/renderers/StatisticsRenderer";
@@ -43,6 +44,7 @@ import LineGraphController from "./controllers/LineGraphController";
 import MechanismController from "./controllers/MechanismController";
 import MetadataController from "./controllers/MetadataController";
 import MultiFieldController from "./controllers/MultiFieldController";
+import CameraPovController from "./controllers/CameraPovController";
 import PointsController from "./controllers/PointsController";
 import ShotLabController from "./controllers/ShotLabController";
 import StatisticsController from "./controllers/StatisticsController";
@@ -610,6 +612,10 @@ export default class Tabs {
         controller = new MultiFieldController(controlsElement);
         renderer = new MultiFieldRenderer(rendererElement);
         break;
+      case TabType.CameraPov:
+        controller = new CameraPovController(controlsElement);
+        renderer = new CameraPovRenderer(rendererElement);
+        break;
       default:
         controller = new NoopController();
         renderer = new NoopRenderer();
@@ -647,6 +653,8 @@ export default class Tabs {
       controlsHeight:
         type === TabType.MultiField // SolversScope: just the field headers until Details is opened
           ? 96
+          : type === TabType.CameraPov
+          ? 150
           : controlsHeightConfig === undefined
           ? this.DEFAULT_CONTROLS_HEIGHT
           : controlsHeightConfig

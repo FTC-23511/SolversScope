@@ -1250,6 +1250,121 @@ div.drivesim-stage.satellite {
   inset: 0;
 }
 
+div.drivesim-stage {
+  outline: none;
+}
+
+div.drivesim-3d {
+  position: absolute;
+  inset: 0;
+}
+
+div.drivesim-3d[hidden],
+div.drivesim-hud3d[hidden],
+canvas.drivesim-canvas[hidden] {
+  display: none;
+}
+
+div.drivesim-hud3d {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  font-size: 12px;
+  color: #fff;
+}
+
+div.drivesim-hud3d div.pad {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 300px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 8px;
+  background-color: rgba(0, 0, 0, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+div.drivesim-hud3d div.pad.off {
+  color: #bdbdbd;
+}
+
+div.drivesim-hud3d div.pad.ready {
+  color: #f2ce00;
+  border-color: rgba(242, 206, 0, 0.6);
+}
+
+div.drivesim-hud3d div.pad.live {
+  color: #4cd964;
+  border-color: rgba(76, 217, 100, 0.75);
+}
+
+div.drivesim-hud3d div.pad svg.pad-icon {
+  flex: none;
+}
+
+div.drivesim-hud3d div.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  /* Leave room for the controller light in the top right */
+  max-width: calc(100% - 330px);
+}
+
+div.drivesim-hud3d div.row.keys {
+  max-width: 100%;
+}
+
+div.drivesim-hud3d div.row > span {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background-color: rgba(0, 0, 0, 0.58);
+}
+
+div.drivesim-hud3d div.chips > span {
+  font-weight: bold;
+  letter-spacing: 0.04em;
+}
+
+div.drivesim-hud3d div.aim.bad,
+div.drivesim-hud3d div.notice {
+  color: #ffd75e;
+}
+
+div.drivesim-hud3d div.aim,
+div.drivesim-hud3d div.notice {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background-color: rgba(0, 0, 0, 0.58);
+  align-self: flex-start;
+}
+
+div.drivesim-hud3d div.feed {
+  margin-top: 4px;
+}
+
+div.drivesim-hud3d div.feed span.hit {
+  color: #7be07b;
+}
+
+div.drivesim-hud3d div.feed span.miss {
+  color: #ff8d86;
+}
+
+div.drivesim-hud3d div.keys {
+  margin-top: auto;
+}
+
+div.drivesim-hud3d div.keys b {
+  color: #f2ce00;
+}
+
 canvas.drivesim-canvas {
   position: absolute;
   inset: 0;
@@ -1306,4 +1421,349 @@ div.shotlab-actions button.recording {
     border-color: #ff3b30;
     background-color: #ff3b30;
   }
+}
+
+/* Live scoreboard (BioBuzz sim logs), laid out like the FTC match display (480 x 270 grid, in %) */
+
+div.field-3d-score {
+  --sb-alpha: 1; /* how solid the blue/red halves are (1 = like the real display) */
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(440px, 92%);
+  aspect-ratio: 16 / 9;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+  container-type: size;
+  font-family: Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 700;
+  color: #fff;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  overflow: hidden;
+}
+div.field-3d-score.dragging {
+  cursor: grabbing;
+}
+/* The canvas container reaches 26px (10px when fixed) up under the timeline bar, so clear that before the 10px margin */
+div.field-3d-canvas-container div.field-3d-score {
+  top: 36px;
+}
+div.field-3d-canvas-container.fixed div.field-3d-score {
+  top: 20px;
+}
+body.satellite div.field-3d-canvas-container div.field-3d-score {
+  top: 10px;
+}
+div.field-3d-score.collapsed {
+  display: none;
+}
+button.field-3d-score-toggle {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 3;
+  padding: 2px 8px;
+  font-size: 11px;
+  background: #000;
+  color: #fff;
+  border: 1px solid #888;
+  cursor: pointer;
+  opacity: 0.7;
+}
+button.field-3d-score-toggle:hover {
+  opacity: 1;
+}
+/* When the board is hidden, make the way back obvious */
+button.field-3d-score-toggle.needs-show {
+  opacity: 1;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 14px;
+  background: var(--ss-accent, #f2ce00);
+  color: var(--ss-accent-text, #0b0a06);
+  border: 2px solid #000;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+div.field-3d-score > * {
+  position: absolute;
+  box-sizing: border-box;
+}
+div.field-3d-score > button.field-3d-score-close {
+  top: 4px;
+  left: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  z-index: 5;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.75);
+  border: 1px solid #fff;
+  cursor: pointer;
+}
+div.field-3d-score:hover > button.field-3d-score-close {
+  display: flex;
+}
+div.field-3d-score > button.field-3d-score-close:hover {
+  background: #c62828;
+}
+div.field-3d-score .half {
+  top: 6.5%;
+  bottom: 9.3%;
+  width: 50%;
+}
+div.field-3d-score .half.blue {
+  left: 0;
+  background: rgba(10, 74, 148, var(--sb-alpha));
+}
+div.field-3d-score .half.red {
+  right: 0;
+  background: rgba(140, 10, 10, var(--sb-alpha));
+}
+div.field-3d-score .top {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6.5%;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+div.field-3d-score .top .title {
+  font-size: 4.2cqh;
+}
+div.field-3d-score .top .logo {
+  position: absolute;
+  top: 8%;
+  bottom: 8%;
+  background: #fff;
+  color: #000;
+  display: flex;
+  align-items: center;
+  padding: 0 1%;
+}
+div.field-3d-score .top .logo.l {
+  left: 0;
+  font-size: 2.6cqh;
+  font-style: italic;
+  font-weight: 900;
+}
+div.field-3d-score .top .logo.r {
+  right: 0;
+  gap: 6px;
+}
+div.field-3d-score .biobuzz {
+  font-family: "Arial Black", Impact, Roboto, sans-serif;
+  font-weight: 900;
+  font-size: 4.4cqh;
+  letter-spacing: -0.02em;
+  -webkit-text-stroke: 0.6px #000;
+}
+div.field-3d-score .presented {
+  font-size: 1.3cqh;
+  font-weight: 500;
+  line-height: 1;
+  text-align: right;
+}
+div.field-3d-score .big {
+  top: 6.5%;
+  height: 21.5%;
+  width: 18.75%;
+  text-align: center;
+}
+div.field-3d-score .big.blue {
+  left: 31.25%;
+  background: #1769c9;
+}
+div.field-3d-score .big.red {
+  left: 50%;
+  background: #e8211d;
+}
+div.field-3d-score .big .name {
+  font-size: 3.4cqh;
+  line-height: 1.5;
+}
+div.field-3d-score .big .total {
+  font-size: 11cqh;
+  line-height: 1;
+}
+div.field-3d-score .winner {
+  top: 6.5%;
+  height: 21.5%;
+  left: 68.75%;
+  right: 0;
+  background: #ffe900;
+  color: #000;
+  font-size: 8cqh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+div.field-3d-score .winner.left {
+  left: 0;
+  right: 68.75%;
+}
+div.field-3d-score .winner.empty {
+  display: none;
+}
+div.field-3d-score .table {
+  top: 28%;
+  left: 31.25%;
+  width: 37.5%;
+  height: 25%;
+  background: #fff;
+  color: #000;
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+}
+div.field-3d-score .row {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: center;
+  text-align: center;
+  font-size: 3.4cqh;
+}
+div.field-3d-score .row.r1 {
+  background: #d9d9d9;
+}
+div.field-3d-score .row .b {
+  text-align: left;
+  padding-left: 6%;
+}
+div.field-3d-score .row .r {
+  text-align: right;
+  padding-right: 6%;
+}
+div.field-3d-score .row .lbl {
+  font-size: 3cqh;
+}
+div.field-3d-score .teams {
+  top: 41%;
+  width: 26%;
+}
+div.field-3d-score .teams.blue {
+  left: 2.7%;
+}
+div.field-3d-score .teams.red {
+  right: 8%;
+}
+div.field-3d-score .team {
+  display: grid;
+  grid-template-columns: 1fr 28%;
+  gap: 2%;
+  height: 6.5cqh;
+  font-size: 3.6cqh;
+  align-items: stretch;
+}
+div.field-3d-score .teams.blue .team .num {
+  background: #1769c9;
+}
+div.field-3d-score .teams.red .team .num {
+  background: #e8211d;
+}
+div.field-3d-score .team span {
+  display: flex;
+  align-items: center;
+  padding-left: 8%;
+}
+div.field-3d-score .team .pts {
+  background: #000;
+  justify-content: center;
+  padding: 0;
+}
+div.field-3d-score .qr {
+  top: 72%;
+  left: 37.5%;
+  width: 25%;
+  height: 17%;
+  background: #d9d9d9;
+  color: #000;
+  font-size: 2.6cqh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+div.field-3d-score .bottom {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 9.3%;
+  background: #000;
+  display: flex;
+  align-items: center;
+  gap: 1.5%;
+}
+div.field-3d-score .bottom .ftc {
+  width: 18%;
+  padding-left: 2%;
+  font-size: 1.6cqh;
+  font-style: italic;
+  line-height: 1.05;
+}
+div.field-3d-score .bottom .clock {
+  background: #fff;
+  color: #000;
+  font-size: 5.5cqh;
+  padding: 0 2%;
+  height: 80%;
+  display: flex;
+  align-items: center;
+}
+div.field-3d-score .bottom .event {
+  flex: 1;
+  background: #fff;
+  color: #000;
+  font-size: 3.4cqh;
+  font-weight: 500;
+  height: 80%;
+  display: flex;
+  align-items: center;
+  padding-left: 1.5%;
+}
+
+/* FIRST / BIOBUZZ artwork cut from the sign texture (916 x 915 px); only shown once the texture has loaded */
+div.field-3d-score .art {
+  display: none;
+  height: 1em;
+  background-image: url("textures/biobuzz-sign.webp");
+  background-repeat: no-repeat;
+  filter: grayscale(1) contrast(3) brightness(1.25);
+  mix-blend-mode: multiply;
+}
+div.field-3d-score.has-art .art {
+  display: block;
+}
+div.field-3d-score.has-art .fallback {
+  display: none;
+}
+div.field-3d-score .art.ftc {
+  font-size: 4.2cqh;
+  width: 3.636em;
+  background-size: auto 16.64em;
+  background-position: -3.727em -7.727em;
+}
+div.field-3d-score .art.ftc.inv {
+  font-size: 3.6cqh;
+  filter: grayscale(1) invert(1) contrast(3);
+  mix-blend-mode: screen;
+}
+div.field-3d-score .art.bb {
+  font-size: 4.6cqh;
+  width: 3.105em;
+  background-size: auto 9.63em;
+  background-position: -4.474em -4.4em;
+}
+div.field-3d-score .fallback {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }

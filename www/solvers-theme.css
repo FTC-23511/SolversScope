@@ -1737,3 +1737,80 @@ select.autopicker-branch {
   font-family: var(--ss-font-body);
   font-size: 12px;
 }
+
+/* Camera POV tab: camera mount controls (CameraPovController) and the robot's-eye view (CameraPovRenderer). */
+div.camerapov-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  overflow-y: auto;
+}
+div.camerapov-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+span.camerapov-title {
+  font-weight: 600;
+  margin-right: auto;
+}
+div.camerapov-toolbar select {
+  background: var(--ss-window);
+  color: var(--ss-text);
+  border: 1px solid var(--ss-border);
+  padding: 3px 6px;
+}
+div.camerapov-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 4px 16px;
+}
+label.camerapov-row {
+  display: grid;
+  grid-template-columns: 130px 1fr 64px 18px;
+  align-items: center;
+  gap: 8px;
+}
+label.camerapov-row input[type="number"] {
+  width: 100%;
+  background: var(--ss-window);
+  color: var(--ss-text);
+  border: 1px solid var(--ss-border);
+  padding: 2px 4px;
+}
+span.camerapov-unit {
+  opacity: 0.7;
+}
+/* The 3D Field settings lay themselves out absolutely, so they need a positioned box with a height of their own */
+div.camerapov-sources {
+  position: relative;
+  flex: none;
+  height: 280px;
+  border-top: 1px solid var(--ss-border);
+}
+div.camerapov-sources[hidden] {
+  display: none;
+}
+div.camerapov-sources > div {
+  position: absolute;
+  inset: 0;
+}
+div.camerapov-sources div.xr-control {
+  display: none;
+}
+div.camerapov-view {
+  position: absolute;
+  inset: 0;
+}
+div.camerapov-view div.field-3d-canvas-container {
+  height: 100%;
+}
+
+/* A tab's panels are hidden with the `hidden` attribute when another tab is selected. Panels that set their own
+   `display` (Multisim, Camera POV controls) would otherwise stay visible and draw over the selected tab. */
+div.renderer-content > [hidden],
+div.controls-content > [hidden] {
+  display: none !important;
+}

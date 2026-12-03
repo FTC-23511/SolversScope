@@ -7,8 +7,9 @@
 /**
  * SolversScope's only online feature: Supabase Realtime for the Drive Sim's multiplayer matches and the "N online" count.
  *
- * Nothing here touches the network until a Supabase project is set up (the built-in values below, or a URL + anon key
- * pasted into Drive Sim → Play → Server). Then:
+ * It only ever talks to the Seattle Solvers project below: there is no way to point it at another server (old builds
+ * let people paste a URL + key; those saved values are deleted on start). Nothing touches the network until someone
+ * opens Drive Sim. Then:
  * - one presence channel (`solversscope-online`) that every SolversScope window joins while "Count me as online" is on:
  *   its members are the online count, and lobby hosts advertise their open lobbies in their presence data (that is how a
  *   player finds a lobby to join without any database table);
@@ -22,17 +23,15 @@
 
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 
-/** Fill these in to give every SolversScope build the team's project (the anon key is public by design). */
-const BUILT_IN_URL: string = "https://hottufjhotvydzzfhqdg.supabase.co";
-const BUILT_IN_ANON_KEY: string = "sb_publishable_QdWXwM2Niu8bLBu9J6gHNQ_XZDa6zyp";
+/** The Seattle Solvers Supabase project, the only server SolversScope connects to (the publishable key is public by design). */
+const SERVER_URL = "https://hottufjhotvydzzfhqdg.supabase.co";
+const SERVER_KEY = "sb_publishable_QdWXwM2Niu8bLBu9J6gHNQ_XZDa6zyp";
 
 /** Bumped when the message format changes, so old and new builds never share a lobby. */
-export const PROTOCOL = 4;
+export const PROTOCOL = 5;
 export const MAX_PLAYERS = 4;
 
 const STORAGE = {
-  url: "solversOnlineUrl",
-  key: "solversOnlineAnonKey",
   id: "solversOnlineClientId",
   counted: "solversOnlineCounted"
 };
@@ -54,33 +53,11 @@ function write(key: string, value: string | null) {
 
 export type OnlineConfig = { url: string; anonKey: string };
 
-/** The project's base URL, even if someone pastes the REST or Realtime endpoint ("…supabase.co/rest/v1/"). */
-function normalizeUrl(url: string): string {
-  return url
-    .trim()
-    .replace(/\/+$/, "")
-    .replace(/\/(rest|realtime|auth|storage)\/v1$/, "");
-}
+/** Server overrides that older builds saved: removed so nothing can point the app at another project. */
+for (const key of ["solversOnlineUrl", "solversOnlineAnonKey"]) write(key, null);
 
-export function getOnlineConfig(): OnlineConfig | null {
-  const url = normalizeUrl(read(STORAGE.url) ?? BUILT_IN_URL);
-  const anonKey = (read(STORAGE.key) ?? BUILT_IN_ANON_KEY).trim();
-  if (url === "" || anonKey === "" || !/^https:\/\//.test(url)) return null;
-  return { url, anonKey };
-}
-
-export function getStoredOnlineConfig(): { url: string; anonKey: string; builtIn: boolean } {
-  return {
-    url: read(STORAGE.url) ?? "",
-    anonKey: read(STORAGE.key) ?? "",
-    builtIn: BUILT_IN_URL !== "" && BUILT_IN_ANON_KEY !== ""
-  };
-}
-
-export function setOnlineConfig(url: string, anonKey: string) {
-  write(STORAGE.url, url.trim());
-  write(STORAGE.key, anonKey.trim());
-  OnlineService.get().restart();
+export function getOnlineConfig(): OnlineConfig {
+  return { url: SERVER_URL, anonKey: SERVER_KEY };
 }
 
 /** A random id per install (not tied to anything about the person), so two windows count once. */
@@ -104,12 +81,12 @@ export function setCountedOnline(counted: boolean) {
   OnlineService.get().restart();
 }
 
-/** What a lobby host puts in its online-presence data so others can find the lobby. */
-export type LobbyAd = { id: string; humans: number; open: boolean; created: number; playing: boolean };
+/** What a lobby host puts in its online-presence data so others can find the lobby. `field` = its field number. */
+export type LobbyAd = { id: string; humans: number; open: boolean; created: number; playing: boolean; field: number };
 
 type OnlineMeta = { v: number; lobby?: LobbyAd };
 
-export type OnlineStatus = "not-configured" | "off" | "connecting" | "online" | "error";
+export type OnlineStatus = "off" | "connecting" | "online" | "error";
 
 /** The online presence channel, the Supabase client, and lobby channels. One per window. */
 export class OnlineService {
@@ -149,13 +126,8 @@ export class OnlineService {
     });
   }
 
-  /** Starts counting this window as online, if a project is set up and the person hasn't turned it off. */
+  /** Starts counting this window as online, unless the person turned it off. */
   start() {
-    if (getOnlineConfig() === null) {
-      this.status = "not-configured";
-      this.emit();
-      return;
-    }
     if (!isCountedOnline() && this.needed === 0) {
       this.status = "off";
       this.emit();
@@ -187,7 +159,6 @@ export class OnlineService {
 
   async getClient(): Promise<SupabaseClient | null> {
     const config = getOnlineConfig();
-    if (config === null) return null;
     const key = config.url + "|" + config.anonKey;
     if (this.client !== null && this.clientKey === key) return this.client;
     if (this.connecting !== null) return this.connecting;
@@ -254,7 +225,7 @@ export class OnlineService {
         await this.client?.removeChannel(channel);
       } catch {}
     }
-    this.status = getOnlineConfig() === null ? "not-configured" : "off";
+    this.status = "off";
     this.emit();
   }
 
@@ -285,12 +256,39 @@ export class OnlineService {
       .sort((a, b) => b.humans - a.humans || a.created - b.created);
   }
 
+  /** A lobby's advertised field number (set once when the lobby is made), or null if it isn't advertised. */
+  fieldNumber(lobbyId: string): number | null {
+    if (this.ad?.id === lobbyId) return this.ad.field;
+    const ad = this.metas.find((m) => m.v === PROTOCOL && m.lobby?.id === lobbyId)?.lobby;
+    return ad !== undefined && Number.isInteger(ad.field) && ad.field > 0 ? ad.field : null;
+  }
+
+  /** The lowest field number no advertised lobby is using, for a new lobby (like server numbers in a game). */
+  freeFieldNumber(): number {
+    const used = new Set(
+      this.metas.filter((m) => m.v === PROTOCOL && m.lobby !== undefined).map((m) => (m.lobby as LobbyAd).field)
+    );
+    let n = 1;
+    while (used.has(n)) n++;
+    return n;
+  }
+
   get connected(): boolean {
     return this.status === "online";
   }
 }
 
-/** One lobby's channel: who is in it (presence) and the game's messages (broadcast). */
+/** How long to send at half rate after the server says the project is over its message limit. */
+const THROTTLE_MS = 10000;
+const RECONNECT_MS = 1500;
+
+/**
+ * One lobby's channel: who is in it (presence) and the game's messages (broadcast).
+ *
+ * The Supabase project has one messages-per-second limit for every lobby together. When it is hit the server sends
+ * "Too many messages per second" and may drop channels: `throttled` then asks the session to send less for a while,
+ * and a channel the server closed is opened again on its own (same place in line, so the host doesn't change).
+ */
 export class LobbyChannel {
   members: { id: string; joined: number }[] = [];
   private channel: RealtimeChannel | null = null;
@@ -298,19 +296,36 @@ export class LobbyChannel {
   onMembers: (() => void) | null = null;
   onStatus: ((ok: boolean) => void) | null = null;
 
+  /** When we joined. Set after the first presence sync to just after everyone already here, so a computer whose clock is
+   *  behind can't count as joining first (and take a player's spot or the host role). */
+  joined = 0;
+  private firstSync: (() => void) | null = null;
+  private closed = false;
+  private throttledUntil = 0;
+  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+
   constructor(
     readonly lobbyId: string,
-    private readonly clientId: string,
-    private readonly joined: number
+    private readonly clientId: string
   ) {}
 
   on(event: string, handler: (payload: any) => void) {
     this.handlers.set(event, handler);
   }
 
+  /** The server said the project is sending too much: send less until this is false. */
+  get throttled(): boolean {
+    return Date.now() < this.throttledUntil;
+  }
+
+  /** Joins the lobby. Resolves true once we're in it (and in line), false if it couldn't be joined. */
   async open(): Promise<boolean> {
+    return this.connect(false);
+  }
+
+  private async connect(rejoin: boolean): Promise<boolean> {
     const client = await OnlineService.get().getClient();
-    if (client === null) return false;
+    if (client === null || this.closed) return false;
     const channel = client.channel("solversscope-lobby-" + this.lobbyId, {
       config: { broadcast: { self: false, ack: false }, presence: { key: this.clientId, enabled: true } }
     });
@@ -318,7 +333,13 @@ export class LobbyChannel {
     for (const event of ["snap", "shot", "in", "full", "again"]) {
       channel.on("broadcast", { event }, (message: { payload: any }) => this.handlers.get(event)?.(message.payload));
     }
+    channel.on("system", {}, (message: any) => {
+      if (message?.status === "ok") return;
+      if (/too many/i.test(String(message?.message))) this.throttledUntil = Date.now() + THROTTLE_MS;
+      console.warn("SolversScope online: lobby server notice", JSON.stringify(message));
+    });
     channel.on("presence", { event: "sync" }, () => {
+      if (this.channel !== channel) return;
       const state = channel.presenceState<{ joined: number }>();
       this.members = Object.entries(state)
         .map(([id, list]) => {
@@ -326,31 +347,74 @@ export class LobbyChannel {
           return { id, joined: typeof meta.joined === "number" ? meta.joined : Infinity };
         })
         .sort((a, b) => a.joined - b.joined || (a.id < b.id ? -1 : 1));
+      this.firstSync?.();
       this.onMembers?.();
     });
     return new Promise((resolve) => {
       let settled = false;
-      channel.subscribe((status) => {
+      channel.subscribe((status, err) => {
+        if (this.channel !== channel) return;
         if (status === "SUBSCRIBED") {
-          void channel.track({ joined: this.joined });
-          if (!settled) resolve(true);
+          if (settled || rejoin) {
+            // (Re)connected: same place in line as before
+            settled = true;
+            resolve(true);
+            void channel.track({ joined: this.joined });
+            this.onStatus?.(true);
+            return;
+          }
           settled = true;
-          this.onStatus?.(true);
+          // See who is already here (or give up waiting after a moment: an empty lobby may not sync), then line up after them
+          void new Promise<void>((done) => {
+            this.firstSync = done;
+            setTimeout(done, 1500);
+          }).then(() => {
+            this.firstSync = null;
+            const others = this.members.filter((m) => m.id !== this.clientId && isFinite(m.joined));
+            this.joined = Math.max(Date.now(), ...others.map((m) => m.joined + 1));
+            void channel.track({ joined: this.joined });
+            resolve(true);
+            this.onStatus?.(true);
+          });
         } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          console.warn("SolversScope online: lobby channel " + status, err?.message ?? "");
+          const wasIn = settled && this.joined > 0;
           if (!settled) resolve(false);
           settled = true;
           this.onStatus?.(false);
+          // The server dropped a lobby we were in: open it again (unless we're leaving)
+          if (wasIn || rejoin) this.scheduleReconnect(channel);
         }
       });
     });
   }
 
-  send(event: string, payload: unknown) {
+  private scheduleReconnect(old: RealtimeChannel) {
+    if (this.closed || this.reconnectTimer !== null) return;
+    this.reconnectTimer = setTimeout(async () => {
+      this.reconnectTimer = null;
+      if (this.closed || this.channel !== old) return;
+      try {
+        const client = await OnlineService.get().getClient();
+        await client?.removeChannel(old);
+      } catch {}
+      if (this.closed || this.channel !== old) return;
+      const ok = await this.connect(true);
+      if (!ok && !this.closed && this.channel !== null) this.scheduleReconnect(this.channel);
+    }, RECONNECT_MS);
+  }
+
+  /** `periodic` messages (snapshots, inputs) are dropped while the channel is reconnecting: the next one replaces them. */
+  send(event: string, payload: unknown, periodic = false) {
     if (this.channel === null) return;
+    if (periodic && this.channel.state !== "joined") return;
     void this.channel.send({ type: "broadcast", event, payload }).catch(() => {});
   }
 
   async close() {
+    this.closed = true;
+    if (this.reconnectTimer !== null) clearTimeout(this.reconnectTimer);
+    this.reconnectTimer = null;
     const channel = this.channel;
     this.channel = null;
     this.members = [];

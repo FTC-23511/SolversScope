@@ -16,6 +16,7 @@
     "test:cinematic": "rolldown test/cinematic/run.ts --file bundles/test-cinematic.mjs --format esm --platform node --log-level warn && node bundles/test-cinematic.mjs",
     "downloads": "node tools/downloads/countDownloads.mjs",
     "fit": "rolldown tools/fit/fitLog.ts --file bundles/fit-log.mjs --format esm --platform node --log-level warn && node bundles/fit-log.mjs",
+    "test:mp": "rolldown test/multiplayer/mpClient.ts --file bundles/test-mp-client.mjs --no-code-splitting --format esm --platform node --log-level warn && node test/multiplayer/mpTest.mjs",
     "test:sim": "rolldown test/sim/simTests.ts --file bundles/test-sim.mjs --format esm --platform node --log-level warn && node bundles/test-sim.mjs",
     "build": "npm run compile && npm run wasm:compile && npm run docs:build-embed && electron-builder build",
     "build-linux": "npm run compile && npm run wasm:compile && npm run docs:build-embed && electron-builder build -c.electronVersion=37.10.3",

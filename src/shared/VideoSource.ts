@@ -6,8 +6,7 @@
 
 enum VideoSource {
   Local,
-  YouTube,
-  TheBlueAlliance
+  YouTube
 }
 
 export default VideoSource;

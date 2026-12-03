@@ -6,19 +6,16 @@
 
 import { ChildProcess, spawn } from "child_process";
 import download from "download";
-import { BrowserWindow, Menu, MenuItem, app, clipboard, dialog } from "electron";
+import { BrowserWindow, app, clipboard, dialog } from "electron";
 import fs from "fs";
-import jsonfile from "jsonfile";
 import crypto from "node:crypto";
 import path from "path";
 import Tesseract, { createWorker } from "tesseract.js";
 import youtubedl, { Exec, Payload } from "youtube-dl-exec";
 import MatchInfo from "../../shared/MatchInfo";
-import Preferences from "../../shared/Preferences";
-import { getTBAMatchInfo, getTBAMatchKey } from "../../shared/TBAUtil";
 import VideoSource from "../../shared/VideoSource";
 import { createUUID, zfill } from "../../shared/util";
-import { PREFS_FILENAME, VIDEO_CACHE, VIDEO_CACHE_FALLBACK, WINDOW_ICON } from "./ElectronConstants";
+import { VIDEO_CACHE, VIDEO_CACHE_FALLBACK, WINDOW_ICON } from "./ElectronConstants";
 import getElectronPlatform from "./getElectronPlatform";
 
 export class VideoProcessor {
@@ -543,29 +540,6 @@ export class VideoProcessor {
             });
         }
         break;
-      case VideoSource.TheBlueAlliance:
-        this.getYouTubeUrlFromMatchInfo(matchInfo!, window, menuCoordinates!)
-          .then((url) => {
-            this.getDirectUrlFromYouTubeUrl(url, window)
-              .then((result) => loadPath(result.url, VIDEO_CACHE, result.httpHeaders))
-              .catch((silent) => {
-                dataCallback({ uuid: uuid, error: true });
-                if (silent === true) return;
-              });
-          })
-          .catch((silent) => {
-            dataCallback({ uuid: uuid, error: true });
-            if (silent === true) return;
-            dialog.showMessageBox(window, {
-              type: "error",
-              title: "Error",
-              message: "TBA download failed",
-              detail:
-                "There was a problem finding the match video on The Blue Alliance. Please check your API key, or load the video using a YouTube URL or local file instead.",
-              icon: WINDOW_ICON
-            });
-          });
-        break;
     }
   }
 
@@ -654,87 +628,6 @@ export class VideoProcessor {
         reject(true); // Silent reject to avoid double dialogs if the caller also has a catch block
       }
     });
-  }
-
-  /** Uses the TBA API to get the YouTube URL for a match. */
-  private static async getYouTubeUrlFromMatchInfo(
-    matchInfo: MatchInfo,
-    window: BrowserWindow,
-    menuCoordinates: [number, number]
-  ): Promise<string> {
-    // Get TBA match key
-    let preferences = jsonfile.readFileSync(PREFS_FILENAME) as Preferences;
-    let tbaMatchKey = await getTBAMatchKey(matchInfo, preferences);
-
-    // Get videos
-    let videoKeys: string[] = [];
-    {
-      let allData = await getTBAMatchInfo(tbaMatchKey, preferences);
-      let videoData = allData["videos"] as { key: string; type: string }[];
-      videoKeys = videoData.filter((video) => video.type === "youtube").map((video) => video.key);
-    }
-
-    // If zero or one video, nothing more to do
-    if (videoKeys.length === 0) {
-      throw new Error();
-    } else if (videoKeys.length === 1) {
-      return "https://youtube.com/watch?v=" + videoKeys[0];
-    } else {
-      // Get titles of videos using youtube-dl-exec
-      let titles: string[] = [];
-      const titlePromises = videoKeys.map(async (key) => {
-        try {
-          const url = "https://youtube.com/watch?v=" + key;
-          const output = await this.runYoutubeDl(
-            url,
-            {
-              getTitle: true,
-              noWarnings: true,
-              noCheckCertificates: true
-            },
-            window
-          );
-          return (output as string).trim() || "Unknown Video";
-        } catch (e) {
-          if (String(e) === "Error: Python missing") throw e; // Stop immediately if python is missing
-          return "Unknown Video";
-        }
-      });
-
-      try {
-        titles = await Promise.all(titlePromises);
-      } catch (e) {
-        throw true; // Silent reject
-      }
-
-      return new Promise((resolve, reject) => {
-        const menu = new Menu();
-        let resolved = false;
-        for (let i = 0; i < videoKeys.length; i++) {
-          menu.append(
-            new MenuItem({
-              label: titles[i],
-              click() {
-                resolved = true;
-                resolve("https://youtube.com/watch?v=" + videoKeys[i]);
-              }
-            })
-          );
-        }
-        menu.popup({
-          window: window,
-          x: Math.round(menuCoordinates[0]),
-          y: Math.round(menuCoordinates[1])
-        });
-        menu.addListener("menu-will-close", () => {
-          setTimeout(() => {
-            if (!resolved) {
-              reject(true);
-            }
-          }, 100);
-        });
-      });
-    }
   }
 
   /** Cleans up remaining ffmpeg processes and caches */

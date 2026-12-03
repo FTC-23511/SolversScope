@@ -60,7 +60,7 @@ npm run downloads            # or: npm run downloads -- owner/repo   (GITHUB_TOK
 
 1. **Standalone & Offline Privacy**:
    - SolversScope runs in standalone offline mode. Third-party telemetry, GitHub update polling, and external tracking calls are disabled. All robot data (NT4, Phoenix, RLOG, FTC Dashboard) runs locally.
-   - The one exception is Drive Sim multiplayer (`src/hub/multiplayer/`): Supabase Realtime. The team project (`hottufjhotvydzzfhqdg`, publishable key) is built in as `BUILT_IN_*` in `Online.ts`; the panel's Robot & server can override it. It only needs Realtime public access on (no tables). Never send log data over it.
+   - The one exception is Drive Sim multiplayer (`src/hub/multiplayer/`): Supabase Realtime, only ever the team project (`hottufjhotvydzzfhqdg`, publishable key, `SERVER_*` in `Online.ts`). There is no URL/key setting (old saved overrides are deleted on start); don't add one. It only needs Realtime public access on (no tables). Never send log data over it.
 
 2. **TypeScript & Bundling**:
    - Code is written in modern TypeScript (`strict` mode).
@@ -185,19 +185,19 @@ SolversScope watches). Per-computer setup:
   (`src/main/electron/robotCad.ts`): the chosen .glb is copied into userAssets as a robot. "Don't ask again" is
   saved in the `skipRobotCadPrompt` pref.
 - **Drive Sim multiplayer:** Play panel at the top of the Drive Sim form (Solo / Multiplayer toggle, online count, lobby
-  roster, Name & server). `src/shared/physics/MatchWorld.ts` runs a match (one 90 s driving period, no AUTO: `AUTO_SECONDS` = 0, players keep their sticks; up to
+  roster, Robot & online). `src/shared/physics/MatchWorld.ts` runs a match (one 90 s driving period, no AUTO: `AUTO_SECONDS` = 0, players keep their sticks; up to
   4 robots, Table 10-2 scoring incl. CELL balls, GARDEN, G421 PIN foul) on one `TeleopWorld` (now multi-robot: `PieceHolder`,
   `updateBodies`, `toSnapshot`/`applySnapshot`); robot-robot contact is `RobotCollisions.ts`. Bots are driven by `BotBrain.ts`: a personality re-rolled each match, utility options (balls, FLOWERs, misses in the
   air, shooting spots, defense, park) picked by softmax with commitment + reaction hesitation, A* + Chaikin smoothing +
   pure pursuit with Ornstein-Uhlenbeck stick wobble, reach checks, stuck recovery. Network:
   `src/hub/multiplayer/Online.ts` (lazy supabase-js, presence channel `solversscope-online` = online count + lobby ads,
-  lobby channels) and `MultiplayerSession.ts` (matchmaking, host = first joined, 30 s wait then bots, host snapshots 10 Hz +
-  shot events, each client authoritative for its own robot's pose, host hand-off). Each robot has its own `drivetrain`: a player's Drive Sim settings travel in their input messages (`encodeDrivetrain`; `decodeDrivetrain` clamps to the form's limits), bots use `RobotConstants`. Each also has a `model` (robot CAD asset name, `config.robotModel`, picked in the Play panel, also used solo): only the name travels, others draw it if installed, else the layout's team CAD. With no project set up the session is
+  lobby channels) and `MultiplayerSession.ts` (matchmaking: 4 players per lobby/field, a full lobby sends the next player to a new one ("Field N"); join order is "after everyone already here" so clock skew can't steal a seat; host = first joined; snapshots carry the host's join time `hj` so a second "host" after a dropped connection steps down; field number = lowest free when the lobby opens, in the lobby ad; 30 s wait then bots, host snapshots 5 Hz + inputs 5 Hz (halved for 10 s after a "Too many messages per second" notice: the Supabase project's message limit is shared by every lobby, two full lobbies at 10 Hz went over it; `LobbyChannel` reopens a channel the server drops) +
+  shot events, each client authoritative for its own robot's pose, host hand-off). Each robot has its own `drivetrain`: a player's Drive Sim settings travel in their input messages (`encodeDrivetrain`; `decodeDrivetrain` clamps to the form's limits), bots use `RobotConstants`. Each also has a `model` (robot CAD asset name, `config.robotModel`, picked in the Play panel, also used solo): only the name travels, others draw it if installed, else the layout's team CAD. If the server can't be reached the session is
   local (you + bots). `DriveSimController` ticks the match from a `setInterval` while multiplayer (so it keeps running
   when the tab is hidden) and draws other robots as `/SolversSim/Drive/Robots/<k>/Pose` + alliance rings `/Rings/*`; the
   scoreboard gets a `MatchBoard` (`liveScore.ts`). Bump `PROTOCOL` in `Online.ts` when message formats change.
   Turrets: `DriveShooting.ts` `aimYawDeg` / `stepTurret` (calibration = Drive Sim → Turret, range/speed; 0 = fixed shooter),
   every robot's CAD parts written as `.../Components/0..3` Pose3d (turret, hood, intake, pollinator from
   `RobotModelParts.ts`, the robot repo's `MODEL_*` pivots) with Component sources after each robot. After a match
-  nothing restarts until every player presses Play again (`again` broadcast). `npm run test:sim` plays a full 4-bot match (scores, tips, no stuck bots, no robot overlap).
+  nothing restarts until every player presses Play again (`again` broadcast). `npm run test:mp` (`test/multiplayer/`, ~75 s, needs internet) runs 9 headless players against the team server: 4-player fields, a full field sends people to a new one, one host each, clock skew; run it after changing `src/hub/multiplayer/`. `npm run test:sim` plays a full 4-bot match (scores, tips, no stuck bots, no robot overlap).
 - **Physics checks:** `npm run test:sim` (`test/sim/simTests.ts`). Run it after changing anything in `src/shared/physics/`.

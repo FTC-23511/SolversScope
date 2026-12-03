@@ -50,10 +50,8 @@ import type { LiveScore, MatchBoard } from "../liveScore";
 import { MultiplayerSession } from "../multiplayer/MultiplayerSession";
 import {
   OnlineService,
-  getStoredOnlineConfig,
   isCountedOnline,
-  setCountedOnline,
-  setOnlineConfig
+  setCountedOnline
 } from "../multiplayer/Online";
 import { SIM_LAYOUT_URL, TIPPING_FIELD_ID } from "../simLayout";
 import Field3dController from "./Field3dController";
@@ -1183,13 +1181,10 @@ export default class DriveSimController implements TabController {
       '<button type="button" class="play-start" title="Fill the empty spots with bots and start now">Start now with bots</button>' +
       '<button type="button" class="play-leave" title="Leave the lobby and go back to solo practice">Leave</button>' +
       "</div>" +
-      '<details class="play-server"><summary>Robot &amp; server</summary>' +
+      '<details class="play-server"><summary>Robot &amp; online</summary>' +
       '<label title="Your robot in Solo and in matches. Others see it if they have the same robot installed (else the team CAD).">Your robot CAD <select class="play-cad"></select></label>' +
-      '<label>Supabase URL <input type="url" class="play-url" placeholder="https://xxxx.supabase.co" spellcheck="false" /></label>' +
-      '<label>Anon key <input type="password" class="play-key" placeholder="public anon key" spellcheck="false" /></label>' +
       '<label class="check"><input type="checkbox" class="play-counted" /> Count me as online</label>' +
-      '<div class="play-server-note"></div>' +
-      '<button type="button" class="play-save">Save</button>' +
+      '<div class="play-server-note">Matches run only on the Seattle Solvers server, up to 4 players per field. When a field is full, the next players get a new one.</div>' +
       "</details>";
     this.form.addNote(panel);
     this.playPanel = panel;
@@ -1209,24 +1204,13 @@ export default class DriveSimController implements TabController {
       this.updatePlayPanel();
       this.STAGE.focus();
     });
-    const stored = getStoredOnlineConfig();
-    q<HTMLInputElement>(".play-url").value = stored.url;
-    q<HTMLInputElement>(".play-key").value = stored.anonKey;
     q<HTMLInputElement>(".play-counted").checked = isCountedOnline();
-    q<HTMLElement>(".play-server-note").innerText = stored.builtIn
-      ? "This build has the team's server built in; fill these only to use a different one."
-      : "Paste your Supabase project's URL and anon (public) key, from Project Settings → API.";
     q<HTMLSelectElement>(".play-cad").addEventListener("change", () => {
       this.config.robotModel = q<HTMLSelectElement>(".play-cad").value;
       this.applyFieldState();
     });
-    q<HTMLButtonElement>(".play-save").addEventListener("click", () => {
-      const url = q<HTMLInputElement>(".play-url").value;
-      const key = q<HTMLInputElement>(".play-key").value;
-      const before = getStoredOnlineConfig();
-      if (url.trim() !== before.url || key.trim() !== before.anonKey) setOnlineConfig(url, key);
-      if (q<HTMLInputElement>(".play-counted").checked !== isCountedOnline())
-        setCountedOnline(q<HTMLInputElement>(".play-counted").checked);
+    q<HTMLInputElement>(".play-counted").addEventListener("change", () => {
+      setCountedOnline(q<HTMLInputElement>(".play-counted").checked);
       this.updatePlayPanel();
     });
     OnlineService.get().onChange(() => this.updatePlayPanel());
@@ -1282,8 +1266,6 @@ export default class DriveSimController implements TabController {
         ? '<span class="dot on"></span>' + online.count + " online in SolversScope"
         : online.status === "connecting"
         ? '<span class="dot wait"></span>Connecting…'
-        : online.status === "not-configured"
-        ? '<span class="dot"></span>Online play not set up (Robot &amp; server)'
         : online.status === "error"
         ? '<span class="dot bad"></span>Can\'t reach the server'
         : '<span class="dot"></span>Not counted as online';

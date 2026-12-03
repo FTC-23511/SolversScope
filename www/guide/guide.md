@@ -254,7 +254,8 @@ At the top of the Drive Sim's side panel, switch **Solo** to **Multiplayer**. Un
 are online in SolversScope** right now.
 
 - You join a lobby that has room, or start a new one if every lobby is full. A field holds up to **4 players**, 2 on
-  red and 2 on blue. You are put on an alliance when you join, and the list in the panel shows who is on which side
+  red and 2 on blue. Once a field is full, the next player gets a new field (the panel says which one, e.g.
+  **Field 2**), and so on. You are put on an alliance when you join, and the list in the panel shows who is on which side
   (**YOU** marks you). Players don't have names: a **RED** or **BLUE** tag floats over every robot so you can tell
   teammates from opponents at a glance (yours has a white outline).
 - The first player in a lobby waits **30 seconds** for others. After that, **bots fill the empty spots**. They use the
@@ -266,7 +267,7 @@ are online in SolversScope** right now.
 - The bots play like people, and no two the same: each match every bot gets its own style (fast or careful, shoots from
   far or up close, shoots each pair or waits for four, some play defense, some chase your missed shots). They spread out
   around the field, team up with their teammate, and park at the end.
-- Every player drives **their own robot**: the Drive Sim's drivetrain settings (speed, acceleration, size, ...) and the robot CAD picked under **Robot & server** (also used in Solo). Others see your CAD if they have the same robot installed, otherwise the team CAD.
+- Every player drives **their own robot**: the Drive Sim's drivetrain settings (speed, acceleration, size, ...) and the robot CAD picked under **Robot & online** (also used in Solo). Others see your CAD if they have the same robot installed, otherwise the team CAD.
 - Robots **bump and shove each other** like on a real field.
 - When the match ends the results stay up. Press **Play again** (or **Enter**, or **Start** on a gamepad) for another
   round: it starts once every player in the lobby has pressed it. Not playing again? Press **Leave**.
@@ -274,10 +275,9 @@ are online in SolversScope** right now.
 - **Leave** (or switching back to **Solo**) takes you out of the lobby. Reset robot and New match don't work during a
   match.
 
-**Server:** the team's Supabase server is built in, so multiplayer works right away. To use a different project, paste
-its **Project URL** and **anon / publishable key** (Project Settings → API) into **Robot & server** and press
-**Save** (clear both boxes to go back to the team's). If the server can't be reached, Multiplayer still works: it's you
-and three bots. To stop SolversScope from counting you as online, untick **Count me as online**.
+**Server:** multiplayer only uses the Seattle Solvers server, which is built in, so it works right away (there's no
+setting to change it). If the server can't be reached, Multiplayer still works: it's you and three bots. To stop
+SolversScope from counting you as online, untick **Count me as online** under **Robot & online**.
 
 <a id="report"></a>
 

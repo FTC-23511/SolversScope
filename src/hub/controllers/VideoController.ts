@@ -4,9 +4,8 @@
 // license that can be found in the LICENSE file
 // at the root directory of this project.
 
-import { MatchType } from "../../shared/MatchInfo";
 import VideoSource from "../../shared/VideoSource";
-import { getEnabledData, getMatchInfo } from "../../shared/log/RobotState";
+import { getEnabledData } from "../../shared/log/RobotState";
 import { createUUID } from "../../shared/util";
 import TabController from "./TabController";
 
@@ -16,7 +15,6 @@ export default class VideoController implements TabController {
   private BUTTON_BORDER_RADIUS = 6;
   private LOCAL_SOURCE: HTMLButtonElement;
   private YOUTUBE_SOURCE: HTMLButtonElement;
-  private TBA_SOURCE: HTMLButtonElement;
 
   private LOCK_BUTTON: HTMLButtonElement;
   private UNLOCK_BUTTON: HTMLButtonElement;
@@ -50,7 +48,6 @@ export default class VideoController implements TabController {
 
     this.LOCAL_SOURCE = sourceSection.children[0] as HTMLButtonElement;
     this.YOUTUBE_SOURCE = sourceSection.children[1] as HTMLButtonElement;
-    this.TBA_SOURCE = sourceSection.children[2] as HTMLButtonElement;
 
     this.LOCK_BUTTON = timelineSection.children[0] as HTMLButtonElement;
     this.UNLOCK_BUTTON = timelineSection.children[1] as HTMLButtonElement;
@@ -68,7 +65,6 @@ export default class VideoController implements TabController {
     // Source selection
     this.LOCAL_SOURCE.addEventListener("click", () => {
       this.YOUTUBE_SOURCE.classList.remove("animating");
-      this.TBA_SOURCE.classList.remove("animating");
       window.sendMainMessage("select-video", {
         uuid: this.UUID,
         source: VideoSource.Local,
@@ -79,49 +75,11 @@ export default class VideoController implements TabController {
     this.createButtonAnimation(this.YOUTUBE_SOURCE);
     this.YOUTUBE_SOURCE.addEventListener("click", () => {
       this.YOUTUBE_SOURCE.classList.add("animating");
-      this.TBA_SOURCE.classList.remove("animating");
       window.sendMainMessage("select-video", {
         uuid: this.UUID,
         source: VideoSource.YouTube,
         matchInfo: null,
         menuCoordinates: null
-      });
-    });
-    this.createButtonAnimation(this.TBA_SOURCE);
-    this.TBA_SOURCE.addEventListener("click", () => {
-      if (!window.preferences?.tbaApiKey) {
-        window.sendMainMessage("error", {
-          title: "No API key",
-          content:
-            "Please enter an API key for The Blue Alliance in the SolversScope preferences. An API key can be obtained from the Account page on The Blue Alliance website."
-        });
-        return;
-      }
-      let matchInfo = getMatchInfo(window.log);
-      if (matchInfo === null) {
-        window.sendMainMessage("error", {
-          title: "No match info",
-          content:
-            "Failed to read event and match info from the log. Please load the video using a YouTube URL or local file instead."
-        });
-        return;
-      }
-      if (matchInfo.matchType === MatchType.Practice) {
-        window.sendMainMessage("error", {
-          title: "No videos for practice match",
-          content:
-            "This is a practice match. No data is available on The Blue Alliance for practice matches, please load the video using a YouTube URL or local file instead."
-        });
-        return;
-      }
-      this.YOUTUBE_SOURCE.classList.remove("animating");
-      this.TBA_SOURCE.classList.add("animating");
-      let rect = this.TBA_SOURCE.getBoundingClientRect();
-      window.sendMainMessage("select-video", {
-        uuid: this.UUID,
-        source: VideoSource.TheBlueAlliance,
-        matchInfo: matchInfo,
-        menuCoordinates: [rect.right, rect.top]
       });
     });
 
@@ -309,7 +267,6 @@ export default class VideoController implements TabController {
 
     if ("error" in data) {
       this.YOUTUBE_SOURCE.classList.remove("animating");
-      this.TBA_SOURCE.classList.remove("animating");
     } else if ("fps" in data) {
       // Set progress
       this.imgFolder = data.imgFolder;
@@ -325,8 +282,7 @@ export default class VideoController implements TabController {
       if (this.imgFolder !== this.lastImgFolder) {
         this.lastImgFolder = this.imgFolder;
         this.YOUTUBE_SOURCE.classList.remove("animating");
-        this.TBA_SOURCE.classList.remove("animating");
-      }
+        }
 
       // Lock time when match start frame received
       if (this.autoEndFrame <= 0 && data.autoEndFrame > 0 && !this.locked) {

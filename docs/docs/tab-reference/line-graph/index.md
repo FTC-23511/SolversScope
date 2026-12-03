@@ -2,7 +2,7 @@ import Image4 from './img/line-graph-4.png';
 
 # 📉 Line Graph
 
-The line graph is the default view in AdvantageScope. It supports both continuous (numerical) and discrete fields.
+The line graph is the default view in SolversScope. It supports both continuous (numerical) and discrete fields.
 
 ![Line graph demo](./img/line-graph-1.png)
 
@@ -38,7 +38,7 @@ By default, each axis adjusts its range based on the visible data. To disable au
 
 ### Integration & Differentiation
 
-Values can be automatically integrated or differentiated by AdvantageScope. Delta time is always measured in seconds. Click the three dots near the axis title and then select `Differentiate` or `Integrate`.
+Values can be automatically integrated or differentiated by SolversScope. Delta time is always measured in seconds. Click the three dots near the axis title and then select `Differentiate` or `Integrate`.
 
 :::info
 Derivates are calcaulated using the [finite difference](https://en.wikipedia.org/wiki/Finite_difference) of adjacent samples. Integrals are calculated using [trapezoidal integration](https://en.wikipedia.org/wiki/Trapezoidal_rule).

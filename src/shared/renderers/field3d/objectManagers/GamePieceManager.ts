@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -71,11 +70,10 @@ export default class GamePieceManager extends ObjectManager<Field3dRendererComma
     materialSpecular: THREE.Color,
     materialShininess: number,
     mode: "low-power" | "standard" | "cinematic",
-    isXR: boolean,
     requestRender: () => void,
     gamePieces: { [key: string]: THREE.Mesh }
   ) {
-    super(root, materialSpecular, materialShininess, mode, isXR, requestRender);
+    super(root, materialSpecular, materialShininess, mode, requestRender);
     this.gamePieces = gamePieces;
   }
 

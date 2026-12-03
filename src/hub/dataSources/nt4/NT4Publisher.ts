@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -39,7 +38,7 @@ export class NT4Publisher {
     this.client = new NT4_Client(
       address,
       NT4_PORTS_DEFAULT,
-      "AdvantageScope",
+      "SolversScope",
       () => {},
       () => {},
       () => {},

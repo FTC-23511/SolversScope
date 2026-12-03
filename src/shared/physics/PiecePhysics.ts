@@ -1,12 +1,11 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
 // at the root directory of this project.
 
 /**
- * Loose game piece physics for the Drive Sim, copied from the numbers of the auto sim's engine (SimLoop's
+ * Loose game piece physics for the Drive Sim, copied from the numbers of the auto sim's engine (its
  * `GamePiecePhysics` / `GamePiecePhysicsConfig`, with the BioBuzz repo's overrides in `BioBuzzField.world()`):
  * gravity, bounces on the tiles / walls / obstacles, rolling friction that brings a ball to rest, ball-ball collisions, and the
  * robot's own body pushing balls around (its chassis and floor wedges, as boxes that turn with the robot).
@@ -14,30 +13,32 @@
  * Everything is in the sim frame, metres. A piece is a sphere (POLLEN 2.8 in, NECTAR 3.6 in). Pure functions: no DOM, no log.
  */
 
+import { GAME_PIECES, LOOSE_BALLS } from "./RobotConstants";
+
 const IN = 0.0254;
 
-// GamePiecePhysicsConfig defaults the BioBuzz field keeps
+// GamePiecePhysicsConfig defaults the BioBuzz field keeps. The measurable ones live in RobotConstants.ts (LOOSE_BALLS).
 export const GRAVITY = 386.08858267716533 * IN;
 /** Ball-ball bounce, and the tangential friction of a ball-ball contact. */
-const PIECE_RESTITUTION = 0.68;
-const PIECE_FRICTION = 0.6;
+const PIECE_RESTITUTION = LOOSE_BALLS.ballBallRestitution;
+const PIECE_FRICTION = LOOSE_BALLS.ballBallFriction;
 /** BioBuzzField.world() sets these three to its RESTITUTION (0.55) and the robot to 0.3. */
-const FLOOR_RESTITUTION = 0.55;
-const WALL_RESTITUTION = 0.55;
-const OBSTACLE_RESTITUTION = 0.55;
-const ROBOT_RESTITUTION = 0.3;
+const FLOOR_RESTITUTION = LOOSE_BALLS.floorRestitution;
+const WALL_RESTITUTION = LOOSE_BALLS.wallRestitution;
+const OBSTACLE_RESTITUTION = LOOSE_BALLS.obstacleRestitution;
+const ROBOT_RESTITUTION = LOOSE_BALLS.robotRestitution;
 /** A rolling ball slows at 28 in/s^2 and is at rest below 2 in/s. */
-const ROLLING_DECEL = 28 * IN;
-const REST_SPEED = 2 * IN;
+const ROLLING_DECEL = LOOSE_BALLS.rollingDecelInPerSec2 * IN;
+const REST_SPEED = LOOSE_BALLS.restSpeedInPerSec * IN;
 /** Below this landing speed a ball stops bouncing and rolls. */
 const MIN_BOUNCE_SPEED = 0.3;
 const MAX_SUBSTEP = 0.005;
 const CONTACT_ITERATIONS = 3;
 
-export const POLLEN_RADIUS = 1.4 * IN;
-export const NECTAR_RADIUS = 1.8 * IN;
-/** NECTAR is 1.6 times a POLLEN's mass (24.9 g). */
-const NECTAR_MASS_RATIO = 1.6;
+export const POLLEN_RADIUS = (GAME_PIECES.pollen.diameterIn / 2) * IN;
+export const NECTAR_RADIUS = (GAME_PIECES.nectar.diameterIn / 2) * IN;
+/** NECTAR's mass over a POLLEN's (1.6 in the robot repo). */
+const NECTAR_MASS_RATIO = GAME_PIECES.nectar.massGrams / GAME_PIECES.pollen.massGrams;
 
 export interface FieldPiece {
   x: number;
@@ -272,15 +273,16 @@ function collidePieces(a: FieldPiece, b: FieldPiece) {
 
 /**
  * Advances every free piece by `dt`: gravity and bounces, rolling to a stop, collisions with each other, the walls, the fixed
- * solids and the robot. Substeps of at most 5 ms like the auto sim.
+ * solids and the robot(s). Substeps of at most 5 ms like the auto sim.
  */
 export function stepPieces(
   pieces: FieldPiece[],
   dt: number,
   half: { x: number; y: number },
   solids: SolidBox[],
-  robot: PhysicsRobot | null
+  robot: PhysicsRobot | PhysicsRobot[] | null
 ) {
+  const robots = robot === null ? [] : Array.isArray(robot) ? robot : [robot];
   if (pieces.length === 0 || dt <= 0) return;
   const steps = Math.max(1, Math.ceil(dt / MAX_SUBSTEP));
   const h = dt / steps;
@@ -318,7 +320,7 @@ export function stepPieces(
       }
       for (const p of pieces) {
         for (const box of solids) collideSolid(p, box);
-        if (robot !== null) collideRobot(p, robot);
+        for (const body of robots) collideRobot(p, body);
         const r = pieceRadius(p);
         if (Math.abs(p.x) > half.x - r) {
           p.x = Math.sign(p.x) * (half.x - r);

@@ -1,12 +1,11 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
 // at the root directory of this project.
 
 /**
- * The BIOBUZZ field's moving parts for the Drive Sim: the same world the robot repo's SimLoop auto sim runs
+ * The BIOBUZZ field's moving parts for the Drive Sim: the same world the robot repo's auto sim runs
  * (BioBuzz-2026 `sim/BioBuzzField` + `BioBuzzSim`), in the SolversScope sim frame (see GamePresets).
  *
  * - Two HIVE bars that tip about their pivots. The torque model is a straight port: each bar has its own weight,
@@ -20,15 +19,8 @@
  */
 
 import { Alliance, BIOBUZZ, HiveCell, simToLogTranslation } from "./GamePresets";
-import {
-  FieldPiece,
-  NECTAR_RADIUS,
-  POLLEN_RADIUS,
-  PhysicsRobot,
-  SolidBox,
-  pieceRadius,
-  stepPieces
-} from "./PiecePhysics";
+import { FieldPiece, NECTAR_RADIUS, POLLEN_RADIUS, PhysicsRobot, SolidBox, stepPieces } from "./PiecePhysics";
+import { GAME_PIECES } from "./RobotConstants";
 
 export { NECTAR_RADIUS, POLLEN_RADIUS };
 export type { FieldPiece };
@@ -50,8 +42,9 @@ const STOP_RESTITUTION = 0.1;
 const INTEGRATION_STEP = 0.002;
 const GRAVITY_IN = 386.09;
 const GRAMS_PER_POUND = 453.592;
-const POLLEN_GRAMS = 24.9;
-const NECTAR_GRAMS = 1.6 * POLLEN_GRAMS;
+/** Piece masses come from RobotConstants.ts (GAME_PIECES): weigh real pieces and put the numbers there. */
+const POLLEN_GRAMS = GAME_PIECES.pollen.massGrams;
+const NECTAR_GRAMS = GAME_PIECES.nectar.massGrams;
 const POLLEN_LB = POLLEN_GRAMS / GRAMS_PER_POUND;
 const NECTAR_LB = NECTAR_GRAMS / GRAMS_PER_POUND;
 const CELL_NEAR_IN = 9.644;
@@ -129,6 +122,26 @@ export interface Hive {
   tips: number;
   pieces: CellPiece[];
 }
+
+/** Anything that holds POLLEN (a robot): the world's own `held` is the single Drive Sim robot; a match gives each robot one. */
+export interface PieceHolder {
+  held: number;
+  /** Earliest time the next FLOWER pickup may happen (the roll down the wedge takes FLOWER_PICKUP_PERIOD). */
+  nextFlowerTime: number;
+}
+
+/** A world's state as plain numbers, small enough to send over the network many times a second (see toSnapshot). */
+export interface WorldSnapshot {
+  /** Per HIVE: angle, omega, side, tips, then its CELL pieces (each a flat number array). */
+  h: [number, number, number, number, number[][]][];
+  /** Free pieces, 7 numbers each: x, y, z, vx, vy, vz, kind (0 POLLEN, 1 red NECTAR, 2 blue NECTAR). */
+  f: number[];
+  fl: number[];
+  held: number;
+  seed: number;
+}
+
+const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
 
 export interface FlowerSite {
   x: number;
@@ -227,7 +240,7 @@ export class TeleopWorld {
   flowers: number[] = [4, 4, 4, 4];
   /** POLLEN in the robot. */
   held = HOLD_LIMIT;
-  private nextFlowerTime = -Infinity;
+  nextFlowerTime = -Infinity;
   /** Small deterministic scatter for balls tumbling out of a CELL (so a run is repeatable). */
   private seed = 12345;
 
@@ -259,7 +272,17 @@ export class TeleopWorld {
       const cell = this.upCellOf(hive);
       // Three NECTAR side by side against the closed end; POLLEN then pile up behind them
       for (let i = 0; i < 3; i++) {
-        hive.pieces.push({ kind: "nectar", cell, col: i, row: 0, layer: 0, xIn: (i - 1) * NECTAR_PITCH_IN, slide: 0, slideV: 0, age: 0 });
+        hive.pieces.push({
+          kind: "nectar",
+          cell,
+          col: i,
+          row: 0,
+          layer: 0,
+          xIn: (i - 1) * NECTAR_PITCH_IN,
+          slide: 0,
+          slideV: 0,
+          age: 0
+        });
       }
     }
   }
@@ -321,15 +344,24 @@ export class TeleopWorld {
    * Advances both HIVE bars and every loose piece by `dt` seconds. With the robot given, its body pushes pieces around;
    * `intakeOn` lets balls ride over the floor wedges into the intake mouth instead of being shoved.
    */
-  update(dt: number, robot?: { x: number; y: number; heading: number; vx: number; vy: number; omega: number }, intakeOn = false) {
+  update(
+    dt: number,
+    robot?: { x: number; y: number; heading: number; vx: number; vy: number; omega: number },
+    intakeOn = false
+  ) {
+    const body: PhysicsRobot[] =
+      robot === undefined ? [] : [{ ...robot, wedgesSolid: !(intakeOn && this.held < HOLD_LIMIT) }];
+    this.updateBodies(dt, body);
+  }
+
+  /** Same as `update` for any number of robots (a match): each body says itself whether its wedges are solid. */
+  updateBodies(dt: number, bodies: PhysicsRobot[]) {
     if (dt <= 0) return;
     for (const hive of this.hives) {
       this.updateHive(hive, dt);
       this.rollPieces(hive, dt);
     }
-    const body: PhysicsRobot | null =
-      robot === undefined ? null : { ...robot, wedgesSolid: !(intakeOn && this.held < HOLD_LIMIT) };
-    stepPieces(this.free, dt, { x: FIELD_HALF_IN * IN, y: FIELD_HALF_IN * IN }, SOLIDS, body);
+    stepPieces(this.free, dt, { x: FIELD_HALF_IN * IN, y: FIELD_HALF_IN * IN }, SOLIDS, bodies);
   }
 
   /**
@@ -423,15 +455,15 @@ export class TeleopWorld {
    * The intake: takes POLLEN off the floor that touches the intake mouth, and one POLLEN out of a FLOWER when the
    * pollinator wedge is in its bottom opening. Only while there is room (G407: at most 4).
    */
-  intake(robot: { x: number; y: number; heading: number }, now: number): IntakeResult {
+  intake(robot: { x: number; y: number; heading: number }, now: number, holder: PieceHolder = this): IntakeResult {
     const result: IntakeResult = { floor: 0, flower: -1 };
-    if (this.held >= HOLD_LIMIT) return result;
+    if (holder.held >= HOLD_LIMIT) return result;
     const c = Math.cos(robot.heading);
     const s = Math.sin(robot.heading);
     const keep: FieldPiece[] = [];
     for (const piece of this.free) {
       // Only POLLEN near the tiles go in (not NECTAR, not one that is flying past)
-      if (this.held >= HOLD_LIMIT || piece.nectar !== undefined || piece.z > POLLEN_RADIUS + 0.03) {
+      if (holder.held >= HOLD_LIMIT || piece.nectar !== undefined || piece.z > POLLEN_RADIUS + 0.03) {
         keep.push(piece);
         continue;
       }
@@ -444,7 +476,7 @@ export class TeleopWorld {
         Math.abs(lx - INTAKE_MOUTH_FORWARD_IN) <= INTAKE_MOUTH_DEPTH_IN / 2 + 1.4 &&
         Math.abs(ly) <= INTAKE_MOUTH_WIDTH_IN / 2 + 1.4
       ) {
-        this.held++;
+        holder.held++;
         result.floor++;
       } else {
         keep.push(piece);
@@ -452,7 +484,7 @@ export class TeleopWorld {
     }
     this.free = keep;
 
-    if (this.held < HOLD_LIMIT && now >= this.nextFlowerTime) {
+    if (holder.held < HOLD_LIMIT && now >= holder.nextFlowerTime) {
       const tipX = robot.x + c * WEDGE_TIP_FORWARD_IN * IN;
       const tipY = robot.y + s * WEDGE_TIP_FORWARD_IN * IN;
       for (let i = 0; i < FLOWER_SITES.length; i++) {
@@ -464,10 +496,15 @@ export class TeleopWorld {
         const along = (-rx * site.outward[1] + ry * site.outward[0]) / IN;
         // Facing the FLOWER's wall, wedge tip inside its bottom opening
         const facing = -(c * site.outward[0] + s * site.outward[1]);
-        if (facing >= 0.85 && Math.abs(along) <= FLOWER_FOOT_ALONG_IN && out >= -FLOWER_FROM_WALL_IN && out <= FLOWER_FOOT_DEEP_IN - 2.5) {
+        if (
+          facing >= 0.85 &&
+          Math.abs(along) <= FLOWER_FOOT_ALONG_IN &&
+          out >= -FLOWER_FROM_WALL_IN &&
+          out <= FLOWER_FOOT_DEEP_IN - 2.5
+        ) {
           this.flowers[i]--;
-          this.held++;
-          this.nextFlowerTime = now + FLOWER_PICKUP_PERIOD;
+          holder.held++;
+          holder.nextFlowerTime = now + FLOWER_PICKUP_PERIOD;
           result.flower = i;
           break;
         }
@@ -477,9 +514,12 @@ export class TeleopWorld {
   }
 
   /** Reverse the intake: one held POLLEN is spat out of the intake mouth, rolling away ahead of the robot. Returns true if one went. */
-  eject(robot: { x: number; y: number; heading: number; vx?: number; vy?: number }): boolean {
-    if (this.held <= 0) return false;
-    this.held--;
+  eject(
+    robot: { x: number; y: number; heading: number; vx?: number; vy?: number },
+    holder: PieceHolder = this
+  ): boolean {
+    if (holder.held <= 0) return false;
+    holder.held--;
     const reach = (INTAKE_MOUTH_FORWARD_IN + 2) * IN;
     const c = Math.cos(robot.heading);
     const s = Math.sin(robot.heading);
@@ -495,6 +535,102 @@ export class TeleopWorld {
     return true;
   }
 
+  /** Pieces resting in an alliance's up CELL right now (each worth 2 at the end of the match). */
+  upCellCount(alliance: Alliance): number {
+    const hive = this.hive(alliance);
+    const up = this.upCellOf(hive);
+    return hive.pieces.filter((p) => p.cell === up).length;
+  }
+
+  /** True while an alliance's HIVE is swinging (between its stops): nothing scores in it then. */
+  isTipping(alliance: Alliance): boolean {
+    const hive = this.hive(alliance);
+    return Math.abs(hive.angle) < HIVE_TILT - 0.5 * DEG || Math.abs(hive.omega) > 0.05;
+  }
+
+  // -------------------------------------------------------------------------------------------
+  // Network snapshots (multiplayer): the host sends its world, everyone else replaces theirs with it
+  // -------------------------------------------------------------------------------------------
+
+  toSnapshot(): WorldSnapshot {
+    const f: number[] = [];
+    for (const p of this.free) {
+      f.push(
+        r4(p.x),
+        r4(p.y),
+        r4(p.z),
+        r4(p.vx),
+        r4(p.vy),
+        r4(p.vz),
+        p.nectar === undefined ? 0 : p.nectar === "red" ? 1 : 2
+      );
+    }
+    return {
+      h: this.hives.map((hive) => [
+        r4(hive.angle),
+        r4(hive.omega),
+        hive.side,
+        hive.tips,
+        hive.pieces.map((p) => [
+          p.kind === "pollen" ? 0 : 1,
+          p.cell === "rear" ? 0 : 1,
+          p.col,
+          p.row,
+          p.layer,
+          p.xIn ?? NaN,
+          r4(p.slide),
+          r4(p.slideV),
+          r4(p.age),
+          ...(p.from === undefined ? [] : p.from.map(r4))
+        ])
+      ]),
+      f,
+      fl: [...this.flowers],
+      held: this.held,
+      seed: this.seed
+    };
+  }
+
+  applySnapshot(snap: WorldSnapshot) {
+    this.hives = snap.h.map(([angle, omega, side, tips, pieces], i) => ({
+      alliance: i === 0 ? "red" : "blue",
+      pivotX: ((i === 0 ? -HIVE_PIVOT_X_IN : HIVE_PIVOT_X_IN) * IN) as number,
+      angle,
+      omega,
+      side,
+      tips,
+      pieces: pieces.map((a) => ({
+        kind: a[0] === 0 ? "pollen" : "nectar",
+        cell: a[1] === 0 ? "rear" : "audience",
+        col: a[2],
+        row: a[3],
+        layer: a[4],
+        // JSON turns NaN into null
+        xIn: typeof a[5] === "number" && isFinite(a[5]) ? a[5] : undefined,
+        slide: a[6],
+        slideV: a[7],
+        age: a[8],
+        from: a.length >= 12 ? ([a[9], a[10], a[11]] as [number, number, number]) : undefined
+      }))
+    })) as Hive[];
+    this.free = [];
+    for (let i = 0; i + 6 < snap.f.length; i += 7) {
+      const kind = snap.f[i + 6];
+      this.free.push({
+        x: snap.f[i],
+        y: snap.f[i + 1],
+        z: snap.f[i + 2],
+        vx: snap.f[i + 3],
+        vy: snap.f[i + 4],
+        vz: snap.f[i + 5],
+        nectar: kind === 1 ? "red" : kind === 2 ? "blue" : undefined
+      });
+    }
+    this.flowers = [...snap.fl];
+    this.held = snap.held;
+    this.seed = snap.seed;
+  }
+
   // -------------------------------------------------------------------------------------------
   // What the 3D views draw (all in the sim frame unless named "log")
   // -------------------------------------------------------------------------------------------
@@ -502,7 +638,8 @@ export class TeleopWorld {
   /** Every POLLEN on the field: floor, FLOWER stacks, resting in CELLs. In the FTC log frame. */
   pollenLog(): [number, number, number][] {
     const out: [number, number, number][] = [];
-    for (const piece of this.free) if (piece.nectar === undefined) out.push(simToLogTranslation([piece.x, piece.y, piece.z]));
+    for (const piece of this.free)
+      if (piece.nectar === undefined) out.push(simToLogTranslation([piece.x, piece.y, piece.z]));
     FLOWER_SITES.forEach((site, i) => {
       for (let k = 0; k < this.flowers[i]; k++) {
         out.push(simToLogTranslation([site.x, site.y, (FLOWER_STACK_START_IN + k * 2.8) * IN]));
@@ -520,16 +657,17 @@ export class TeleopWorld {
   nectarLog(alliance: Alliance): [number, number, number][] {
     const hive = this.hive(alliance);
     const out = hive.pieces.filter((p) => p.kind === "nectar").map((p) => simToLogTranslation(pieceField(hive, p)));
-    for (const piece of this.free) if (piece.nectar === alliance) out.push(simToLogTranslation([piece.x, piece.y, piece.z]));
+    for (const piece of this.free)
+      if (piece.nectar === alliance) out.push(simToLogTranslation([piece.x, piece.y, piece.z]));
     return out;
   }
 
   /** The POLLEN in the robot, queued along the transfer as the CAD draws them (next to launch first), log frame. */
-  heldLog(robot: { x: number; y: number; heading: number }): [number, number, number][] {
+  heldLog(robot: { x: number; y: number; heading: number }, held = this.held): [number, number, number][] {
     const c = Math.cos(robot.heading);
     const s = Math.sin(robot.heading);
     const out: [number, number, number][] = [];
-    for (let i = 0; i < Math.min(this.held, HELD_QUEUE_IN.length); i++) {
+    for (let i = 0; i < Math.min(held, HELD_QUEUE_IN.length); i++) {
       const [fx, fy, fz] = HELD_QUEUE_IN[i];
       out.push(simToLogTranslation([robot.x + (fx * c - fy * s) * IN, robot.y + (fx * s + fy * c) * IN, fz * IN]));
     }
@@ -537,7 +675,10 @@ export class TeleopWorld {
   }
 
   /** A HIVE bar's pose for the 3D field: translation and quaternion (w, x, y, z), in the FTC log frame. */
-  hivePose(alliance: Alliance): { translation: [number, number, number]; quaternion: [number, number, number, number] } {
+  hivePose(alliance: Alliance): {
+    translation: [number, number, number];
+    quaternion: [number, number, number, number];
+  } {
     const hive = this.hive(alliance);
     const translation = simToLogTranslation<[number, number, number]>([hive.pivotX, 0, HIVE_PIVOT_HEIGHT_IN * IN]);
     // Pitch about the log y axis (= the sim x axis) tips the bar; positive angle raises the far side

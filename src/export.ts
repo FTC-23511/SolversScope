@@ -1,13 +1,10 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
 // at the root directory of this project.
 
 import ExportOptions from "./shared/ExportOptions";
-
-const HELP_URL = "https://docs.advantagescope.org/more-features/export/#options";
 
 const FORMAT = document.getElementById("format") as HTMLInputElement;
 const SAMPLING_MODE = document.getElementById("samplingMode") as HTMLInputElement;
@@ -17,7 +14,6 @@ const PREFIXES = document.getElementById("prefixes") as HTMLInputElement;
 const INCLUDE_GENERATED = document.getElementById("includeGenerated") as HTMLInputElement;
 const EXIT_BUTTON = document.getElementById("exit") as HTMLInputElement;
 const CONFIRM_BUTTON = document.getElementById("confirm") as HTMLInputElement;
-const HELP_BUTTON = document.getElementsByClassName("help-div")[0].firstElementChild as HTMLElement;
 
 window.addEventListener("message", (event) => {
   if (event.data === "port") {
@@ -86,11 +82,6 @@ window.addEventListener("message", (event) => {
     CONFIRM_BUTTON.addEventListener("click", confirm);
     window.addEventListener("keydown", (event) => {
       if (event.code === "Enter") confirm();
-    });
-
-    // Help button
-    HELP_BUTTON.addEventListener("click", () => {
-      messagePort.postMessage(HELP_URL);
     });
   }
 });

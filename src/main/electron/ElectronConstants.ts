@@ -1,20 +1,40 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
 // at the root directory of this project.
 
 import { app } from "electron";
+import fs from "fs";
 import path from "path";
+
+// SolversScope: running from source (`npm start`) would otherwise keep its settings in a separate "Electron" folder, so
+// your tabs and preferences seemed to vanish. Use the installed app's folder instead (must run before anything reads
+// userData, which is why it lives at the top of this module).
+if (!app.isPackaged) app.setPath("userData", path.join(app.getPath("appData"), "SolversScope"));
+
+/**
+ * The tabs file. Installed builds use "state-<version>.json". Running from source shares the installed app's newest one
+ * (so both show the same tabs), and only falls back to "state-dev.json" when the app was never installed.
+ */
+function stateFilename(): string {
+  const folder = app.getPath("userData");
+  if (app.isPackaged) return path.join(folder, "state-" + app.getVersion().replaceAll(".", "_") + ".json");
+  try {
+    const installed = fs
+      .readdirSync(folder)
+      .filter((name) => /^state-\d+_\d+_\d+\.json$/.test(name))
+      .map((name) => ({ name, time: fs.statSync(path.join(folder, name)).mtimeMs }))
+      .sort((a, b) => b.time - a.time);
+    if (installed.length > 0) return path.join(folder, installed[0].name);
+  } catch {}
+  return path.join(folder, "state-dev.json");
+}
 
 // General
 export const APP_VERSION = app.isPackaged ? app.getVersion() : "dev";
 export const PREFS_FILENAME = path.join(app.getPath("userData"), "prefs.json");
-export const STATE_FILENAME = path.join(
-  app.getPath("userData"),
-  "state-" + (app.isPackaged ? app.getVersion().replaceAll(".", "_") : "dev") + ".json"
-);
+export const STATE_FILENAME = stateFilename();
 export const TYPE_MEMORY_FILENAME = path.join(app.getPath("userData"), "type-memory.json");
 export const RECENT_UNITS_FILENAME = path.join(app.getPath("userData"), "recent-units.json");
 export const BUNDLED_ASSETS = path.join(__dirname, "..", "bundledAssets");
@@ -25,21 +45,13 @@ export const DEFAULT_USER_ASSETS = path.join(app.getPath("userData"), "userAsset
 export const AKIT_PATH_OUTPUT = path.join(app.getPath("temp"), "akit-log-path.txt");
 export const AKIT_PATH_INPUT = path.join(app.getPath("temp"), "ascope-log-path.txt");
 export const AKIT_PATH_INPUT_PERIOD = 250;
-export const VIDEO_CACHE = path.join(app.getPath("temp"), "advantagescope-video-cache");
+export const VIDEO_CACHE = path.join(app.getPath("temp"), "solversscope-video-cache");
 export const VIDEO_CACHE_FALLBACK = path.join(app.getPath("userData"), "video-cache");
 export const WINDOW_ICON = process.platform === "darwin" ? undefined : path.join(__dirname, "../icons/window-icon.png");
 export const HUB_DEFAULT_WIDTH = 1100;
 export const HUB_DEFAULT_HEIGHT = 650;
 export const SATELLITE_DEFAULT_WIDTH = 900;
 export const SATELLITE_DEFAULT_HEIGHT = 500;
-
-// XR Server
-export const XR_NATIVE_HOST_COMPATIBILITY = 0;
-export const XR_URL_PREFIX =
-  "https://appclip.apple.com/id?p=org.littletonrobotics.advantagescopexr.Clip&c=" +
-  XR_NATIVE_HOST_COMPATIBILITY +
-  "&a=";
-export const XR_SERVER_PORT = 56328;
 
 // Live RLOG
 export const RLOG_CONNECT_TIMEOUT_MS = 3000; // How long to wait when connecting

@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea for AdvantageScope
+about: Suggest an idea for SolversScope
 title: ""
 labels: enhancement
 assignees: ""

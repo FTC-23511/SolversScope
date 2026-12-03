@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -8,7 +7,7 @@
 /**
  * "Choose your robot CAD" prompt. When a robot-sim log is drawn with a generic robot (no team CAD
  * installed), the hub asks for this. The chosen model is copied into the user assets folder as an
- * AdvantageScope robot, so it is there from then on.
+ * SolversScope robot, so it is there from then on.
  */
 
 import { BrowserWindow, dialog } from "electron";
@@ -22,11 +21,17 @@ import { PREFS_FILENAME } from "./ElectronConstants";
 /**
  * Copies a robot model into the user assets folder and returns its name.
  *
- * - `model.glb` inside an AdvantageScope robot folder (one with config.json): the whole folder is copied.
+ * - `model.glb` inside an SolversScope robot folder (one with config.json): the whole folder is copied.
  * - Any other .glb (e.g. exported from Onshape/Fusion, Y-up in meters): a robot folder is made for it.
  *   Adjust `rotations`/`position` in its config.json if it sits wrong.
  */
-function installRobotCad(file: string): string {
+export function installRobotCad(file: string): string {
+  if (path.extname(file).toLowerCase() !== ".glb") {
+    throw new Error(
+      "SolversScope reads robot CAD as .glb files. Export your robot from Onshape, Fusion or SolidWorks as glTF/GLB " +
+        "(or convert a STEP file at products.aspose.app/3d/conversion or in Blender), then add it again."
+    );
+  }
   const userAssets = getUserAssetsPath();
   if (!fs.existsSync(userAssets)) fs.mkdirSync(userAssets, { recursive: true });
   const sourceFolder = path.dirname(file);
@@ -104,6 +109,34 @@ export async function promptRobotCad(window: BrowserWindow): Promise<string | nu
       title: "Error",
       message: "Could not add the robot CAD",
       detail: String(error)
+    });
+    return null;
+  }
+}
+
+/**
+ * The top-bar "Import Robot CAD" button: installs a .glb that was dropped on the dialog or chosen with
+ * Browse. Resolves to the installed robot's name, or null if nothing was installed (an error is shown).
+ */
+export async function importRobotCad(window: BrowserWindow, file: string | null): Promise<string | null> {
+  let chosen = file;
+  if (chosen === null) {
+    const pick = await dialog.showOpenDialog(window, {
+      title: "Choose your robot CAD",
+      properties: ["openFile"],
+      filters: [{ name: "Robot model (glTF binary)", extensions: ["glb"] }]
+    });
+    if (pick.canceled || pick.filePaths.length === 0) return null;
+    chosen = pick.filePaths[0];
+  }
+  try {
+    return installRobotCad(chosen);
+  } catch (error) {
+    dialog.showMessageBox(window, {
+      type: "error",
+      title: "Error",
+      message: "Could not add the robot CAD",
+      detail: error instanceof Error ? error.message : String(error)
     });
     return null;
   }

@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -33,7 +32,6 @@ import os from "os";
 import path from "path";
 import { Client, FileEntry, Stats } from "ssh2";
 import { Readable, Writable } from "stream";
-import { AdvantageScopeAssets } from "../../shared/AdvantageScopeAssets";
 import ButtonRect from "../../shared/ButtonRect";
 import { ensureThemeContrast } from "../../shared/Colors";
 import ExportOptions from "../../shared/ExportOptions";
@@ -41,12 +39,12 @@ import { Field2dCameraMode } from "../../shared/Field2dCameraMode";
 import LineGraphFilter from "../../shared/LineGraphFilter";
 import NamedMessage from "../../shared/NamedMessage";
 import Preferences, { DEFAULT_PREFS, getLiveModeName, LiveMode, mergePreferences } from "../../shared/Preferences";
+import { SolversScopeAssets } from "../../shared/SolversScopeAssets";
 import { SourceListConfig, SourceListItemState, SourceListTypeMemory } from "../../shared/SourceListConfig";
 import TabType, { getDefaultTabTitle, getNewTabTypes, getTabAccelerator, getTabIcon } from "../../shared/TabType";
 import { BUILD_DATE, COPYRIGHT, DISTRIBUTION, Distribution } from "../../shared/buildConstants";
 import { Units } from "../../shared/units";
 import { createUUID, formatDate } from "../../shared/util";
-import { GITHUB_REPOSITORY } from "../github";
 import DEFAULT_DS_LAYOUT from "../lite/dsLayout";
 import {
   AKIT_PATH_INPUT,
@@ -76,10 +74,6 @@ import {
 import StateTracker, { ApplicationState, SatelliteWindowState, WindowState } from "./StateTracker";
 import UpdateChecker from "./UpdateChecker";
 import { VideoProcessor } from "./VideoProcessor";
-import { XRControls } from "./XRControls";
-import { XRServer } from "./XRServer";
-import { CinematicMain } from "./cinematicMain";
-import { CinematicServer } from "./cinematicServer";
 import { getAssetDownloadStatus, startAssetDownloadLoop } from "./assetDownloader";
 import { createAssetFolders, getUserAssetsPath, loadAssets } from "./assetLoader";
 import {
@@ -92,18 +86,20 @@ import {
   saveBetaWelcomeComplete,
   shouldPromptBetaSurvey
 } from "./betaUtil";
+import { CinematicMain } from "./cinematicMain";
+import { CinematicServer } from "./cinematicServer";
 import { getOwletDownloadStatus, startOwletDownloadLoop } from "./owletDownloadLoop";
 import { checkHootIsPro, convertHoot, CTRE_LICENSE_URL } from "./owletInterface";
-import { promptRobotCad } from "./robotCad";
+import { importRobotCad, promptRobotCad } from "./robotCad";
 import { listRuns } from "./runsFolder";
 import {
-  SimAuto,
-  SimAutoPick,
-  SimAutosList,
   cancelSimAutos,
   isRunningSimAutos,
   listSimAutos,
-  runSimAutos
+  runSimAutos,
+  SimAuto,
+  SimAutoPick,
+  SimAutosList
 } from "./simAutos";
 
 // Dynamically load lzma-native to handle platforms without prebuilt binaries
@@ -128,14 +124,13 @@ let stateTracker = new StateTracker();
 let updateChecker = new UpdateChecker();
 let firstOpenPath: string | null = null; // Cache path to open immediately
 
-let advantageScopeAssets: AdvantageScopeAssets = {
+let solversScopeAssets: SolversScopeAssets = {
   field2ds: [],
   field3ds: [],
   robots: [],
   joysticks: [],
   loadFailures: []
 };
-XRServer.assetsSupplier = () => advantageScopeAssets;
 
 // Live RLOG variables
 let rlogSockets: { [id: number]: net.Socket } = {};
@@ -215,17 +210,17 @@ function sendAllPreferences() {
 
 /** Sends the current set of assets to all windows. */
 function sendAssets() {
-  CinematicMain.broadcast("set-assets", advantageScopeAssets);
+  CinematicMain.broadcast("set-assets", solversScopeAssets);
   Object.values(satelliteWindows).forEach((windowCollection) => {
     windowCollection.forEach((window) => {
       if (!window.isDestroyed()) {
-        sendMessage(window, "set-assets", advantageScopeAssets);
+        sendMessage(window, "set-assets", solversScopeAssets);
       }
     });
   });
   hubWindows.forEach((window) => {
     if (!window.isDestroyed()) {
-      sendMessage(window, "set-assets", advantageScopeAssets);
+      sendMessage(window, "set-assets", solversScopeAssets);
     }
   });
 }
@@ -242,13 +237,6 @@ function sendActiveSatellites() {
     sendMessage(window, "set-active-satellites", activeSatellites);
   });
 }
-
-// Send XR state to all hub windows
-XRControls.addSourceUUIDCallback((uuid) => {
-  hubWindows.forEach((window) => {
-    sendMessage(window, "set-active-xr-uuid", uuid);
-  });
-});
 
 /**
  * Process a message from a hub window.
@@ -324,10 +312,6 @@ async function handleHubMessage(window: BrowserWindow, message: NamedMessage) {
 
     case "prompt-update":
       updateChecker.showPrompt();
-      break;
-
-    case "open-feedback":
-      shell.openExternal("https://github.com/" + GITHUB_REPOSITORY + "/issues/new/choose");
       break;
 
     case "historical-start-raw":
@@ -633,7 +617,7 @@ async function handleHubMessage(window: BrowserWindow, message: NamedMessage) {
             title: "Alert",
             message: "Legacy Coordinate System",
             detail:
-              'This field uses a legacy coordinate system by default for compatibility with pre-2027 WPILib. If your robot code uses 2027 WPILib, you can change the "Coordinate System" option in the AdvantageScope preferences. See the documentation for details.',
+              'This field uses a legacy coordinate system by default for compatibility with pre-2027 WPILib. If your robot code uses 2027 WPILib, you can change the "Coordinate System" option in the SolversScope preferences. See the documentation for details.',
             buttons: ["OK"],
             checkboxLabel: "Don't Show Again",
             icon: WINDOW_ICON
@@ -658,7 +642,7 @@ async function handleHubMessage(window: BrowserWindow, message: NamedMessage) {
             title: "Alert",
             message: "Systemcore Coordinate System",
             detail:
-              'This field uses the Systemcore coordinate system by default. If your robot code uses the traditional FTC coordinate system, you can change the "Coordinate System" option in the AdvantageScope preferences. See the documentation for details.',
+              'This field uses the Systemcore coordinate system by default. If your robot code uses the traditional FTC coordinate system, you can change the "Coordinate System" option in the SolversScope preferences. See the documentation for details.',
             buttons: ["OK"],
             checkboxLabel: "Don't Show Again",
             icon: WINDOW_ICON
@@ -1453,7 +1437,10 @@ async function handleHubMessage(window: BrowserWindow, message: NamedMessage) {
         return lists.get(branch)!;
       };
       const picks = asked
-        .map((pick) => ({ auto: listFor(pick.branch).autos.find((auto) => auto.method === pick.method), branch: pick.branch }))
+        .map((pick) => ({
+          auto: listFor(pick.branch).autos.find((auto) => auto.method === pick.method),
+          branch: pick.branch
+        }))
         .filter((pick): pick is { auto: SimAuto; branch: string } => pick.auto !== undefined);
       const repo = listFor("").repo;
       if (repo === null || picks.length === 0) {
@@ -1500,7 +1487,17 @@ async function handleHubMessage(window: BrowserWindow, message: NamedMessage) {
       // SolversScope: sim log drawn with a generic robot; ask for the team's CAD (see robotCad.ts)
       promptRobotCad(window).then(async (name) => {
         if (name === null) return;
-        advantageScopeAssets = await loadAssets();
+        solversScopeAssets = await loadAssets();
+        sendAssets();
+        sendMessage(window, "robot-cad-installed", name);
+      });
+      break;
+
+    case "import-robot-cad":
+      // SolversScope: top-bar "Import Robot CAD" ({ file: dropped path } or {} to browse; see robotCad.ts)
+      importRobotCad(window, typeof message.data?.file === "string" ? message.data.file : null).then(async (name) => {
+        if (name === null) return;
+        solversScopeAssets = await loadAssets();
         sendAssets();
         sendMessage(window, "robot-cad-installed", name);
       });
@@ -1556,7 +1553,7 @@ async function handleHubMessage(window: BrowserWindow, message: NamedMessage) {
             title: "Warning",
             message: "Incomplete data for export",
             detail:
-              'Some fields will not be available in the exported data. To save all fields from the server, the "Logging" live mode must be selected. Check the AdvantageScope documentation for details.',
+              'Some fields will not be available in the exported data. To save all fields from the server, the "Logging" live mode must be selected. Check the SolversScope documentation for details.',
             buttons: ["Continue", "Cancel"],
             icon: WINDOW_ICON
           })
@@ -1605,35 +1602,6 @@ async function handleHubMessage(window: BrowserWindow, message: NamedMessage) {
         let slider = hubTouchBarSliders[window.id];
         slider.value = Math.round(message.data * slider.maxValue);
       }
-      break;
-
-    case "open-xr":
-      XRControls.open(message.data, window);
-      break;
-
-    case "confirm-xr-close":
-      {
-        dialog
-          .showMessageBox(window, {
-            type: "question",
-            title: "Alert",
-            message: "Stop XR Server?",
-            detail: "Closing this tab will stop the XR server and disconnect all devices.",
-            buttons: ["Don't Close", "Close"],
-            defaultId: 1,
-            icon: WINDOW_ICON
-          })
-          .then((response) => {
-            if (response.response === 1) {
-              sendMessage(window, "close-tab", true);
-              XRControls.close();
-            }
-          });
-      }
-      break;
-
-    case "update-xr-command":
-      XRServer.setHubCommand(message.data);
       break;
 
     default:
@@ -2337,7 +2305,7 @@ function setupMenu() {
             openPreferences(window);
           }
         },
-        ...(DISTRIBUTION === Distribution.FRC6328
+        ...(DISTRIBUTION === Distribution.Solvers
           ? [
               {
                 label: "Check for Updates...",
@@ -2370,7 +2338,7 @@ function setupMenu() {
             let prefs: Preferences = await jsonfile.readFile(PREFS_FILENAME);
             if (isCustom) {
               let result = await dialog.showOpenDialog({
-                title: "Select folder containing custom AdvantageScope assets",
+                title: "Select folder containing custom SolversScope assets",
                 buttonLabel: "Open",
                 properties: ["openDirectory", "createDirectory", "dontAddToRecent"]
               });
@@ -2381,7 +2349,7 @@ function setupMenu() {
               prefs.userAssetsFolder = null;
             }
             await jsonfile.writeFile(PREFS_FILENAME, prefs);
-            advantageScopeAssets = await loadAssets();
+            solversScopeAssets = await loadAssets();
             sendAllPreferences();
             sendAssets();
           }
@@ -2476,6 +2444,15 @@ function setupMenu() {
                   sendMessage(window!, "open-files", { files: files.filePaths, merge: true });
                 }
               });
+          }
+        },
+        {
+          // SolversScope: opens the Import Robot CAD dialog (hub/robotCadImport.ts)
+          label: "Import Robot CAD...",
+          click(_, baseWindow) {
+            const window = baseWindow as BrowserWindow | undefined;
+            if (window === undefined || !hubWindows.includes(window)) return;
+            sendMessage(window, "open-robot-cad-import");
           }
         },
         {
@@ -2644,7 +2621,7 @@ function setupMenu() {
             dialog
               .showSaveDialog({
                 title: "Select export location for layout file",
-                defaultPath: "AdvantageScope " + formatDate() + ".json",
+                defaultPath: "SolversScope " + formatDate() + ".json",
                 properties: ["createDirectory", "showOverwriteConfirmation", "dontAddToRecent"],
                 filters: [{ name: "JSON files", extensions: ["json"] }]
               })
@@ -2686,7 +2663,7 @@ function setupMenu() {
                       title: "Error",
                       message: "Failed to import layout",
                       detail: oldLayout
-                        ? "The selected layout file uses an older format which is not compatible with the current version of AdvantageScope."
+                        ? "The selected layout file uses an older format which is not compatible with the current version of SolversScope."
                         : "The selected layout file was not a recognized format.",
                       icon: WINDOW_ICON
                     });
@@ -2718,7 +2695,7 @@ function setupMenu() {
                       title: "Warning",
                       message: "Version mismatch",
                       detail:
-                        "The layout file was generated by a different version of AdvantageScope. Compatibility is not guaranteed.",
+                        "The layout file was generated by a different version of SolversScope. Compatibility is not guaranteed.",
                       buttons: ["Continue", "Cancel"],
                       icon: WINDOW_ICON
                     });
@@ -2830,8 +2807,8 @@ function setupMenu() {
         { role: "togglefullscreen" },
         { type: "separator" },
         {
-          // SolversScope: plain AdvantageScope, without the sim tabs, sim layout or Auto Check
-          label: "Plain AdvantageScope Mode",
+          // SolversScope: the plain app, without the sim tabs, sim layout or Auto Check
+          label: "Plain Mode",
           type: "checkbox",
           checked: prefs.plainMode,
           click(item) {
@@ -2982,33 +2959,9 @@ function setupMenu() {
         },
         { type: "separator" },
         {
-          label: "Report a Problem",
-          click() {
-            shell.openExternal("https://github.com/" + GITHUB_REPOSITORY + "/issues");
-          }
-        },
-        {
-          label: "Contact Us",
-          click() {
-            shell.openExternal("mailto:software@team6328.org");
-          }
-        },
-        {
-          label: "GitHub Repository",
-          click() {
-            shell.openExternal("https://github.com/" + GITHUB_REPOSITORY);
-          }
-        },
-        {
           label: "WPILib Documentation",
           click() {
             shell.openExternal("https://docs.wpilib.org");
-          }
-        },
-        {
-          label: "Littleton Robotics",
-          click() {
-            shell.openExternal("https://littletonrobotics.org");
           }
         }
       ]
@@ -3057,7 +3010,7 @@ function openGuide(section?: string) {
 function createAboutWindow() {
   let detailLines: string[] = [];
   detailLines.push("Version: " + (app.isPackaged ? app.getVersion() : "Development"));
-  detailLines.push("Distribution: " + (DISTRIBUTION === Distribution.WPILib ? "WPILib" : "FRC 6328"));
+  detailLines.push("Distribution: " + (DISTRIBUTION === Distribution.WPILib ? "WPILib" : "Seattle Solvers"));
   detailLines.push("Platform: " + process.platform + "-" + process.arch);
   detailLines.push("Build Date: " + BUILD_DATE);
   detailLines.push("Electron: " + process.versions.electron);
@@ -3223,7 +3176,7 @@ function createHubWindow(state?: WindowState, layoutOverride?: any) {
     }
 
     // Init messages
-    sendMessage(window, "set-assets", advantageScopeAssets);
+    sendMessage(window, "set-assets", solversScopeAssets);
     sendMessage(window, "set-fullscreen", window.isFullScreen());
     sendMessage(window, "set-battery", powerMonitor.isOnBatteryPower());
     sendMessage(window, "set-version", {
@@ -3261,12 +3214,12 @@ function createHubWindow(state?: WindowState, layoutOverride?: any) {
             title: "Alert",
             message: (isAlpha() ? "Alpha" : "Beta") + " is complete",
             detail:
-              "The AdvantageScope " +
+              "The SolversScope " +
               (isAlpha() ? "alpha" : "beta") +
               " is complete. " +
               (DISTRIBUTION === Distribution.WPILib
                 ? "Please update to the latest stable release of WPILib."
-                : "Please download the latest stable release of AdvantageScope from GitHub."),
+                : "Please download the latest stable release of SolversScope from GitHub."),
             buttons: ["Quit", "Ignore"],
             defaultId: 0
           })
@@ -3281,7 +3234,7 @@ function createHubWindow(state?: WindowState, layoutOverride?: any) {
             type: "info",
             title: "Alert",
             message: "Share feedback?",
-            detail: `Please take 30 seconds to share your experience using the AdvantageScope ${
+            detail: `Please take 30 seconds to share your experience using the SolversScope ${
               isAlpha() ? "alpha" : "beta"
             }. We'll keep this quick.`,
             buttons: ["Open", "Not Now"],
@@ -3740,7 +3693,7 @@ function createSatellite(
       }
     });
     port2.start();
-    sendMessage(satellite, "set-assets", advantageScopeAssets);
+    sendMessage(satellite, "set-assets", solversScopeAssets);
     sendMessage(satellite, "set-battery", powerMonitor.isOnBatteryPower());
     if (firstLoad) {
       if (configData !== undefined) {
@@ -4133,9 +4086,9 @@ process.on("unhandledRejection", () => {});
 // Set WM_CLASS for Linux
 if (process.platform === "linux") {
   if (DISTRIBUTION === Distribution.WPILib) {
-    app.setName("AdvantageScope (WPILib)");
+    app.setName("SolversScope (WPILib)");
   } else {
-    app.setName("AdvantageScope");
+    app.setName("SolversScope");
   }
 }
 
@@ -4143,7 +4096,7 @@ app.whenReady().then(async () => {
   CinematicMain.configure({
     getHubWindow: () => hubWindows.find((w) => !w.isDestroyed()) ?? null,
     sendToHub: (window, name, data) => sendMessage(window, name, data),
-    getAssets: () => advantageScopeAssets,
+    getAssets: () => solversScopeAssets,
     getPreferences: () => jsonfile.readFileSync(PREFS_FILENAME),
     getBattery: () => powerMonitor.isOnBatteryPower(),
     windowIcon: WINDOW_ICON
@@ -4178,15 +4131,15 @@ app.whenReady().then(async () => {
   // Load assets
   createAssetFolders();
   startAssetDownloadLoop(async () => {
-    advantageScopeAssets = await loadAssets();
+    solversScopeAssets = await loadAssets();
     sendAssets();
   });
   setInterval(async () => {
     // Periodically load assets in case they are updated
-    advantageScopeAssets = await loadAssets();
+    solversScopeAssets = await loadAssets();
     sendAssets();
   }, 5000);
-  advantageScopeAssets = await loadAssets();
+  solversScopeAssets = await loadAssets();
 
   // Start owlet download
   startOwletDownloadLoop();
@@ -4237,7 +4190,7 @@ app.whenReady().then(async () => {
   });
 
   // Check for update and show button on hub windows (but don't prompt)
-  if (DISTRIBUTION === Distribution.FRC6328) {
+  if (DISTRIBUTION === Distribution.Solvers) {
     checkForUpdate(false);
   }
 });

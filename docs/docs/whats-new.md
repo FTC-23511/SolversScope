@@ -22,9 +22,9 @@ import Menus3 from "./img/prefs.png";
 <img src={BannerLight} className="light-only" />
 <img src={BannerDark} className="dark-only" />
 
-The 2026 version of AdvantageScope is now available! Check the [installation docs](/overview/installation) and [full changelog](https://github.com/Mechanical-Advantage/AdvantageScope/releases) for details. This release includes several major new features and numerous enhancements across the application. Many of the features in this release are designed to improve the experience on existing control systems while setting up a smooth transition to [Systemcore](https://community.firstinspires.org/march-updates-on-the-future-robot-controller) in future seasons.
+The 2026 version of SolversScope is now available! Check the [installation docs](/overview/installation) and full changelog for details. This release includes several major new features and numerous enhancements across the application. Many of the features in this release are designed to improve the experience on existing control systems while setting up a smooth transition to [Systemcore](https://community.firstinspires.org/march-updates-on-the-future-robot-controller) in future seasons.
 
-**We value your feedback! Feedback, feature requests, and bug reports are welcome on the [issues page](https://github.com/Mechanical-Advantage/AdvantageScope/issues).**
+**We value your feedback! Feedback, feature requests, and bug reports are welcome on the issues page.**
 
 ## ✴️ Experimental: FTC Support {#ftc-support}
 
@@ -36,7 +36,7 @@ In preparation for full support with Systemcore in the 2027-2028 season, this re
 - Support for the [FTC Dashboard](https://github.com/acmerobotics/ftc-dashboard) live streaming format
 
 :::tip
-FTC teams should exercise caution when using experimental software during the official season. FTC support for AdvantageScope is still in active development.
+FTC teams should exercise caution when using experimental software during the official season. FTC support for SolversScope is still in active development.
 :::
 
 <div className="image-gallery">
@@ -47,12 +47,12 @@ FTC teams should exercise caution when using experimental software during the of
   <img src={FTC5} />
 </div>
 
-Several third-party FTC logging/telemetry libraries support other formats compatible with AdvantageScope, such as WPILOG and RLOG. Documentation of these libraries can be found in the respective projects; the AdvantageScope developers do not endorse/recommend any particular FTC logging solution for use with AdvantageScope.
+Several third-party FTC logging/telemetry libraries support other formats compatible with SolversScope, such as WPILOG and RLOG. Documentation of these libraries can be found in the respective projects; the SolversScope developers do not endorse/recommend any particular FTC logging solution for use with SolversScope.
 
 :::info
-AdvantageScope is designed to provide the best experience when used alongside the WPILib framework and associated logging tools. You may encounter compatibility issues or limited capabilities when using unofficial logging solutions.
+SolversScope is designed to provide the best experience when used alongside the WPILib framework and associated logging tools. You may encounter compatibility issues or limited capabilities when using unofficial logging solutions.
 
-All features of AdvantageScope will be officially supported in FTC after the transition to Systemcore for the 2027-2028 season.
+All features of SolversScope will be officially supported in FTC after the transition to Systemcore for the 2027-2028 season.
 :::
 
 ## 🧮 Unit-Aware Graphing {#unit-aware-graphing}
@@ -74,7 +74,7 @@ _More information about unit support can be found in the [documentation](/tab-re
 
 [Downloading logs from the roboRIO](/overview/log-files/#downloading-from-the-robot) is now **2-4x faster** than previous releases. This is accomplished by switching to a new protocol (FTP) that allows the roboRIO to transfer log data with less CPU overhead.
 
-The table below shows the measured transfer speed on the 2025 and 2026 releases of AdvantageScope while tethered via Ethernet (max bandwidth of 100 Mb/s). Note that the performance of the 2025 release is severely impacted by the CPU load on the roboRIO.
+The table below shows the measured transfer speed on the 2025 and 2026 releases of SolversScope while tethered via Ethernet (max bandwidth of 100 Mb/s). Note that the performance of the 2025 release is severely impacted by the CPU load on the roboRIO.
 
 |                                                    | 2025 (SFTP) | 2026 (FTP) | Speedup                                          |
 | -------------------------------------------------- | ----------- | ---------- | ------------------------------------------------ |
@@ -100,7 +100,7 @@ Several new visualization options are supported on the 🗺️ [2D Field](/tab-r
 
 ## 🪵 REV Robotics CAN Log Support {#rev-robotics-can-log-support}
 
-You can now open `.revlog` files produced by REV Robotics' [`StatusLogger`](https://codedocs.revrobotics.com/java/com/revrobotics/util/statuslogger) directly in AdvantageScope. These files record CAN signals from Spark Max and Spark Flex devices, offering an official alternative to AdvantageScope's [URCL](/more-features/urcl) library.
+You can now open `.revlog` files produced by REV Robotics' [`StatusLogger`](https://codedocs.revrobotics.com/java/com/revrobotics/util/statuslogger) directly in SolversScope. These files record CAN signals from Spark Max and Spark Flex devices, offering an official alternative to SolversScope's [URCL](/more-features/urcl) library.
 
 Both URCL and the official `StatusLogger` will remain available during the 2026 season to ensure a smooth transition and provide feature parity with previous seasons. We will have more details to share about logging options in 2027 and beyond at a later date.
 
@@ -108,13 +108,13 @@ Both URCL and the official `StatusLogger` will remain available during the 2026 
 
 ## 💿 CSV File Imports {#csv-file-imports}
 
-For more flexible visualization of data produced outside of robot logging frameworks, AdvantageScope now includes basic support for importing CSV files. Check the [documentation](/overview/log-files/#csv-formatting) for more details on supported formats and other limitations.
+For more flexible visualization of data produced outside of robot logging frameworks, SolversScope now includes basic support for importing CSV files. Check the [documentation](/overview/log-files/#csv-formatting) for more details on supported formats and other limitations.
 
 ![CSV data](./overview/log-files/img/export-2.png)
 
 ## 🤩 Aesthetic Improvements {#aesthetic-improvements}
 
-The AdvantageScope UI on Windows 11 has been updated to support a translucent sidebar, which was previously exclusive to macOS releases. An updated app icon is also available for macOS Tahoe based on Apple's Liquid Glass material.
+The SolversScope UI on Windows 11 has been updated to support a translucent sidebar, which was previously exclusive to macOS releases. An updated app icon is also available for macOS Tahoe based on Apple's Liquid Glass material.
 
 ![Windows UI](./img/whats-new/windows-ui.png)
 
@@ -134,11 +134,10 @@ The menu bar and related controls have been streamlined and reorganized to make 
 
 ## 🐛 Stability Improvements {#stability-improvements}
 
-This release includes a variety of bug fixes and stability improvements across the application. The full list can be found in the release [changelog](https://github.com/Mechanical-Advantage/AdvantageScope/releases), but some notable fixes are listed below:
+This release includes a variety of bug fixes and stability improvements across the application. The full list can be found in the release changelog, but some notable fixes are listed below:
 
-- The performance of AdvantageScope when streaming data for long periods has been greatly improved, especially when using the line graph tab.
-- AdvantageScope is now more tolerant of unusual log data, including large log files and large field values.
+- The performance of SolversScope when streaming data for long periods has been greatly improved, especially when using the line graph tab.
+- SolversScope is now more tolerant of unusual log data, including large log files and large field values.
 - Various visual glitches have been fixed when browsing log data, especially when using filters on the line graph tab.
 - The ordering of AdvantageKit log files in the download window has been fixed; logs without timestamps are now at the bottom of the list, similar to other formats.
 - On the 3D field tab, robot cameras with a nonzero rotation in the roll axis are now visualized correctly.
-- The stability of AdvantageScope XR has been improved, especially when running on iOS/iPadOS 26. For offline installations, check the App Store for available updates.

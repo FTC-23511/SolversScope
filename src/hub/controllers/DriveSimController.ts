@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -7,13 +6,20 @@
 
 import {
   AimMode,
+  DEFAULT_TURRET,
   LiveShot,
   ShootingOptions,
   ShotSolution,
+  TURRET_FAST_CLEAR_DEG,
+  TURRET_ON_TARGET_DEG,
+  TurretCalibration,
+  aimYawDeg,
   computeSolution,
   fireShot,
   shotFinalPosition,
-  shotPositionAt
+  shotPositionAt,
+  stepTurret,
+  turretCalibrated
 } from "../../shared/physics/DriveShooting";
 import {
   DEFAULT_DRIVETRAIN,
@@ -31,13 +37,24 @@ import {
   simToLogHeading,
   simToLogTranslation
 } from "../../shared/physics/GamePresets";
+import { MatchInput, MatchRobot, MatchScore } from "../../shared/physics/MatchWorld";
 import { FTC_FIELD } from "../../shared/physics/PhysicsEngine";
+import { PartPose, hoodForDistance, robotParts } from "../../shared/physics/RobotModelParts";
 import { ShotLabConfig, applyGamePreset } from "../../shared/physics/ShotLab";
 import { HOLD_LIMIT, TIP_GRAMS, TeleopWorld } from "../../shared/physics/TeleopWorld";
 import { Random } from "../../shared/physics/vector";
 import { DriveSimRendererCommand, DriveSimView, GamepadStatus } from "../../shared/renderers/DriveSimRenderer";
 import TabType from "../../shared/TabType";
 import { createUUID } from "../../shared/util";
+import type { LiveScore, MatchBoard } from "../liveScore";
+import { MultiplayerSession } from "../multiplayer/MultiplayerSession";
+import {
+  OnlineService,
+  getStoredOnlineConfig,
+  isCountedOnline,
+  setCountedOnline,
+  setOnlineConfig
+} from "../multiplayer/Online";
 import { SIM_LAYOUT_URL, TIPPING_FIELD_ID } from "../simLayout";
 import Field3dController from "./Field3dController";
 import { FormSection, SimForm, getSharedShotLabConfig } from "./SimForm";
@@ -58,6 +75,10 @@ export interface DriveSimConfig {
   /** alliance = the season preset's legal start for the Shot Lab alliance; custom = `start`. */
   startMode: "alliance" | "custom";
   start: { x: number; y: number; headingDeg: number };
+  /** Robot CAD to draw your robot with, by asset name ("" = the team CAD the sim layout names). */
+  robotModel: string;
+  /** Turret calibration: travel each way and speed. 0 = not calibrated (fixed shooter, aim with the robot). */
+  turret: TurretCalibration;
 }
 
 function defaultConfig(): DriveSimConfig {
@@ -69,7 +90,9 @@ function defaultConfig(): DriveSimConfig {
     view: "driver",
     shooting: { aim: "turret", autoSpeed: true, applyError: true, shotsPerSecond: 3 },
     startMode: "alliance",
-    start: { x: -1.2, y: -1.2, headingDeg: 0 }
+    start: { x: -1.2, y: -1.2, headingDeg: 0 },
+    robotModel: "",
+    turret: { ...DEFAULT_TURRET }
   };
 }
 
@@ -84,7 +107,9 @@ function mergeConfig(saved: unknown): DriveSimConfig {
     view: s.view === "x-right" || s.view === "x-up" ? s.view : "driver",
     shooting: { ...base.shooting, ...s.shooting },
     startMode: s.startMode === "custom" ? "custom" : "alliance",
-    start: { ...base.start, ...s.start }
+    start: { ...base.start, ...s.start },
+    robotModel: typeof s.robotModel === "string" ? s.robotModel : "",
+    turret: { ...base.turret, ...s.turret }
   };
 }
 
@@ -181,7 +206,12 @@ const SECTIONS: FormSection[] = [
         ],
         hint: "3D uses the same field, robot CAD and graphics level as the auto sim's 3D Field tab"
       },
-      { kind: "checkbox", path: "fieldCentric", label: "Field-centric (F)", hint: "Off = robot-centric like the real TeleOp" },
+      {
+        kind: "checkbox",
+        path: "fieldCentric",
+        label: "Field-centric (F)",
+        hint: "Off = robot-centric like the real TeleOp"
+      },
       {
         kind: "select",
         path: "view",
@@ -222,6 +252,31 @@ const SECTIONS: FormSection[] = [
     ]
   },
   {
+    title: "Turret",
+    fields: [
+      {
+        kind: "number",
+        path: "turret.rangeDeg",
+        label: "Travel each way",
+        unit: "°",
+        step: 5,
+        min: 0,
+        max: 180,
+        hint: "How far the turret turns from straight ahead (robot repo: 177.5°). 0 = not calibrated: the turret stays straight and you aim with the robot"
+      },
+      {
+        kind: "number",
+        path: "turret.speedDegPerSec",
+        label: "Turn speed",
+        unit: "°/s",
+        step: 30,
+        min: 0,
+        max: 2000,
+        hint: "How fast the turret swings (measure it, or RobotConstants.ts MECHANISMS.turret). 0 = not calibrated"
+      }
+    ]
+  },
+  {
     title: "Start position",
     collapsed: true,
     fields: [
@@ -243,6 +298,7 @@ const SECTIONS: FormSection[] = [
 ];
 
 const HANDLED_KEYS = new Set([
+  "Enter",
   "KeyW",
   "KeyA",
   "KeyS",
@@ -308,6 +364,8 @@ export default class DriveSimController implements TabController {
   private lastShotTime = -Infinity;
   private burstIndex = 0;
   private solution: ShotSolution = { valid: false, exitSpeed: 0, turretYawDeg: 0, distance: 0 };
+  /** Where the turret points now (deg from straight ahead): it turns toward its aim at its calibrated speed. */
+  private turretYaw = 0;
   private lastSolveTime = -Infinity;
 
   private trail: [number, number][] = [];
@@ -349,6 +407,18 @@ export default class DriveSimController implements TabController {
   };
   private lastPadInputMs = 0;
   private gamepadButtons: boolean[] = [];
+
+  /** Solo = free practice on your own field; multi = a match in a lobby (online, or you and bots). Not saved: always starts solo. */
+  private playMode: "solo" | "multi" = "solo";
+  private session: MultiplayerSession | null = null;
+  /** Steps the match while multiplayer, even when this tab is hidden (others are playing with us). */
+  private ticker: ReturnType<typeof setInterval> | null = null;
+  private lastEventSeen = -Infinity;
+  /** Which extra robots (and their CAD) the 3D view has sources for (rebuilt when the roster changes). */
+  private multiSourcesKey = "";
+  private playPanel!: HTMLElement;
+  private lastPanelHtml = "";
+  private lastPanelUpdate = 0;
 
   private recording = false;
   private live = false;
@@ -400,6 +470,7 @@ export default class DriveSimController implements TabController {
     const note = document.createElement("div");
     note.innerText = "Shooter, game piece, target and error settings come from the Shot Lab tab.";
     this.form.addNote(note);
+    this.buildPlayPanel();
     this.form.sync();
 
     // The auto sim's own 3D Field controller, kept out of sight: its sources are what the 3D display draws
@@ -425,8 +496,9 @@ export default class DriveSimController implements TabController {
       if (event.repeat) return;
       this.keys.add(event.code);
       if (event.code === "KeyF") this.toggleFieldCentric();
-      if (event.code === "KeyR") this.resetRobot();
-      if (event.code === "KeyC") this.clearShots();
+      if (event.code === "KeyR" && this.session === null) this.resetRobot();
+      if (event.code === "KeyC" && this.session === null) this.clearShots();
+      if (event.code === "Enter" && this.session !== null) this.session.playAgain();
     });
     this.STAGE.addEventListener("keyup", (event) => {
       if (HANDLED_KEYS.has(event.code)) event.stopPropagation();
@@ -492,8 +564,7 @@ export default class DriveSimController implements TabController {
     const result = this.world.intake(this.state, t);
     if (result.floor === 0 && result.flower < 0) return;
     this.feed.unshift({
-      text:
-        (result.flower >= 0 ? "FLOWER pickup" : "Picked up") + " · holding " + this.world.held + " / " + HOLD_LIMIT,
+      text: (result.flower >= 0 ? "FLOWER pickup" : "Picked up") + " · holding " + this.world.held + " / " + HOLD_LIMIT,
       hit: true,
       time: t
     });
@@ -547,18 +618,57 @@ export default class DriveSimController implements TabController {
       .filter((source) => keyMap[source.logKey as string] !== undefined)
       .map((source) => ({ ...source, logKey: keyMap[source.logKey as string] }) as SourceState);
     if (!tipping) sources = sources.filter((source) => !hiveKeys.includes(source.logKey));
+    // Your robot in the CAD you picked (if it's installed); otherwise the layout's team CAD
+    const layoutRobot = sources.find((source) => source.logKey === P + "/Pose");
+    const installed = (name: string) => name !== "" && robots.some((robot) => robot.name === name);
+    const teamOptions = { ...(layoutRobot?.options ?? {}) };
+    if (layoutRobot !== undefined && installed(this.config.robotModel)) {
+      layoutRobot.options = { ...layoutRobot.options, model: this.config.robotModel };
+    }
+    // Multiplayer: the other robots, each in its player's CAD where we have it (RED / BLUE tags float over them)
+    if (this.session !== null) {
+      const others = this.otherRobots();
+      const mine = this.myRobot();
+      others.forEach((robot, k) => {
+        sources.push({
+          ...(layoutRobot ?? { type: "robot", logType: "Pose2d", visible: true }),
+          logKey: P + "/Robots/" + k + "/Pose",
+          options: installed(robot.model) ? { ...teamOptions, model: robot.model } : { ...teamOptions }
+        } as SourceState);
+      });
+    }
+    // The robot model's turret, hood, intake and pollinator follow each robot (Component sources sit right after their robot)
+    const withParts: SourceState[] = [];
+    for (const source of sources) {
+      withParts.push(source);
+      const m = source.logKey === P + "/Pose" ? P : /^(.*\/Robots\/\d+)\/Pose$/.exec(source.logKey)?.[1];
+      if (source.type === "robot" && m !== undefined) {
+        for (let i = 0; i < 4; i++) {
+          withParts.push({
+            type: "component",
+            logKey: m + "/Components/" + i,
+            logType: "Pose3d",
+            visible: true,
+            options: {}
+          } as unknown as SourceState);
+        }
+      }
+    }
+    sources = withParts;
     // The layout names the team CAD; if that isn't installed use any FTC robot so something is drawn
-    const robotSource = sources.find((source) => source.logKey === P + "/Pose");
     const fallback = robots.find((robot) => robot.isFTC)?.name;
-    const wantedModel = robotSource?.options?.model;
-    if (
-      robotSource !== undefined &&
-      wantedModel !== undefined &&
-      robots.length > 0 &&
-      !robots.some((robot) => robot.name === wantedModel) &&
-      fallback !== undefined
-    ) {
-      robotSource.options = { ...robotSource.options, model: fallback };
+    for (const robotSource of sources.filter(
+      (source) => source.logKey === P + "/Pose" || /\/Robots\/\d+\/Pose$/.test(source.logKey)
+    )) {
+      const wantedModel = robotSource.options?.model;
+      if (
+        wantedModel !== undefined &&
+        robots.length > 0 &&
+        !robots.some((robot) => robot.name === wantedModel) &&
+        fallback !== undefined
+      ) {
+        robotSource.options = { ...robotSource.options, model: fallback };
+      }
     }
 
     let game: string | undefined = tipping ? TIPPING_FIELD_ID : undefined;
@@ -566,11 +676,15 @@ export default class DriveSimController implements TabController {
       const year = (id: string) => Number(/(20\d{2})/.exec(id)?.[1] ?? -1);
       game = fields
         .filter((field) => field.isFTC && field.id !== TIPPING_FIELD_ID)
-        .reduce<string | undefined>((best, field) => (best === undefined || year(field.id) > year(best) ? field.id : best), undefined);
+        .reduce<string | undefined>(
+          (best, field) => (best === undefined || year(field.id) > year(best) ? field.id : best),
+          undefined
+        );
     }
-    this.notice = tipping || fields.length === 0
-      ? null
-      : "Tipping field not installed: HIVEs won't tip on screen (the sim still weighs them) and the stock field's own pieces stay put.";
+    this.notice =
+      tipping || fields.length === 0
+        ? null
+        : "Tipping field not installed: HIVEs won't tip on screen (the sim still weighs them) and the stock field's own pieces stay put.";
     this.field3d.restoreState({ ...base, sources, ...(game !== undefined ? { game } : {}) });
   }
 
@@ -708,8 +822,9 @@ export default class DriveSimController implements TabController {
       if (edge(4)) this.clearMode = "precise"; // LB
       if (edge(3)) this.clearMode = "fast"; // Y / triangle
       if (edge(16) || edge(17)) this.clearMode = "none"; // PS / touchpad cancel
-      if (edge(8)) this.resetRobot(); // Back / share
-      if (edge(9)) this.clearShots(); // Start / options
+      if (edge(8) && this.session === null) this.resetRobot(); // Back / share
+      if (edge(9) && this.session === null) this.clearShots(); // Start / options
+      if (edge(9) && this.session !== null) this.session.playAgain(); // Start: another round after a match
       this.gamepadButtons = buttons;
       const gamepadActive = gp.up !== 0 || gp.left !== 0 || gp.turn !== 0 || gp.intake || gp.reverse;
       if (gamepadActive && !keyboardActive) {
@@ -752,7 +867,18 @@ export default class DriveSimController implements TabController {
   /** Driver-station view puts your own alliance wall at the bottom of the screen (2D view only). */
   private screenView(): DriveSimView {
     if (this.config.view !== "driver") return this.config.view;
-    return this.shotConfig.game.alliance === "blue" ? "x-down" : "x-up";
+    return this.myAlliance() === "blue" ? "x-down" : "x-up";
+  }
+
+  /** The alliance you drive for: the Shot Lab alliance solo, the one the lobby gave you in a match. */
+  private myAlliance(): Alliance {
+    const mine = this.myRobot();
+    return mine !== undefined ? mine.alliance : this.shotConfig.game.alliance;
+  }
+
+  private myRobot(): MatchRobot | undefined {
+    const session = this.session;
+    return session === null ? undefined : session.match.robot(session.mySlot);
   }
 
   /**
@@ -764,7 +890,7 @@ export default class DriveSimController implements TabController {
     let x = up;
     let y = left;
     if (this.config.fieldCentric) {
-      const view = this.display3d() ? (this.shotConfig.game.alliance === "blue" ? "x-down" : "x-up") : this.screenView();
+      const view = this.display3d() ? (this.myAlliance() === "blue" ? "x-down" : "x-up") : this.screenView();
       if (view === "x-right") {
         // Screen up = +Y, screen left = -X
         x = -left;
@@ -792,15 +918,18 @@ export default class DriveSimController implements TabController {
   private fire(t: number) {
     // Back-to-back shots drain the flywheel (shotIndex feeds the flywheel recovery error source)
     this.burstIndex = t - this.lastShotTime < 1.0 ? this.burstIndex + 1 : 0;
-    const solution = computeSolution(this.shotConfig, this.state, this.config.shooting);
+    const solution = computeSolution(this.shotConfig, this.state, this.shootingOptions());
     this.solution = solution;
     const alliance = this.shotConfig.game.alliance;
     const cell = this.world.upCell(alliance);
     const shot = fireShot(
       this.shotConfig,
       this.state,
-      this.config.shooting,
-      solution,
+      this.shootingOptions(),
+      // The ball leaves where the turret really points
+      turretCalibrated(this.config.turret) && this.config.shooting.aim === "turret"
+        ? { ...solution, turretYawDeg: this.turretYaw }
+        : solution,
       this.rng,
       this.nextShotId++,
       this.burstIndex
@@ -820,6 +949,7 @@ export default class DriveSimController implements TabController {
   }
 
   private step() {
+    if (this.session !== null) return; // the match ticker steps it (see tickMulti)
     const now = performance.now();
     const dt = this.lastFrameMs === null ? 0 : Math.min(0.05, Math.max(0, (now - this.lastFrameMs) / 1000));
     this.lastFrameMs = now;
@@ -856,15 +986,31 @@ export default class DriveSimController implements TabController {
 
     // Shot solution for the HUD/aim line (cheap enough at ~8 Hz)
     if (t - this.lastSolveTime > 0.12 || dt === 0) {
-      this.solution = computeSolution(this.shotConfig, this.state, this.config.shooting);
+      this.solution = computeSolution(this.shotConfig, this.state, this.shootingOptions());
       this.lastSolveTime = t;
     }
 
+    // The turret always turns toward its aim (when calibrated and in turret mode)
+    this.turretYaw =
+      this.shootingOptions().aim === "turret"
+        ? stepTurret(this.turretYaw, aimYawDeg(this.shotConfig, this.state, this.solution), this.config.turret, dt)
+        : 0;
+
     // Fire: Space fires while held; a clear (LB / Y) empties the robot. A precise clear waits until the shot will score.
     const clearing = this.clearMode !== "none";
-    const rate = this.clearMode === "fast" ? FAST_CLEAR_RATE : this.clearMode === "precise" ? PRECISE_CLEAR_RATE : this.config.shooting.shotsPerSecond;
+    const rate =
+      this.clearMode === "fast"
+        ? FAST_CLEAR_RATE
+        : this.clearMode === "precise"
+        ? PRECISE_CLEAR_RATE
+        : this.config.shooting.shotsPerSecond;
     if ((input.shoot || clearing) && this.world.held > 0 && t - this.lastShotTime >= 1 / Math.max(0.1, rate)) {
-      if (this.clearMode !== "precise" || this.solution.valid) this.fire(t);
+      // A turret fires once it has swung onto its aim (a fast clear doesn't wait as long)
+      const tolerance = this.clearMode === "fast" ? TURRET_FAST_CLEAR_DEG : TURRET_ON_TARGET_DEG;
+      const onTarget =
+        this.shootingOptions().aim !== "turret" ||
+        Math.abs(this.turretYaw - aimYawDeg(this.shotConfig, this.state, this.solution)) <= tolerance;
+      if ((this.clearMode !== "precise" || this.solution.valid) && onTarget) this.fire(t);
     }
     if (this.clearMode !== "none" && this.world.held === 0) this.clearMode = "none";
 
@@ -960,7 +1106,8 @@ export default class DriveSimController implements TabController {
     log.putBoolean(P + "/WallContact", t, s.wallContact);
     log.putBoolean(P + "/ShotSolutionValid", t, this.solution.valid);
     log.putNumber(P + "/TargetDistance", t, this.solution.distance);
-    log.putNumber(P + "/TurretYawDeg", t, this.solution.turretYawDeg);
+    log.putNumber(P + "/TurretYawDeg", t, this.turretYaw);
+    this.putParts(P + "/Components", t, this.turretYaw, this.solution.distance);
     log.putNumber(P + "/Shots/Fired", t, this.firedCount);
     log.putNumber(P + "/Held", t, this.world.held);
     log.putNumber(P + "/Shots/Hits", t, this.hitCount);
@@ -976,7 +1123,10 @@ export default class DriveSimController implements TabController {
 
     // The same tracks the auto sim writes (RealOutputs/Field/*), so the 3D view is the auto sim's view
     const F = P + "/Field/";
-    log.putTranslation3dArray(F + "Pollen", t, [...this.world.pollenLog(), ...flight.map((p) => simToLogTranslation(p))]);
+    log.putTranslation3dArray(F + "Pollen", t, [
+      ...this.world.pollenLog(),
+      ...flight.map((p) => simToLogTranslation(p))
+    ]);
     log.putTranslation3dArray(F + "HeldPollen", t, this.world.heldLog(s));
     log.putTranslation3dArray(F + "NectarRed", t, this.world.nectarLog("red"));
     log.putTranslation3dArray(F + "NectarBlue", t, this.world.nectarLog("blue"));
@@ -1002,6 +1152,523 @@ export default class DriveSimController implements TabController {
   }
 
   // -------------------------------------------------------------------------------------------
+  // Multiplayer (Play panel, the match ticker, drawing and recording a match)
+  // -------------------------------------------------------------------------------------------
+
+  /** Turret only when it's calibrated and the Shooting aim is "Turret"; otherwise a fixed shooter you aim with the robot. */
+  private shootingOptions() {
+    const turret = this.config.shooting.aim === "turret" && turretCalibrated(this.config.turret);
+    return { ...this.config.shooting, aim: (turret ? "turret" : "fixed") as AimMode };
+  }
+
+  /** The robot model's moving parts (turret, hood, intake, pollinator) for its "Component" sources. */
+  private putParts(prefix: string, t: number, turretYawDeg: number, distance: number) {
+    robotParts(turretYawDeg, hoodForDistance(distance)).forEach((part: PartPose, i) =>
+      window.log.putPose3d(prefix + "/" + i, t, part.translation, part.quaternion)
+    );
+  }
+
+  private buildPlayPanel() {
+    const panel = document.createElement("div");
+    panel.className = "drivesim-play";
+    panel.innerHTML =
+      '<div class="play-mode" role="group" aria-label="Play mode">' +
+      '<button type="button" data-mode="solo" title="Drive on your own field (free practice)">Solo</button>' +
+      '<button type="button" data-mode="multi" title="Play a match with others online; AI bots fill empty spots">Multiplayer</button>' +
+      "</div>" +
+      '<div class="play-online"></div>' +
+      '<div class="play-lobby"></div>' +
+      '<div class="play-buttons">' +
+      '<button type="button" class="play-again primary" title="Play another round (it starts once every player has pressed it) · Enter / Start">Play again</button>' +
+      '<button type="button" class="play-start" title="Fill the empty spots with bots and start now">Start now with bots</button>' +
+      '<button type="button" class="play-leave" title="Leave the lobby and go back to solo practice">Leave</button>' +
+      "</div>" +
+      '<details class="play-server"><summary>Robot &amp; server</summary>' +
+      '<label title="Your robot in Solo and in matches. Others see it if they have the same robot installed (else the team CAD).">Your robot CAD <select class="play-cad"></select></label>' +
+      '<label>Supabase URL <input type="url" class="play-url" placeholder="https://xxxx.supabase.co" spellcheck="false" /></label>' +
+      '<label>Anon key <input type="password" class="play-key" placeholder="public anon key" spellcheck="false" /></label>' +
+      '<label class="check"><input type="checkbox" class="play-counted" /> Count me as online</label>' +
+      '<div class="play-server-note"></div>' +
+      '<button type="button" class="play-save">Save</button>' +
+      "</details>";
+    this.form.addNote(panel);
+    this.playPanel = panel;
+    const q = <T extends HTMLElement>(selector: string) => panel.querySelector(selector) as T;
+    panel
+      .querySelectorAll<HTMLButtonElement>(".play-mode button")
+      .forEach((button) =>
+        button.addEventListener("click", () => this.setPlayMode(button.dataset.mode === "multi" ? "multi" : "solo"))
+      );
+    q<HTMLButtonElement>(".play-start").addEventListener("click", () => {
+      this.session?.startNow();
+      this.STAGE.focus();
+    });
+    q<HTMLButtonElement>(".play-leave").addEventListener("click", () => this.setPlayMode("solo"));
+    q<HTMLButtonElement>(".play-again").addEventListener("click", () => {
+      this.session?.playAgain();
+      this.updatePlayPanel();
+      this.STAGE.focus();
+    });
+    const stored = getStoredOnlineConfig();
+    q<HTMLInputElement>(".play-url").value = stored.url;
+    q<HTMLInputElement>(".play-key").value = stored.anonKey;
+    q<HTMLInputElement>(".play-counted").checked = isCountedOnline();
+    q<HTMLElement>(".play-server-note").innerText = stored.builtIn
+      ? "This build has the team's server built in; fill these only to use a different one."
+      : "Paste your Supabase project's URL and anon (public) key, from Project Settings → API.";
+    q<HTMLSelectElement>(".play-cad").addEventListener("change", () => {
+      this.config.robotModel = q<HTMLSelectElement>(".play-cad").value;
+      this.applyFieldState();
+    });
+    q<HTMLButtonElement>(".play-save").addEventListener("click", () => {
+      const url = q<HTMLInputElement>(".play-url").value;
+      const key = q<HTMLInputElement>(".play-key").value;
+      const before = getStoredOnlineConfig();
+      if (url.trim() !== before.url || key.trim() !== before.anonKey) setOnlineConfig(url, key);
+      if (q<HTMLInputElement>(".play-counted").checked !== isCountedOnline())
+        setCountedOnline(q<HTMLInputElement>(".play-counted").checked);
+      this.updatePlayPanel();
+    });
+    OnlineService.get().onChange(() => this.updatePlayPanel());
+    OnlineService.get().start();
+    this.updatePlayPanel();
+  }
+
+  /** Fills the robot CAD list from the installed robots (FTC ones first), keeping the current pick. */
+  private fillCadSelect() {
+    const select = this.playPanel?.querySelector(".play-cad") as HTMLSelectElement | null;
+    if (select === null || select === undefined) return;
+    const robots = [...(window.assets?.robots ?? [])].sort((a, b) => Number(b.isFTC) - Number(a.isFTC));
+    const key = robots.map((r) => r.name).join("|") + "#" + this.config.robotModel;
+    if (select.dataset.key === key) return;
+    select.dataset.key = key;
+    select.replaceChildren();
+    const team = document.createElement("option");
+    team.value = "";
+    team.innerText = "Team CAD (default)";
+    select.appendChild(team);
+    for (const robot of robots) {
+      const option = document.createElement("option");
+      option.value = robot.name;
+      option.innerText = robot.name;
+      select.appendChild(option);
+    }
+    if (this.config.robotModel !== "" && !robots.some((r) => r.name === this.config.robotModel)) {
+      // Picked earlier but not installed now: keep the choice, say so
+      const missing = document.createElement("option");
+      missing.value = this.config.robotModel;
+      missing.innerText = this.config.robotModel + " (not installed)";
+      select.appendChild(missing);
+    }
+    select.value = this.config.robotModel;
+  }
+
+  private updatePlayPanel() {
+    this.lastPanelUpdate = Date.now();
+    const panel = this.playPanel;
+    if (panel === undefined) return;
+    this.fillCadSelect();
+    const online = OnlineService.get();
+    const esc = (text: string) =>
+      text.replace(
+        /[&<>"']/g,
+        (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string
+      );
+    panel
+      .querySelectorAll<HTMLButtonElement>(".play-mode button")
+      .forEach((button) => button.classList.toggle("active", button.dataset.mode === this.playMode));
+    const onlineText =
+      online.status === "online" && online.count !== null
+        ? '<span class="dot on"></span>' + online.count + " online in SolversScope"
+        : online.status === "connecting"
+        ? '<span class="dot wait"></span>Connecting…'
+        : online.status === "not-configured"
+        ? '<span class="dot"></span>Online play not set up (Robot &amp; server)'
+        : online.status === "error"
+        ? '<span class="dot bad"></span>Can\'t reach the server'
+        : '<span class="dot"></span>Not counted as online';
+    let lobbyHtml = "";
+    const session = this.session;
+    if (session !== null) {
+      const view = session.view();
+      lobbyHtml =
+        '<div class="status">' +
+        esc(view.status) +
+        "</div>" +
+        (session.note !== null && view.mode === "local" ? '<div class="note">' + esc(session.note) + "</div>" : "") +
+        '<ul class="roster">' +
+        view.roster
+          .map(
+            (r) =>
+              '<li class="' +
+              r.alliance +
+              (r.me ? " me" : "") +
+              '"><span class="swatch"></span>' +
+              esc(r.name) +
+              (r.bot ? ' <span class="tag">BOT</span>' : "") +
+              (r.me ? ' <span class="tag">YOU</span>' : "") +
+              "</li>"
+          )
+          .join("") +
+        "</ul>";
+    }
+    const html = onlineText + "|" + lobbyHtml;
+    if (html !== this.lastPanelHtml) {
+      this.lastPanelHtml = html;
+      (panel.querySelector(".play-online") as HTMLElement).innerHTML = onlineText;
+      (panel.querySelector(".play-lobby") as HTMLElement).innerHTML = lobbyHtml;
+    }
+    const view = session?.view();
+    (panel.querySelector(".play-start") as HTMLElement).hidden = !(view?.canStartNow ?? false);
+    (panel.querySelector(".play-again") as HTMLElement).hidden = !(view?.canPlayAgain ?? false);
+    (panel.querySelector(".play-leave") as HTMLElement).hidden = session === null;
+  }
+
+  private setPlayMode(mode: "solo" | "multi") {
+    if (mode === this.playMode) return;
+    this.playMode = mode;
+    if (mode === "multi") {
+      this.session = new MultiplayerSession(
+        getSharedShotLabConfig(),
+        () => this.config.drivetrain,
+        () => this.config.robotModel,
+        // A "Fixed" shooter aim counts as no turret
+        () => (this.config.shooting.aim === "turret" ? this.config.turret : { rangeDeg: 0, speedDegPerSec: 0 })
+      );
+      this.lastEventSeen = -Infinity;
+      this.lastFrameMs = null;
+      this.ticker = setInterval(() => this.tickMulti(), 1000 / 60);
+    } else {
+      if (this.ticker !== null) clearInterval(this.ticker);
+      this.ticker = null;
+      void this.session?.close();
+      this.session = null;
+      this.lastFrameMs = null;
+      this.resetRobot();
+    }
+    this.feed = [];
+    this.trail = [];
+    this.multiSourcesKey = "";
+    this.applyFieldState();
+    // Start the log over so the other robots' tracks don't linger
+    if (this.recording) {
+      const auto = this.autoRecording;
+      this.setRecording(false);
+      this.setRecording(true);
+      this.autoRecording = auto;
+      if (this.live || this.display3d()) {
+        this.live = false;
+        this.start3d();
+      }
+    }
+    this.updatePlayPanel();
+    this.STAGE.focus();
+  }
+
+  /** The other robots in the match, in slot order (index k draws as /Robots/k). */
+  private otherRobots(): MatchRobot[] {
+    const session = this.session;
+    if (session === null) return [];
+    return session.match.robots.filter((r) => r.slot !== session.mySlot);
+  }
+
+  /** One frame of the match: this player's sticks to their robot, the session talks to the lobby. */
+  private tickMulti() {
+    const session = this.session;
+    if (session === null) return;
+    // The tab was closed: leave the lobby
+    if (!this.STAGE.isConnected) {
+      this.setPlayMode("solo");
+      return;
+    }
+    const now = performance.now();
+    // Background windows tick slowly: catch up in steps of at most 50 ms (and never more than 0.25 s at once)
+    let dt = this.lastFrameMs === null ? 0 : Math.min(0.25, Math.max(0, (now - this.lastFrameMs) / 1000));
+    this.lastFrameMs = now;
+    // Shot Lab edits (shooter, error sources) reach the match every couple of seconds
+    if (now - this.lastShotConfigMs > 2000) {
+      this.lastShotConfigMs = now;
+      session.match.setShotConfig(getSharedShotLabConfig());
+    }
+
+    const input = this.readInput();
+    const mine = this.myRobot();
+    const drive = this.toDriveInput(input.up, input.left, input.turn, input.speed);
+    const matchInput: MatchInput = {
+      ...drive,
+      fieldCentric: this.config.fieldCentric,
+      intake: input.intake && !input.reverse,
+      reverse: input.reverse,
+      shoot: input.shoot,
+      clear: this.clearMode
+    };
+    // A clear is a button press: pass it once, the robot keeps clearing until empty
+    this.clearMode = "none";
+    this.lastIntake = matchInput.intake;
+    this.lastReverse = input.reverse;
+    while (dt > 1e-6) {
+      const h = Math.min(0.05, dt);
+      session.tick(h, matchInput);
+      dt -= h;
+    }
+    // Your robot drives the camera / HUD / log like the solo robot does. Its time is this window's own clock, so the log
+    // stays monotonic (the match clock can jump to the host's)
+    const after = this.myRobot() ?? mine;
+    const prevTime = this.state.time;
+    const frame = (now - (this.lastTickMs ?? now)) / 1000;
+    this.lastTickMs = now;
+    if (after !== undefined) this.state = { ...after.state, time: prevTime + Math.max(0, Math.min(0.25, frame)) };
+    else this.state = { ...this.state, time: prevTime + Math.max(0, Math.min(0.25, frame)) };
+
+    // Feed: your robot's events and the whole field's (TIPs, periods)
+    for (const event of session.match.events) {
+      if (event.time <= this.lastEventSeen) continue;
+      if (event.slot === -1 || event.slot === session.mySlot) {
+        this.feed.unshift({ text: event.text, hit: event.good, time: this.state.time });
+      }
+    }
+    const lastEvent = session.match.events[session.match.events.length - 1];
+    if (lastEvent !== undefined) this.lastEventSeen = Math.max(this.lastEventSeen, lastEvent.time);
+    // The host's clock can jump back (a new host, a new match): don't let old events reappear
+    if (lastEvent !== undefined && lastEvent.time < this.lastEventSeen - 5) this.lastEventSeen = lastEvent.time;
+    this.feed = this.feed.slice(0, 5);
+
+    if (this.state.time - this.lastTrailTime > 0.05) {
+      this.trail.push([this.state.x, this.state.y]);
+      this.trail = this.trail.slice(-80);
+      this.lastTrailTime = this.state.time;
+    }
+
+    // Roster changed: the 3D view needs sources for the other robots and the alliance rings
+    const key =
+      (this.myRobot()?.alliance ?? "-") +
+      ":" +
+      this.otherRobots()
+        .map((r) => r.alliance[0] + r.model)
+        .join("|");
+    if (key !== this.multiSourcesKey) {
+      this.multiSourcesKey = key;
+      this.applyFieldState();
+    }
+    if (this.recording) this.recordMulti();
+  }
+
+  private lastTickMs: number | null = null;
+  private lastShotConfigMs = 0;
+
+  /** The match display's numbers for the scoreboard. */
+  private makeBoard(score: MatchScore): MatchBoard {
+    const session = this.session!;
+    const titles: Record<string, string> = {
+      pregame: "Waiting for players",
+      auto: "AUTO",
+      transition: "AUTO Complete",
+      teleop: "TELEOP",
+      post: "Match Complete"
+    };
+    const names = (alliance: Alliance) =>
+      session.match.robots.filter((r) => r.alliance === alliance).map((r) => (r.bot ? "🤖 " : "") + r.name);
+    const side = (a: MatchScore["red"]) => ({
+      leavePark: a.leavePark,
+      hive: a.hive,
+      flower: a.flower,
+      garden: a.garden,
+      foul: a.foul,
+      total: a.total
+    });
+    const wait = session.view().waitLeft;
+    return {
+      title: titles[score.phase] ?? "",
+      clockSeconds: score.phase === "pregame" ? wait ?? 0 : score.clock,
+      final: score.final,
+      red: side(score.red),
+      blue: side(score.blue),
+      teams: { red: names("red"), blue: names("blue") }
+    };
+  }
+
+  private recordMulti() {
+    const session = this.session;
+    if (session === null) return;
+    const t = this.state.time - this.recordStart;
+    if (t - this.lastRecordTime < 0.02) return;
+    this.lastRecordTime = t;
+    const P = DRIVE_SIM_LOG_PREFIX;
+    const F = P + "/Field/";
+    const log = window.log;
+    const match = session.match;
+    const world = match.world;
+    const mine = this.myRobot();
+    const s = this.state;
+    log.putPose(P + "/Pose", t, { translation: simToLogTranslation([s.x, s.y]), rotation: simToLogHeading(s.heading) });
+    this.putParts(P + "/Components", t, mine?.turretYaw ?? 0, mine?.solution.distance ?? 0);
+    log.putNumber(P + "/Speed", t, Math.hypot(s.vx, s.vy));
+    log.putNumber(P + "/Held", t, mine?.held ?? 0);
+    log.putBoolean(P + "/Intake", t, this.lastIntake);
+    if (mine !== undefined) {
+      log.putBoolean(P + "/ShotSolutionValid", t, mine.solution.valid);
+      log.putNumber(P + "/TargetDistance", t, mine.solution.distance);
+      log.putNumber(P + "/Shots/Fired", t, mine.shots);
+      log.putNumber(P + "/Shots/Hits", t, mine.hits);
+    }
+    this.otherRobots().forEach((robot, k) => {
+      const r = robot.state;
+      this.putParts(P + "/Robots/" + k + "/Components", t, robot.turretYaw, robot.solution.distance);
+      log.putPose(P + "/Robots/" + k + "/Pose", t, {
+        translation: simToLogTranslation([r.x, r.y]),
+        rotation: simToLogHeading(r.heading)
+      });
+    });
+    log.putNumber(P + "/Hive/redTips", t, world.hives[0].tips);
+    log.putNumber(P + "/Hive/blueTips", t, world.hives[1].tips);
+    const score = match.score();
+    log.putNumber(P + "/Match/RedScore", t, score.red.total);
+    log.putNumber(P + "/Match/BlueScore", t, score.blue.total);
+    log.putString(P + "/Match/Phase", t, score.phase);
+    const flight = match.flightPositions().map((p) => simToLogTranslation(p));
+    log.putTranslation3dArray(P + "/GamePieces", t, flight);
+    log.putTranslation3dArray(F + "Pollen", t, [...world.pollenLog(), ...flight]);
+    log.putTranslation3dArray(
+      F + "HeldPollen",
+      t,
+      match.robots.flatMap((robot) => world.heldLog(robot.slot === session.mySlot ? s : robot.state, robot.held))
+    );
+    log.putTranslation3dArray(F + "NectarRed", t, world.nectarLog("red"));
+    log.putTranslation3dArray(F + "NectarBlue", t, world.nectarLog("blue"));
+    for (const alliance of ["red", "blue"] as const) {
+      const pose = world.hivePose(alliance);
+      log.putPose3d(F + (alliance === "red" ? "HiveRed" : "HiveBlue"), t, pose.translation, pose.quaternion);
+    }
+    log.putTranslation3dArray(F + "LastShot", t, mine?.lastShotTrail ?? []);
+    const nowMs = Date.now();
+    if (nowMs - this.lastSidebarRefresh > 1000) {
+      this.lastSidebarRefresh = nowMs;
+      window.sidebar.refresh();
+    }
+  }
+
+  /** The renderer command while in a match. */
+  private multiCommand(): DriveSimRendererCommand {
+    const session = this.session!;
+    const match = session.match;
+    const mine = this.myRobot();
+    const s = this.state;
+    const d = this.config.drivetrain;
+    const alliance = this.myAlliance();
+    const config = match.shotConfig(alliance);
+    const solution = mine?.solution ?? { valid: false, exitSpeed: 0, turretYawDeg: 0, distance: 0 };
+    const score = match.score();
+    const board = this.makeBoard(score);
+    const radius = config.piece.diameterM / 2;
+    let field3d = this.display3d() ? this.field3d.getCommand() : null;
+    if (field3d !== null) {
+      const liveScore: LiveScore = {
+        board,
+        elapsed: match.elapsed(),
+        tips: 0,
+        tipPoints: 0,
+        leave: false,
+        park: false,
+        final: score.final,
+        total: 0,
+        cellBalls: 0,
+        shots: 0,
+        alliance
+      };
+      // RED / BLUE over every robot instead of names
+      const tags = [
+        ...(mine !== undefined
+          ? [{ translation: simToLogTranslation([s.x, s.y, 0]) as [number, number, number], alliance, me: true }]
+          : []),
+        ...this.otherRobots().map((r) => ({
+          translation: simToLogTranslation([r.state.x, r.state.y, 0]) as [number, number, number],
+          alliance: r.alliance,
+          me: false
+        }))
+      ];
+      field3d = { ...field3d, liveScore, tags };
+    }
+    const view = session.view();
+    return {
+      view: this.screenView(),
+      field: { halfX: FTC_FIELD.halfX, halfY: FTC_FIELD.halfY },
+      robot: {
+        x: s.x,
+        y: s.y,
+        heading: s.heading,
+        length: d.length,
+        width: d.width,
+        vx: s.vx,
+        vy: s.vy,
+        drivetrain: d.type,
+        turretYaw: (mine?.turretYaw ?? 0) * DEG,
+        shooterOffset: config.shooter.offsetX,
+        wallContact: mine?.touching ?? false
+      },
+      others: this.otherRobots().map((r) => ({
+        x: r.state.x,
+        y: r.state.y,
+        heading: r.state.heading,
+        alliance: r.alliance,
+        name: r.name,
+        bot: r.bot,
+        held: r.held,
+        length: r.drivetrain.length,
+        width: r.drivetrain.width
+      })),
+      match: {
+        status: view.status,
+        phase: score.phase,
+        board,
+        me: alliance,
+        roster: view.roster
+      },
+      trail: this.trail,
+      balls: match.flightPositions().map((p) => ({ x: p[0], y: p[1], z: p[2], radius })),
+      rests: match.world.free.filter((p) => p.nectar === undefined).map((p) => ({ x: p.x, y: p.y, hit: false })),
+      target: {
+        x: config.target.x,
+        y: config.target.y,
+        sizeX: config.target.sizeX,
+        sizeY: config.target.sizeY,
+        z: config.target.z
+      },
+      game: this.gameLayer(match.world, alliance),
+      hud: {
+        speed: Math.hypot(s.vx, s.vy),
+        headingDeg: s.heading / DEG,
+        fieldCentric: this.config.fieldCentric,
+        intake: this.lastIntake,
+        reverse: this.lastReverse,
+        input: this.inputSource,
+        shots: mine?.shots ?? 0,
+        hits: mine?.hits ?? 0,
+        held: mine?.held ?? 0,
+        capacity: HOLD_LIMIT,
+        solution: { valid: solution.valid, exitSpeed: solution.exitSpeed, distance: solution.distance },
+        aim: "turret",
+        battery: isFinite(s.batteryVolts) ? s.batteryVolts : d.batteryVolts,
+        wheelLoad: s.wheelLoad,
+        recording: this.recording,
+        recordTime: this.recording ? s.time - this.recordStart : 0,
+        focused: document.activeElement === this.STAGE,
+        gamepadConnected: this.gamepadConnected,
+        gamepad: this.padStatus
+      },
+      feed: this.feed.map((f) => ({ text: f.text, hit: f.hit, age: s.time - f.time })),
+      field3d,
+      world: {
+        tips: { red: match.world.hives[0].tips, blue: match.world.hives[1].tips },
+        upCellGrams: match.world.cellLoad(alliance, match.world.upCell(alliance)).grams,
+        tipGrams: TIP_GRAMS,
+        flowers: [...match.world.flowers],
+        floor: match.world.free.length
+      },
+      notice: this.notice
+    };
+  }
+
+  // -------------------------------------------------------------------------------------------
   // TabController
   // -------------------------------------------------------------------------------------------
 
@@ -1014,6 +1681,8 @@ export default class DriveSimController implements TabController {
     this.force2d = false;
     this.form.sync();
     this.resetRobot();
+    this.fillCadSelect();
+    this.applyFieldState();
   }
 
   refresh(): void {
@@ -1038,10 +1707,13 @@ export default class DriveSimController implements TabController {
   }
 
   /** Field elements of the season preset, for drawing. */
-  private gameLayer(): DriveSimRendererCommand["game"] {
+  private gameLayer(
+    world: TeleopWorld = this.world,
+    alliance: Alliance = this.shotConfig.game.alliance
+  ): DriveSimRendererCommand["game"] {
     const preset = this.preset();
     if (preset === null) return null;
-    const { alliance, piece } = this.shotConfig.game;
+    const piece = this.session !== null ? "pollen" : this.shotConfig.game.piece;
     return {
       name: preset.name + " " + preset.season,
       zones: preset.zones.map((z) => ({
@@ -1057,7 +1729,7 @@ export default class DriveSimController implements TabController {
       hives: preset.hives.map((h) => ({ alliance: h.alliance, x: h.x, y: h.y })),
       cells: preset.cells.map((c) => {
         // The HIVEs tip for real now: a CELL is up when its bar is tipped that way
-        const up = this.world.upCell(c.alliance) === c.hiveCell;
+        const up = world.upCell(c.alliance) === c.hiveCell;
         return {
           alliance: c.alliance,
           x: c.x,
@@ -1089,6 +1761,8 @@ export default class DriveSimController implements TabController {
     this.lastCommandMs = Date.now();
     if (this.display3d()) this.start3d();
     this.step();
+    if (Date.now() - this.lastPanelUpdate > 250) this.updatePlayPanel();
+    if (this.session !== null) return this.multiCommand();
     const s = this.state;
     const d = this.config.drivetrain;
     const t = this.shotConfig.target;
@@ -1107,8 +1781,7 @@ export default class DriveSimController implements TabController {
         vy: s.vy,
         drivetrain: d.type,
         turretYaw:
-          (this.config.shooting.aim === "turret" ? this.solution.turretYawDeg : this.shotConfig.shooter.turretYawDeg) *
-          DEG,
+          (this.shootingOptions().aim === "turret" ? this.turretYaw : this.shotConfig.shooter.turretYawDeg) * DEG,
         shooterOffset: this.shotConfig.shooter.offsetX,
         wallContact: s.wallContact
       },
@@ -1129,7 +1802,7 @@ export default class DriveSimController implements TabController {
         held: this.world.held,
         capacity: HOLD_LIMIT,
         solution: { valid: this.solution.valid, exitSpeed: this.solution.exitSpeed, distance: this.solution.distance },
-        aim: this.config.shooting.aim as AimMode,
+        aim: this.shootingOptions().aim as AimMode,
         battery: isFinite(s.batteryVolts) ? s.batteryVolts : d.batteryVolts,
         wheelLoad: s.wheelLoad,
         recording: this.recording,
@@ -1139,6 +1812,8 @@ export default class DriveSimController implements TabController {
         gamepad: this.padStatus
       },
       feed: this.feed.map((f) => ({ text: f.text, hit: f.hit, age: s.time - f.time })),
+      others: [],
+      match: null,
       field3d: this.display3d() ? this.field3d.getCommand() : null,
       world: {
         tips: { red: this.world.hives[0].tips, blue: this.world.hives[1].tips },

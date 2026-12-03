@@ -1,16 +1,15 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
 // at the root directory of this project.
 
-import { AdvantageScopeAssets } from "../../shared/AdvantageScopeAssets";
+import { SolversScopeAssets } from "../../shared/SolversScopeAssets";
 import { filterAndSortAssets, parseField2d, parseField3d, parseJoystick, parseRobot } from "../assetUtil";
 
 /** Loads all current assets. */
-export async function loadAssets(): Promise<AdvantageScopeAssets> {
-  let assets: AdvantageScopeAssets = {
+export async function loadAssets(): Promise<SolversScopeAssets> {
+  let assets: SolversScopeAssets = {
     field2ds: [],
     field3ds: [],
     robots: [],

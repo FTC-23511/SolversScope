@@ -1,6 +1,6 @@
 # 🧭 App Navigation
 
-The screenshot below shows the important elements of the main AdvantageScope window. The exact appearance differs between operating systems.
+The screenshot below shows the important elements of the main SolversScope window. The exact appearance differs between operating systems.
 
 ![Navigation diagram](./img/navigation-1.png)
 

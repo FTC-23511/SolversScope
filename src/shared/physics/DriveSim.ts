@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -23,6 +22,7 @@
  */
 
 import { FTC_FIELD, FieldGeometry } from "./PhysicsEngine";
+import { BATTERY, DRIVETRAIN } from "./RobotConstants";
 
 const DEG = Math.PI / 180;
 const INCH = 0.0254;
@@ -56,21 +56,22 @@ export interface DrivetrainConfig {
   batteryDrainVoltsPerMin: number;
 }
 
+/** From RobotConstants.ts (DRIVETRAIN, BATTERY): put measured numbers there, not here. */
 export const DEFAULT_DRIVETRAIN: DrivetrainConfig = {
-  type: "mecanum",
-  maxSpeed: 1.8,
-  maxAccel: 4.0,
-  maxTurnRateDeg: 300,
-  maxTurnAccelDeg: 1200,
-  strafeEfficiency: 0.8,
-  length: 18 * INCH,
-  width: 18 * INCH,
-  trackWidth: 15 * INCH,
-  wheelBase: 13 * INCH,
-  batteryVolts: 12.6,
-  nominalVolts: 12.6,
-  batterySagVolts: 1.5,
-  batteryDrainVoltsPerMin: 0.4
+  type: DRIVETRAIN.type,
+  maxSpeed: DRIVETRAIN.maxSpeedMps,
+  maxAccel: DRIVETRAIN.maxAccelMps2,
+  maxTurnRateDeg: DRIVETRAIN.maxTurnRateDegPerSec,
+  maxTurnAccelDeg: DRIVETRAIN.maxTurnAccelDegPerSec2,
+  strafeEfficiency: DRIVETRAIN.strafeEfficiency,
+  length: DRIVETRAIN.lengthIn * INCH,
+  width: DRIVETRAIN.widthIn * INCH,
+  trackWidth: DRIVETRAIN.trackWidthIn * INCH,
+  wheelBase: DRIVETRAIN.wheelBaseIn * INCH,
+  batteryVolts: BATTERY.restingVolts,
+  nominalVolts: BATTERY.nominalVolts,
+  batterySagVolts: BATTERY.sagVoltsAtFullLoad,
+  batteryDrainVoltsPerMin: BATTERY.drainVoltsPerMinute
 };
 
 export interface DriveInput {

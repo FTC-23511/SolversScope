@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -20,7 +19,7 @@ import { SIM_LAYOUT_URL, TEAM_CAD, TIPPING_FIELD_ID } from "./simLayout";
  * run gets its own field pane, all playing in sync. Each pane has its own camera and field, so
  * different seasons work.
  *
- *  - BioBuzz SimLoop logs get the team's sim view (robot, POLLEN, tipping HIVEs, shot arc).
+ *  - BioBuzz robot-code sim logs get the team's sim view (robot, POLLEN, tipping HIVEs, shot arc).
  *  - Any other log gets its robot pose (the best-named Pose2d/Pose3d field) on that season's field
  *    (DECODE for 2025-26 logs, else the newest FTC field). Change it from the pane's Field menu.
  */

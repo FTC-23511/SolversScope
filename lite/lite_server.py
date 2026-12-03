@@ -1,5 +1,4 @@
 # Copyright (c) 2021-2026 Littleton Robotics
-# http://github.com/Mechanical-Advantage
 #
 # Use of this source code is governed by a BSD
 # license that can be found in the LICENSE file
@@ -216,14 +215,14 @@ if __name__ == "__main__":
 
     # Warn if filesystem access disabled
     if not ENABLE_FILESYSTEM_ACCESS:
-        print("Log downloads and custom asset uploads are currently disabled. Pass \"--enable-file-access\" to override.\nWARNING: When enabled, AdvantageScope Lite provides unrestricted access to all log files on the host filesystem and upload access to the ascope_assets folder.\n")
+        print("Log downloads and custom asset uploads are currently disabled. Pass \"--enable-file-access\" to override.\nWARNING: When enabled, SolversScope Lite provides unrestricted access to all log files on the host filesystem and upload access to the ascope_assets folder.\n")
 
     # Start server
     os.chdir(ROOT)
     httpd = socketserver.ThreadingTCPServer(("", PORT), Handler, bind_and_activate=False)
     httpd.allow_reuse_address = True
     httpd.daemon_threads = True
-    print(f"Serving AdvantageScope Lite on port {PORT}: http://localhost:{PORT}{WEBROOT}")
+    print(f"Serving SolversScope Lite on port {PORT}: http://localhost:{PORT}{WEBROOT}")
     try:
         httpd.server_bind()
         httpd.server_activate()

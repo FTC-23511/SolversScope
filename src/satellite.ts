@@ -1,11 +1,10 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
 // at the root directory of this project.
 
-import { AdvantageScopeAssets } from "./shared/AdvantageScopeAssets";
+import { SolversScopeAssets } from "./shared/SolversScopeAssets";
 import NamedMessage from "./shared/NamedMessage";
 import Preferences from "./shared/Preferences";
 import Selection, { SelectionMode } from "./shared/Selection";
@@ -36,7 +35,7 @@ const SAVE_PERIOD_MS = 250;
 
 declare global {
   interface Window {
-    assets: AdvantageScopeAssets | null;
+    assets: SolversScopeAssets | null;
     preferences: Preferences | null;
     isBattery: boolean;
     selection: Selection;
@@ -167,7 +166,7 @@ window.addEventListener("message", (event) => {
           let newTitle = message.data.title;
           if (newTitle !== title) {
             titleElement.innerHTML =
-              (type !== null ? getTabIcon(type) + " " : "") + htmlEncode(newTitle) + " &mdash; AdvantageScope";
+              (type !== null ? getTabIcon(type) + " " : "") + htmlEncode(newTitle) + " &mdash; SolversScope";
             title = newTitle;
           }
 

@@ -1,6 +1,5 @@
 /*
   Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-  http://github.com/Mechanical-Advantage
 
   Use of this source code is governed by a BSD
   license that can be found in the LICENSE file
@@ -8,15 +7,16 @@
 */
 
 /*
-  SolversScope boot screen + shutter loader. boot-card.png is the icon with its lens removed; the lens blades
-  (www/boot/blade*.png) are cut from icons/app/boot-up-icon.ico and animated with CSS.
+  SolversScope boot screen + shutter loader. boot-card.png is the boot logo ("Solvers Scope Logo Design.png") with
+  its lens removed; the boot lens blades (www/boot/boot-blade*.png) are cut from that same logo and animated with CSS.
+  The small shutter spinner keeps its own blades (www/boot/blade*.png).
 */
 
 /* ---------- Boot screen ---------- */
 
 #boot-screen {
-  /* The card (the icon artwork) fits inside the window at any size; the rest of the window is painted with
-     the card's own vertical gradient (stops are placed relative to the card's height) so it fills the page seamlessly. */
+  /* The card (the boot logo artwork) fits inside the window at any size; the rest of the window is painted with
+     the card's own flat cream so it fills the page seamlessly. */
   --boot-h: min(100vh, calc(100vw * 1578 / 2715));
   position: fixed;
   inset: 0;
@@ -24,21 +24,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(
-    to bottom,
-    rgb(255, 231, 93) calc(50% - var(--boot-h) / 2),
-    rgb(255,231,93) calc(50% - var(--boot-h) / 2 + var(--boot-h) * 0.0),
-    rgb(254,233,110) calc(50% - var(--boot-h) / 2 + var(--boot-h) * 0.1),
-    rgb(252,235,127) calc(50% - var(--boot-h) / 2 + var(--boot-h) * 0.2),
-    rgb(251,238,145) calc(50% - var(--boot-h) / 2 + var(--boot-h) * 0.3),
-    rgb(250,240,163) calc(50% - var(--boot-h) / 2 + var(--boot-h) * 0.4),
-    rgb(248,242,180) calc(50% - var(--boot-h) / 2 + var(--boot-h) * 0.5),
-    rgb(249,244,189) calc(50% - var(--boot-h) / 2 + var(--boot-h) * 0.6),
-    rgb(249,245,197) calc(50% - var(--boot-h) / 2 + var(--boot-h) * 0.7),
-    rgb(250,246,205) calc(50% - var(--boot-h) / 2 + var(--boot-h) * 0.8),
-    rgb(251,247,213) calc(50% - var(--boot-h) / 2 + var(--boot-h) * 0.9),
-    rgb(252,249,222) calc(50% - var(--boot-h) / 2 + var(--boot-h) * 1.0)
-  );
+  background: rgb(248, 242, 180);
   opacity: 1;
   transition: opacity 0.4s ease-in-out;
 }
@@ -141,6 +127,13 @@
   transform-origin: 13.09% 70.93%;
   background-image: url("blade4.png");
 }
+
+/* Boot-screen blades: cut from the new boot logo (same lens center and size as before, so the spin is unchanged) */
+#boot-screen .iris .iris-blade.b0 { left: 12.928%; top: 4.943%; width: 28.766%; height: 45.184%; transform-origin: 54.03% 97.48%; background-image: url("boot-blade0.png"); }
+#boot-screen .iris .iris-blade.b1 { left: 24.420%; top: 14.639%; width: 29.687%; height: 40.431%; transform-origin: 13.65% 84.95%; background-image: url("boot-blade1.png"); }
+#boot-screen .iris .iris-blade.b2 { left: 2.873%; top: 16.160%; width: 23.094%; height: 53.739%; transform-origin: 110.85% 61.08%; background-image: url("boot-blade2.png"); }
+#boot-screen .iris .iris-blade.b3 { left: 32.044%; top: 34.791%; width: 21.105%; height: 57.921%; transform-origin: -16.93% 24.51%; background-image: url("boot-blade3.png"); }
+#boot-screen .iris .iris-blade.b4 { left: 5.157%; top: 58.619%; width: 33.554%; height: 34.537%; transform-origin: 69.48% -27.89%; background-image: url("boot-blade4.png"); }
 
 /* Boot: one full eased turn */
 #boot-screen .iris {

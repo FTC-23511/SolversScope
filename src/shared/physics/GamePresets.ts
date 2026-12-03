@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -16,6 +15,7 @@
  */
 
 import { TargetMouth } from "./PhysicsEngine";
+import { GAME_PIECES } from "./RobotConstants";
 
 const IN = 0.0254;
 
@@ -24,10 +24,10 @@ const IN = 0.0254;
 // ---------------------------------------------------------------------------------------------
 
 /**
- * Positions written to the log use FTC's traditional field frame (AdvantageScope "center-rotated"),
+ * Positions written to the log use FTC's traditional field frame (SolversScope "center-rotated"),
  * the frame the bundled 2026-2027 FTC field declares. The 2D/3D field tabs then place simulated
  * robots, pieces and trajectories exactly where the sim had them. Mapping (sim -> log):
- * (x, y) -> (-y, x), heading + 90 deg. AdvantageScope maps back with (x, y) -> (y, -x).
+ * (x, y) -> (-y, x), heading + 90 deg. SolversScope maps back with (x, y) -> (y, -x).
  */
 export function simToLogTranslation<T extends number[]>(p: T): T {
   const out = [...p] as T;
@@ -268,26 +268,27 @@ export const BIOBUZZ: GamePreset = {
   // Not in the manual: height of the am-0481 perimeter kit
   wallHeight: 12 * IN,
   pieces: [
+    // Perforated polyethylene ball (Gopher ResisDent). Mass/drag/bounce come from RobotConstants.ts (GAME_PIECES):
+    // weigh and film real pieces and put the numbers there.
     {
       id: "pollen",
       name: "POLLEN (2.8 in, yellow)",
       color: "#f2c94c",
-      diameterM: 2.8 * IN,
-      // Perforated polyethylene ball (Gopher ResisDent). Mass/drag/bounce are estimates: weigh one!
-      massKg: 0.018,
-      dragCoefficient: 0.6,
-      magnusScale: 0.35,
-      restitution: 0.45
+      diameterM: GAME_PIECES.pollen.diameterIn * IN,
+      massKg: GAME_PIECES.pollen.massGrams / 1000,
+      dragCoefficient: GAME_PIECES.pollen.dragCoefficient,
+      magnusScale: GAME_PIECES.pollen.magnusScale,
+      restitution: GAME_PIECES.pollen.restitution
     },
     {
       id: "nectar",
       name: "NECTAR (3.6 in, alliance color)",
       color: "#e5484d",
-      diameterM: 3.6 * IN,
-      massKg: 0.03,
-      dragCoefficient: 0.6,
-      magnusScale: 0.35,
-      restitution: 0.45
+      diameterM: GAME_PIECES.nectar.diameterIn * IN,
+      massKg: GAME_PIECES.nectar.massGrams / 1000,
+      dragCoefficient: GAME_PIECES.nectar.dragCoefficient,
+      magnusScale: GAME_PIECES.nectar.magnusScale,
+      restitution: GAME_PIECES.nectar.restitution
     }
   ],
   cells: [cell("red", "rear"), cell("red", "audience"), cell("blue", "rear"), cell("blue", "audience")],

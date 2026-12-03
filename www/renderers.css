@@ -1,6 +1,5 @@
 /*
   Copyright (c) 2021-2026 Littleton Robotics
-  http://github.com/Mechanical-Advantage
 
   Use of this source code is governed by a BSD
   license that can be found in the LICENSE file
@@ -1766,4 +1765,174 @@ div.field-3d-score .fallback {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+/* Drive Sim multiplayer: match banner over the 3D view */
+div.drivesim-hud3d div.match-banner {
+  align-self: center;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin-top: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background-color: rgba(0, 0, 0, 0.62);
+  font-weight: bold;
+  max-width: calc(100% - 340px);
+}
+
+div.drivesim-hud3d div.match-banner span {
+  padding: 4px 10px;
+}
+
+div.drivesim-hud3d div.match-banner span.ms {
+  min-width: 34px;
+  text-align: center;
+  font-size: 15px;
+}
+
+div.drivesim-hud3d div.match-banner span.ms.blue,
+div.drivesim-hud3d div.match-banner span.you.blue {
+  background-color: rgba(59, 130, 246, 0.9);
+}
+
+div.drivesim-hud3d div.match-banner span.ms.red,
+div.drivesim-hud3d div.match-banner span.you.red {
+  background-color: rgba(229, 72, 77, 0.9);
+}
+
+div.drivesim-hud3d div.match-banner span.mt {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+div.drivesim-hud3d div.match-banner span.you {
+  margin-left: 8px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+/* Drive Sim Play panel (Solo / Multiplayer) */
+div.drivesim-play {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+div.drivesim-play div.play-mode {
+  display: flex;
+}
+
+div.drivesim-play div.play-mode button {
+  flex: 1;
+  border-radius: 0;
+}
+
+div.drivesim-play div.play-mode button.active {
+  background-color: var(--ss-accent, #f2ce00);
+  color: #0b0a06;
+  font-weight: bold;
+}
+
+div.drivesim-play div.play-online {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+div.drivesim-play span.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #8a8a8a;
+  flex: none;
+}
+
+div.drivesim-play span.dot.on {
+  background-color: #4cd964;
+  box-shadow: 0 0 6px #4cd964;
+}
+
+div.drivesim-play span.dot.wait {
+  background-color: #f2ce00;
+}
+
+div.drivesim-play span.dot.bad {
+  background-color: #ff5c5c;
+}
+
+div.drivesim-play div.play-lobby div.status {
+  font-weight: bold;
+}
+
+div.drivesim-play div.play-lobby div.note {
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+div.drivesim-play ul.roster {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+div.drivesim-play ul.roster li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+div.drivesim-play ul.roster li.me {
+  font-weight: bold;
+}
+
+div.drivesim-play ul.roster span.swatch {
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+
+div.drivesim-play ul.roster li.red span.swatch {
+  background-color: #e5484d;
+}
+
+div.drivesim-play ul.roster li.blue span.swatch {
+  background-color: #3b82f6;
+}
+
+div.drivesim-play ul.roster span.tag {
+  font-size: 9px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  opacity: 0.7;
+}
+
+div.drivesim-play div.play-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+div.drivesim-play div.play-buttons button[hidden] {
+  display: none;
+}
+
+div.drivesim-play details.play-server label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0;
+  font-size: 11px;
+}
+
+div.drivesim-play details.play-server label.check {
+  flex-direction: row;
+  align-items: center;
+}
+
+div.drivesim-play details.play-server div.play-server-note {
+  font-size: 11px;
+  opacity: 0.7;
+  margin: 2px 0 6px;
 }

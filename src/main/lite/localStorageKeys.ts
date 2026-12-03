@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -9,11 +8,11 @@ import { Distribution, DISTRIBUTION, LITE_VERSION } from "../../shared/buildCons
 import { BETA_CONFIG } from "../betaConfig";
 
 export namespace LocalStorageKeys {
-  const PREFIX = DISTRIBUTION === Distribution.LiteDS ? "AdvantageScopeLiteDS/" : "AdvantageScopeLite/";
+  const PREFIX = DISTRIBUTION === Distribution.LiteDS ? "SolversScopeLiteDS/" : "SolversScopeLite/";
   export const STATE = PREFIX + LITE_VERSION + "/state";
   export const PREFS = PREFIX + "prefs";
   export const TYPE_MEMORY = PREFIX + "type-memory";
   export const RECENT_UNITS = PREFIX + "recent-units";
   export const BETA_STATE = PREFIX + "beta-" + (BETA_CONFIG === null ? "NA" : BETA_CONFIG.year);
-  export const SIDEBAR_WIDTH = "AdvantageScopeLite/sidebar-width"; // Shared with DS lite
+  export const SIDEBAR_WIDTH = "SolversScopeLite/sidebar-width"; // Shared with DS lite
 }

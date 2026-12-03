@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -12,6 +11,7 @@
  */
 
 import { BallState } from "./PhysicsEngine";
+import { SHOOTER } from "./RobotConstants";
 import { Vector3, add, cross, normalize, rotateZ, scale } from "./vector";
 
 export const RPM_TO_RAD_PER_SEC = (2 * Math.PI) / 60;
@@ -55,13 +55,14 @@ export interface RobotState2d {
   omega: number;
 }
 
+/** From RobotConstants.ts (SHOOTER): put measured numbers there, not here. */
 export const DEFAULT_SHOOTER: ShooterConfig = {
-  offset: [0.1, 0, 0.3],
-  hoodAngleDeg: 45,
-  turretYawDeg: 0,
-  exitSpeed: 6,
-  spinMode: "backspin",
-  spinRpm: 1500,
+  offset: [SHOOTER.exitAheadOfCenterM, 0, SHOOTER.launchHeightM],
+  hoodAngleDeg: SHOOTER.hoodAngleDeg,
+  turretYawDeg: SHOOTER.turretYawDeg,
+  exitSpeed: SHOOTER.exitSpeedMps,
+  spinMode: SHOOTER.spinMode,
+  spinRpm: SHOOTER.spinRpm,
   inheritRobotVelocity: true
 };
 

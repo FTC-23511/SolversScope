@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -33,6 +32,7 @@ import {
   TrajectoryResult,
   mouthCrossing
 } from "./PhysicsEngine";
+import { SHOOTER } from "./RobotConstants";
 import { MeasuredShot } from "./ShotCalibration";
 import {
   ERROR_SOURCES,
@@ -150,14 +150,15 @@ function rawDefaultConfig(): ShotLabConfig {
     // ~1 m in front of the red HIVE's audience-side CELL mouth (the match's starting state: red
     // audience CELL up). A CELL can only be scored through its mouth, so the robot faces it.
     robot: { x: -0.32, y: -1.4, headingDeg: 90, vx: 0, vy: 0, omegaDegPerSec: 0 },
+    // From RobotConstants.ts (SHOOTER): put measured numbers there
     shooter: {
-      offsetX: 0.1,
-      launchHeight: 0.3,
-      hoodAngleDeg: 70,
-      turretYawDeg: 0,
-      exitSpeed: 6.5,
-      spinMode: "backspin",
-      spinRpm: 1500,
+      offsetX: SHOOTER.exitAheadOfCenterM,
+      launchHeight: SHOOTER.launchHeightM,
+      hoodAngleDeg: SHOOTER.hoodAngleDeg,
+      turretYawDeg: SHOOTER.turretYawDeg,
+      exitSpeed: SHOOTER.exitSpeedMps,
+      spinMode: SHOOTER.spinMode,
+      spinRpm: SHOOTER.spinRpm,
       inheritRobotVelocity: true
     },
     // Replaced by the season preset below (custom targets keep whatever the user typed)

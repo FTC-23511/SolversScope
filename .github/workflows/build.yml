@@ -57,8 +57,8 @@ jobs:
           name: docs
           path: docs/build/
 
-  compile-frc6328:
-    name: Compile for FRC 6328
+  compile-solvers:
+    name: Compile for Seattle Solvers
     runs-on: ubuntu-latest
 
     steps:
@@ -155,23 +155,23 @@ jobs:
           ASCOPE_DISTRIBUTION: LITE
       - name: Prepare artifact (desktop)
         run: |
-          mkdir advantagescopelite-desktop
-          cp lite/lite_server.py advantagescopelite-desktop/lite_server.py
-          cp -rL lite/static advantagescopelite-desktop/static
+          mkdir solversscopelite-desktop
+          cp lite/lite_server.py solversscopelite-desktop/lite_server.py
+          cp -rL lite/static solversscopelite-desktop/static
       - name: Upload development artifact (desktop)
         uses: actions/upload-artifact@v7
         with:
-          name: advantagescopelite-desktop
-          path: advantagescopelite-desktop/
+          name: solversscopelite-desktop
+          path: solversscopelite-desktop/
       - name: Build IPK (Systemcore)
         run: cd lite/ipk && ./build.sh
       - name: Prepare artifact (Systemcore)
-        run: mv lite/ipk/advantagescope-lite_*.ipk lite/ipk/advantagescopelite-systemcore.ipk
+        run: mv lite/ipk/solversscope-lite_*.ipk lite/ipk/solversscopelite-systemcore.ipk
       - name: Upload development artifact (Systemcore)
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          path: lite/ipk/advantagescopelite-systemcore.ipk
+          path: lite/ipk/solversscopelite-systemcore.ipk
       - name: "Release: Get release info"
         if: github.event_name == 'release'
         id: get_release_info
@@ -179,7 +179,7 @@ jobs:
         with:
           token: ${{ github.token }}
       - name: "Release: Prepare artifact (Systemcore)"
-        run: mv lite/ipk/advantagescopelite-systemcore.ipk temp.ipk
+        run: mv lite/ipk/solversscopelite-systemcore.ipk temp.ipk
       - name: "Release: Upload artifact (Systemcore)"
         if: github.event_name == 'release'
         uses: actions/upload-release-asset@v1
@@ -188,7 +188,7 @@ jobs:
         with:
           upload_url: ${{ steps.get_release_info.outputs.upload_url }}
           asset_path: temp.ipk
-          asset_name: advantagescope-lite-${{ steps.get_release_info.outputs.tag_name }}.ipk
+          asset_name: solversscope-lite-${{ steps.get_release_info.outputs.tag_name }}.ipk
           asset_content_type: "application/octet-stream"
 
   compile-lite-ds:
@@ -221,12 +221,12 @@ jobs:
       - name: Prepare artifact
         run: |
           mkdir docs/build
-          cp -rL lite/static advantagescopelite-ds
+          cp -rL lite/static solversscopelite-ds
       - name: Upload development artifact
         uses: actions/upload-artifact@v7
         with:
-          name: advantagescopelite-ds
-          path: advantagescopelite-ds/
+          name: solversscopelite-ds
+          path: solversscopelite-ds/
       - name: "Release: Get release info"
         if: github.event_name == 'release'
         id: get_release_info
@@ -235,8 +235,8 @@ jobs:
           token: ${{ github.token }}
       - name: "Release: Prepare artifact"
         run: |
-          cd advantagescopelite-ds
-          zip -r ../advantagescopelite-ds.zip ./*
+          cd solversscopelite-ds
+          zip -r ../solversscopelite-ds.zip ./*
           cd ..
       - name: "Release: Upload artifact"
         if: github.event_name == 'release'
@@ -245,43 +245,13 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         with:
           upload_url: ${{ steps.get_release_info.outputs.upload_url }}
-          asset_path: advantagescopelite-ds.zip
-          asset_name: advantagescope-lite-ds-${{ steps.get_release_info.outputs.tag_name }}.zip
+          asset_path: solversscopelite-ds.zip
+          asset_name: solversscope-lite-ds-${{ steps.get_release_info.outputs.tag_name }}.zip
           asset_content_type: "application/octet-stream"
-
-  build-ios:
-    name: Build for iOS
-    runs-on: macos-26
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-      - name: Install Metal toolchain
-        run: xcodebuild -downloadComponent MetalToolchain
-      - name: Download iOS simulator
-        run: |
-          n=0
-          until [ "$n" -ge 5 ]
-          do
-            echo "Attempting download (Try $((n+1)))..."
-            xcodebuild -downloadPlatform iOS && break
-            n=$((n+1))
-            echo "Download failed. Sleeping 10 seconds before retry..."
-            sleep 10
-          done
-
-          if [ "$n" -ge 5 ]; then
-            echo "Failed to download iOS simulator after 5 attempts."
-            exit 1
-          fi
-      - name: Build AdvantageScopeXR
-        run: xcodebuild -project xr/AdvantageScopeXR.xcodeproj -scheme AdvantageScopeXR -sdk iphonesimulator build
-      - name: Build AdvantageScopeXRClip
-        run: xcodebuild -project xr/AdvantageScopeXR.xcodeproj -scheme AdvantageScopeXRClip -sdk iphonesimulator build
 
   build-win:
     name: Build for Windows (${{ matrix.arch }})
-    needs: compile-frc6328
+    needs: compile-solvers
     runs-on: windows-latest
 
     strategy:
@@ -310,7 +280,6 @@ jobs:
         run: npm run docs:build-embed
       - name: Load Windows signing credentials
         if: |
-          github.repository == 'Mechanical-Advantage/AdvantageScope' &&
           github.event_name == 'release'
         shell: bash
         run: |
@@ -326,22 +295,22 @@ jobs:
           ELECTRON_BUILDER_7Z_FILTER: BCJ # https://github.com/electron-userland/electron-builder/issues/9983
       - name: Prepare artifact
         run: |
-          Move-Item -Path "dist\AdvantageScope*.exe" -Destination "advantagescope-win-${{ matrix.arch }}-${{ env.VERSION_SUFFIX }}.exe"
+          Move-Item -Path "dist\SolversScope*.exe" -Destination "solversscope-win-${{ matrix.arch }}-${{ env.VERSION_SUFFIX }}.exe"
       - name: Upload development artifact
         if: github.event_name != 'release'
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          path: advantagescope-win-${{ matrix.arch }}-${{ env.VERSION_SUFFIX }}.exe
+          path: solversscope-win-${{ matrix.arch }}-${{ env.VERSION_SUFFIX }}.exe
       - name: "Release: Upload artifact"
         if: github.event_name == 'release'
         uses: softprops/action-gh-release@v3
         with:
-          files: advantagescope-win-${{ matrix.arch }}-${{ env.VERSION_SUFFIX }}.exe
+          files: solversscope-win-${{ matrix.arch }}-${{ env.VERSION_SUFFIX }}.exe
 
   build-mac:
     name: Build for macOS (${{ matrix.arch }})
-    needs: compile-frc6328
+    needs: compile-solvers
     runs-on: macos-latest
 
     strategy:
@@ -370,7 +339,6 @@ jobs:
         run: npm run docs:build-embed
       - name: Load macOS certificate
         if: |
-          github.repository == 'Mechanical-Advantage/AdvantageScope' &&
           github.event_name != 'pull_request'
         uses: apple-actions/import-codesign-certs@v7
         with:
@@ -378,7 +346,6 @@ jobs:
           p12-password: ${{ secrets.APPLE_DEVELOPER_ID_PWD }}
       - name: Load macOS notarization credentials
         if: |
-          github.repository == 'Mechanical-Advantage/AdvantageScope' &&
           github.event_name == 'release'
         run: |
           echo "${{ secrets.APPLE_NOTARIZATION_API_KEY }}" | base64 --decode > apple_api_key.p8
@@ -392,22 +359,22 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=4096
       - name: Prepare artifact
         run: |
-          mv dist/AdvantageScope-*.dmg advantagescope-mac-${{ matrix.arch }}-${{ env.VERSION_SUFFIX }}.dmg
+          mv dist/SolversScope-*.dmg solversscope-mac-${{ matrix.arch }}-${{ env.VERSION_SUFFIX }}.dmg
       - name: Upload development artifact
         if: github.event_name != 'release'
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          path: advantagescope-mac-${{ matrix.arch }}-${{ env.VERSION_SUFFIX }}.dmg
+          path: solversscope-mac-${{ matrix.arch }}-${{ env.VERSION_SUFFIX }}.dmg
       - name: "Release: Upload artifact"
         if: github.event_name == 'release'
         uses: softprops/action-gh-release@v3
         with:
-          files: advantagescope-mac-${{ matrix.arch }}-${{ env.VERSION_SUFFIX }}.dmg
+          files: solversscope-mac-${{ matrix.arch }}-${{ env.VERSION_SUFFIX }}.dmg
 
   build-linux:
     name: Build for Linux/${{ matrix.format }} (${{ matrix.arch.electronArch }})
-    needs: compile-frc6328
+    needs: compile-solvers
     runs-on: ubuntu-latest
 
     strategy:
@@ -460,18 +427,18 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=4096
       - name: Prepare artifact
         run: |
-          mv dist/*.${{ matrix.format }} advantagescope-linux-${{ matrix.arch.electronArch }}-${{ env.VERSION_SUFFIX }}.${{ matrix.format }}
+          mv dist/*.${{ matrix.format }} solversscope-linux-${{ matrix.arch.electronArch }}-${{ env.VERSION_SUFFIX }}.${{ matrix.format }}
       - name: Upload development artifact
         if: github.event_name != 'release'
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          path: advantagescope-linux-${{ matrix.arch.electronArch }}-${{ env.VERSION_SUFFIX }}.${{ matrix.format }}
+          path: solversscope-linux-${{ matrix.arch.electronArch }}-${{ env.VERSION_SUFFIX }}.${{ matrix.format }}
       - name: "Release: Upload artifact"
         if: github.event_name == 'release'
         uses: softprops/action-gh-release@v3
         with:
-          files: advantagescope-linux-${{ matrix.arch.electronArch }}-${{ env.VERSION_SUFFIX }}.${{ matrix.format }}
+          files: solversscope-linux-${{ matrix.arch.electronArch }}-${{ env.VERSION_SUFFIX }}.${{ matrix.format }}
 
   build-wpilib-win:
     name: "WPILib: Build for Windows (${{ matrix.arch }})"
@@ -504,7 +471,6 @@ jobs:
         run: npm run docs:build-embed
       - name: Load Windows signing credentials
         if: |
-          github.repository == 'Mechanical-Advantage/AdvantageScope' &&
           github.event_name == 'release'
         shell: bash
         run: |
@@ -521,20 +487,20 @@ jobs:
       - name: Prepare artifact
         run: |
           Set-Location -Path "dist\win*"
-          Move-Item -Path "AdvantageScope.exe" -Destination "AdvantageScope (WPILib).exe"
+          Move-Item -Path "SolversScope.exe" -Destination "SolversScope (WPILib).exe"
           Set-Location -Path "..\.."
-          Compress-Archive -Path "dist\win*\*" -DestinationPath "advantagescope-wpilib-win-${{ matrix.arch }}.zip"
+          Compress-Archive -Path "dist\win*\*" -DestinationPath "solversscope-wpilib-win-${{ matrix.arch }}.zip"
       - name: Upload development artifact
         if: github.event_name != 'release'
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          path: advantagescope-wpilib-win-${{ matrix.arch }}.zip
+          path: solversscope-wpilib-win-${{ matrix.arch }}.zip
       - name: "Release: Upload artifact"
         if: github.event_name == 'release'
         uses: softprops/action-gh-release@v3
         with:
-          files: advantagescope-wpilib-win-${{ matrix.arch }}.zip
+          files: solversscope-wpilib-win-${{ matrix.arch }}.zip
 
   build-wpilib-mac:
     name: "WPILib: Build for macOS (${{ matrix.arch }})"
@@ -567,7 +533,6 @@ jobs:
         run: npm run docs:build-embed
       - name: Load macOS certificate
         if: |
-          github.repository == 'Mechanical-Advantage/AdvantageScope' &&
           github.event_name != 'pull_request'
         uses: apple-actions/import-codesign-certs@v7
         with:
@@ -575,7 +540,6 @@ jobs:
           p12-password: ${{ secrets.APPLE_DEVELOPER_ID_PWD }}
       - name: Load macOS notarization credentials
         if: |
-          github.repository == 'Mechanical-Advantage/AdvantageScope' &&
           github.event_name == 'release'
         run: |
           echo "${{ secrets.APPLE_NOTARIZATION_API_KEY }}" | base64 --decode > apple_api_key.p8
@@ -591,22 +555,22 @@ jobs:
       - name: Prepare artifact
         run: |
           if [ "${{ matrix.arch }}" == "arm64" ]; then
-            mv dist/mac-arm64/AdvantageScope.app "AdvantageScope (WPILib).app"
+            mv dist/mac-arm64/SolversScope.app "SolversScope (WPILib).app"
           else
-            mv dist/mac/AdvantageScope.app "AdvantageScope (WPILib).app"
+            mv dist/mac/SolversScope.app "SolversScope (WPILib).app"
           fi
-          tar --no-mac-metadata --no-xattrs -zcvf advantagescope-wpilib-mac-${{ matrix.arch }}.tar.gz "AdvantageScope (WPILib).app"
+          tar --no-mac-metadata --no-xattrs -zcvf solversscope-wpilib-mac-${{ matrix.arch }}.tar.gz "SolversScope (WPILib).app"
       - name: Upload development artifact
         if: github.event_name != 'release'
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          path: advantagescope-wpilib-mac-${{ matrix.arch }}.tar.gz
+          path: solversscope-wpilib-mac-${{ matrix.arch }}.tar.gz
       - name: "Release: Upload artifact"
         if: github.event_name == 'release'
         uses: softprops/action-gh-release@v3
         with:
-          files: advantagescope-wpilib-mac-${{ matrix.arch }}.tar.gz
+          files: solversscope-wpilib-mac-${{ matrix.arch }}.tar.gz
 
   build-wpilib-linux:
     name: "WPILib: Build for Linux (${{ matrix.arch }})"
@@ -645,20 +609,20 @@ jobs:
       - name: Prepare artifact
         run: |
           cd dist/linux*
-          mv advantagescope advantagescope-wpilib
-          zip -r ../../advantagescope-wpilib-linux-${{ matrix.arch }}.zip ./*
+          mv solversscope solversscope-wpilib
+          zip -r ../../solversscope-wpilib-linux-${{ matrix.arch }}.zip ./*
           cd ../..
       - name: Upload development artifact
         if: github.event_name != 'release'
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          path: advantagescope-wpilib-linux-${{ matrix.arch }}.zip
+          path: solversscope-wpilib-linux-${{ matrix.arch }}.zip
       - name: "Release: Upload artifact"
         if: github.event_name == 'release'
         uses: softprops/action-gh-release@v3
         with:
-          files: advantagescope-wpilib-linux-${{ matrix.arch }}.zip
+          files: solversscope-wpilib-linux-${{ matrix.arch }}.zip
 
   finalize-release:
     name: Finalize Release
@@ -677,7 +641,7 @@ jobs:
       - name: Publish AppArmor profile
         uses: softprops/action-gh-release@v3
         with:
-          files: advantagescope.AppArmor
+          files: solversscope.AppArmor
       - name: Edit release
         uses: irongut/EditRelease@v1.2.0
         with:
@@ -685,4 +649,4 @@ jobs:
           id: ${{ github.event.release.id }}
           prerelease: false
           replacebody: false
-          body: '<table><tr><th colspan="4">Common Downloads</th></tr><tr><td colspan="4">🪟 <a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-win-x64-${{ steps.get_release_info.outputs.tag_name }}.exe">Windows x64</a></td></tr><tr><td colspan="4">🍎 <a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-mac-arm64-${{ steps.get_release_info.outputs.tag_name }}.dmg">macOS Apple Silicon</a></td></tr><tr><td colspan="4">🍎 <a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-mac-x64-${{ steps.get_release_info.outputs.tag_name }}.dmg">macOS Intel</a></td></tr><tr><td colspan="4">🐧 <a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-linux-x64-${{ steps.get_release_info.outputs.tag_name }}.deb">Linux x86 Deb</a></td></tr><tr><td colspan="4">🍋‍🟩 <a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-lite-${{ steps.get_release_info.outputs.tag_name }}.ipk">Systemcore (Lite)</a></td></tr><tr><th colspan="4">All Downloads</th></tr><tr><td>Windows</td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-win-x64-${{ steps.get_release_info.outputs.tag_name }}.exe">x64</a></td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-win-arm64-${{ steps.get_release_info.outputs.tag_name }}.exe">arm64</a></td><td></td></tr><tr><td>macOS</td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-mac-x64-${{ steps.get_release_info.outputs.tag_name }}.dmg">x64</a></td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-mac-arm64-${{ steps.get_release_info.outputs.tag_name }}.dmg">arm64</a></td><td></td></tr><tr><td>Linux/deb</td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-linux-x64-${{ steps.get_release_info.outputs.tag_name }}.deb">x64</a></td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-linux-arm64-${{ steps.get_release_info.outputs.tag_name }}.deb">arm64</a></td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-linux-armv7l-${{ steps.get_release_info.outputs.tag_name }}.deb">arm32</a></td></tr><tr><td>Linux/rpm</td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-linux-x64-${{ steps.get_release_info.outputs.tag_name }}.rpm">x64</a></td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-linux-arm64-${{ steps.get_release_info.outputs.tag_name }}.rpm">arm64</a></td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-linux-armv7l-${{ steps.get_release_info.outputs.tag_name }}.rpm">arm32</a></td></tr><tr><td>Linux/pacman</td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-linux-x64-${{ steps.get_release_info.outputs.tag_name }}.pacman">x64</a></td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-linux-arm64-${{ steps.get_release_info.outputs.tag_name }}.pacman">arm64</a></td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-linux-armv7l-${{ steps.get_release_info.outputs.tag_name }}.pacman">arm32</a></td></tr><tr><td>Linux/AppImage</td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-linux-x64-${{ steps.get_release_info.outputs.tag_name }}.AppImage">x64</a></td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-linux-arm64-${{ steps.get_release_info.outputs.tag_name }}.AppImage">arm64</a></td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-linux-armv7l-${{ steps.get_release_info.outputs.tag_name }}.AppImage">arm32</a></td></tr><tr><td>Linux/snap</td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-linux-x64-${{ steps.get_release_info.outputs.tag_name }}.snap">x64</a></td><td></td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-linux-armv7l-${{ steps.get_release_info.outputs.tag_name }}.snap">arm32</a></td></tr><tr><td>Linux/flatpak</td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-linux-x64-${{ steps.get_release_info.outputs.tag_name }}.flatpak">x64</a></td><td><a href="https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/${{ steps.get_release_info.outputs.tag_name }}/advantagescope-linux-arm64-${{ steps.get_release_info.outputs.tag_name }}.flatpak">arm64</a></td><td></td></tr></table>'
+          body: ''

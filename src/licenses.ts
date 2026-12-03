@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -14,8 +13,8 @@ window.addEventListener("load", () => {
     let moduleElement = document.createElement("div");
     moduleElement.classList.add("module-text");
     let moduleText = license.module;
-    if (IS_LITE && moduleText === "AdvantageScope") {
-      moduleText = "AdvantageScope Lite";
+    if (IS_LITE && moduleText === "SolversScope") {
+      moduleText = "SolversScope Lite";
     }
     moduleElement.innerText = moduleText;
     document.body.appendChild(moduleElement);

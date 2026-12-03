@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -94,7 +93,7 @@ export default class VideoController implements TabController {
         window.sendMainMessage("error", {
           title: "No API key",
           content:
-            "Please enter an API key for The Blue Alliance in the AdvantageScope preferences. An API key can be obtained from the Account page on The Blue Alliance website."
+            "Please enter an API key for The Blue Alliance in the SolversScope preferences. An API key can be obtained from the Account page on The Blue Alliance website."
         });
         return;
       }

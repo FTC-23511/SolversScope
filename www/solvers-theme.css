@@ -1,6 +1,5 @@
 /*
   Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-  http://github.com/Mechanical-Advantage
 
   Use of this source code is governed by a BSD
   license that can be found in the LICENSE file
@@ -15,7 +14,7 @@
   and buttons (values taken from the site's own CSS tokens: --gold, --paper, --ink, --line ...).
 
   Loaded after global.css / hub.css / renderers.css. It changes colors, type and surfaces (not
-  layout), so upstream AdvantageScope CSS can still be merged. Canvas/WebGL renderers read the same
+  layout), so upstream SolversScope CSS can still be merged. Canvas/WebGL renderers read the same
   tokens through src/shared/themeColors.ts.
 */
 
@@ -1328,11 +1327,6 @@ div.multifield-pane-controls {
   min-height: 0;
 }
 
-/* The 3D Field settings column is narrow in a pane: hide the XR control there */
-div.multifield-pane-controls div.xr-control {
-  display: none;
-}
-
 div.multifield-empty {
   position: absolute;
   inset: 0;
@@ -1797,9 +1791,6 @@ div.camerapov-sources > div {
   position: absolute;
   inset: 0;
 }
-div.camerapov-sources div.xr-control {
-  display: none;
-}
 div.camerapov-view {
   position: absolute;
   inset: 0;
@@ -1813,4 +1804,204 @@ div.camerapov-view div.field-3d-canvas-container {
 div.renderer-content > [hidden],
 div.controls-content > [hidden] {
   display: none !important;
+}
+
+/* ---------------------------------------------------------------- Top-bar "Import Robot CAD" button + dialog */
+
+:root {
+  --cad-button-space: 136px;
+}
+
+div.title-bar-actions {
+  position: absolute;
+  top: 0;
+  height: 38px;
+  width: 124px;
+  z-index: 6;
+  display: none;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+body.fancy-title-bar-mac div.title-bar-actions,
+body.fancy-title-bar-win div.title-bar-actions,
+body.fancy-title-bar-lite div.title-bar-actions {
+  display: flex;
+}
+
+body.fancy-title-bar-mac div.title-bar-actions {
+  right: calc(
+    154px + var(--show-lock-buttons) * 28px + var(--show-update-button) * 38px + var(--show-feedback-button) * 38px
+  );
+}
+
+body.fancy-title-bar-lite div.title-bar-actions {
+  right: calc(
+    154px - 33px + var(--show-lock-buttons) * 28px + var(--show-update-button) * 38px + var(--show-feedback-button) *
+      38px
+  );
+}
+
+body.fancy-title-bar-win div.title-bar-actions {
+  right: 140px;
+}
+
+/* Keep the title text clear of the button */
+body.fancy-title-bar-mac div.title-bar-text {
+  right: calc(
+    154px + var(--cad-button-space) + var(--show-lock-buttons) * 28px + var(--show-update-button) * 38px +
+      var(--show-feedback-button) * 38px
+  );
+}
+
+body.fancy-title-bar-lite div.title-bar-text {
+  right: calc(
+    154px - 33px + var(--cad-button-space) + var(--show-lock-buttons) * 28px + var(--show-update-button) * 38px +
+      var(--show-feedback-button) * 38px
+  );
+}
+
+body.fancy-title-bar-win div.title-bar-text {
+  right: calc(140px + var(--cad-button-space));
+}
+
+button.import-cad-button {
+  -webkit-app-region: no-drag;
+  height: 26px;
+  padding: 0 10px;
+  font-family: var(--ss-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ss-accent-text);
+  background: var(--ss-accent);
+  border: 1px solid var(--ss-accent-line);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+button.import-cad-button:hover {
+  background: var(--ss-accent-hover);
+}
+
+div.cadimport-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+div.cadimport {
+  width: min(520px, calc(100vw - 32px));
+  background: var(--ss-surface);
+  border: 1px solid var(--ss-border-strong);
+  border-top: 3px solid var(--ss-accent);
+  color: var(--ss-text);
+  font-family: var(--ss-font-body);
+  padding-bottom: 14px;
+}
+
+div.cadimport-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px 10px;
+}
+
+div.cadimport-titles {
+  flex: 1;
+}
+
+div.cadimport-title {
+  font-family: var(--ss-font-display);
+  font-size: 16px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ss-accent-ink);
+}
+
+div.cadimport-subtitle {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ss-text-dim);
+}
+
+button.cadimport-close {
+  border: none;
+  background: transparent;
+  color: var(--ss-text-dim);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+div.cadimport-zone {
+  margin: 6px 18px;
+  padding: 28px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  border: 2px dashed var(--ss-accent-line);
+  background: var(--ss-input);
+  cursor: pointer;
+}
+
+div.cadimport-zone.over {
+  background: var(--ss-accent-soft);
+  border-style: solid;
+}
+
+div.cadimport-zone-big {
+  font-weight: 600;
+  font-size: 15px;
+  pointer-events: none;
+}
+
+div.cadimport-zone-small {
+  font-size: 12px;
+  color: var(--ss-text-dim);
+  margin-bottom: 8px;
+  pointer-events: none;
+}
+
+button.cadimport-browse {
+  height: 30px;
+  padding: 0 16px;
+  font-family: var(--ss-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ss-accent-text);
+  background: var(--ss-accent);
+  border: 1px solid var(--ss-accent-line);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+button.cadimport-browse:hover {
+  background: var(--ss-accent-hover);
+}
+
+div.cadimport-status {
+  margin: 8px 18px 0;
+  min-height: 18px;
+  font-size: 13px;
+  color: var(--ss-text-dim);
+}
+
+div.cadimport-status.good {
+  color: var(--ss-good);
+  font-weight: 600;
+}
+
+div.cadimport-installed,
+div.cadimport-hint {
+  margin: 6px 18px 0;
+  font-size: 12px;
+  color: var(--ss-text-dim);
 }

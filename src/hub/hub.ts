@@ -1,15 +1,14 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
 // at the root directory of this project.
 
-import { AdvantageScopeAssets } from "../shared/AdvantageScopeAssets";
 import { HubState } from "../shared/HubState";
 import NamedMessage from "../shared/NamedMessage";
 import Preferences, { getRobotAddress } from "../shared/Preferences";
 import Selection from "../shared/Selection";
+import { SolversScopeAssets } from "../shared/SolversScopeAssets";
 import { SourceListItemState, SourceListTypeMemory } from "../shared/SourceListConfig";
 import { Distribution, DISTRIBUTION, IS_LITE } from "../shared/buildConstants";
 import Log from "../shared/log/Log";
@@ -21,6 +20,8 @@ import Sidebar from "./Sidebar";
 import SourceList from "./SourceList";
 import Tabs from "./Tabs";
 import WorkerManager from "./WorkerManager";
+import { handleSimAutosDone, handleSimAutosList, handleSimAutosProgress } from "./autoPicker";
+import { handleCinematicMessage } from "./cinematic/CinematicHub";
 import { beginCompare, maybeSetUpCompare, queueRunForField } from "./compareRuns";
 import { HistoricalDataSource, HistoricalDataSourceStatus } from "./dataSources/HistoricalDataSource";
 import { LiveDataSource, LiveDataSourceStatus } from "./dataSources/LiveDataSource";
@@ -30,10 +31,16 @@ import FTCDashboardSource from "./dataSources/ftcdashboard/FTCDashboardSource";
 import { NT4Publisher, NT4PublisherStatus } from "./dataSources/nt4/NT4Publisher";
 import NT4Source, { NT4Mode } from "./dataSources/nt4/NT4Source";
 import RLOGServerSource from "./dataSources/rlog/RLOGServerSource";
-import { handleCinematicMessage } from "./cinematic/CinematicHub";
-import { handleSimAutosDone, handleSimAutosList, handleSimAutosProgress } from "./autoPicker";
+import { importCadFile, isCadFile, openRobotCadImport, robotCadAdded } from "./robotCadImport";
 import { handleRunsList, rememberRunFolder } from "./runPicker";
-import { maybeApplySimLayout, removeSolversTabs, retryRobotModelCheck, syncFieldToLog, useRobotModel } from "./simLayout";
+import {
+  maybeApplySimLayout,
+  removeSolversTabs,
+  retryRobotModelCheck,
+  syncFieldToLog,
+  useRobotModel
+} from "./simLayout";
+import { OnlineService } from "./multiplayer/Online";
 
 // Constants
 const STATE_SAVE_PERIOD_MS = 250;
@@ -47,7 +54,7 @@ declare global {
   interface Window {
     log: Log;
     preferences: Preferences | null;
-    assets: AdvantageScopeAssets | null;
+    assets: SolversScopeAssets | null;
     typeMemory: SourceListTypeMemory;
     platform: string;
     platformRelease: string;
@@ -94,6 +101,8 @@ window.sidebar = new Sidebar(() =>
   })
 );
 window.tabs = new Tabs();
+// Drive Sim multiplayer: the "N online" count (no network unless a Supabase project is set up; see multiplayer/Online.ts)
+OnlineService.get().start();
 window.tuner = null;
 window.messagePort = null;
 
@@ -251,9 +260,6 @@ function dragMove(x: number, y: number) {
 window.addEventListener("mousemove", (event) => {
   dragMove(event.clientX, event.clientY);
 });
-window.addEventListener("touchmove", (event) => {
-  dragMove(event.touches[0].clientX, event.touches[0].clientY);
-});
 
 function dragEnd() {
   if (dragActive) {
@@ -268,9 +274,6 @@ function dragEnd() {
   }
 }
 window.addEventListener("mouseup", () => {
-  dragEnd();
-});
-window.addEventListener("touchend", () => {
   dragEnd();
 });
 
@@ -529,7 +532,11 @@ document.addEventListener("drop", (event) => {
     for (const file of event.dataTransfer.files) {
       files.push(window.electron.getFilePath(file));
     }
-    if (files.length > 0) {
+    // SolversScope: a robot model dropped anywhere is imported, not opened as a log
+    const cad = files.filter((file) => isCadFile(file));
+    if (cad.length > 0 && cad.length === files.length) {
+      importCadFile(cad[0]);
+    } else if (files.length > 0) {
       window.sendMainMessage("open-files-request", { files: files });
     }
   }
@@ -554,12 +561,10 @@ window.addEventListener("message", (event) => {
   }
 });
 
+document.getElementsByClassName("import-cad-button")[0].addEventListener("click", () => openRobotCadImport());
+
 UPDATE_BUTTON.addEventListener("click", () => {
   window.sendMainMessage("prompt-update");
-});
-
-FEEDBACK_BUTTON.addEventListener("click", () => {
-  window.sendMainMessage("open-feedback");
 });
 
 // Update touch bar slider position
@@ -636,7 +641,13 @@ async function handleMainMessage(message: NamedMessage) {
 
     case "robot-cad-installed":
       // SolversScope: the robot CAD chosen in the prompt (see robotCad.ts)
-      useRobotModel(message.data as string);
+      useRobotModel(message.data as string, true);
+      robotCadAdded(message.data as string);
+      break;
+
+    case "open-robot-cad-import":
+      // SolversScope: File > Import Robot CAD
+      openRobotCadImport();
       break;
 
     case "set-preferences":
@@ -659,7 +670,7 @@ async function handleMainMessage(message: NamedMessage) {
           console.warn(
             "Failed to load: " +
               window.assets!.loadFailures.join(", ") +
-              ". Check that all assets follow the format described in the AdvantageScope documentation."
+              ". Check that all assets follow the format described in the SolversScope documentation."
           );
         }
         if (newHasFailed && !oldHadFailed) {
@@ -676,10 +687,6 @@ async function handleMainMessage(message: NamedMessage) {
 
     case "set-active-satellites":
       window.tabs.setActiveSatellites(message.data);
-      break;
-
-    case "set-active-xr-uuid":
-      window.tabs.setActiveXRUUID(message.data);
       break;
 
     case "call-selection-setter":

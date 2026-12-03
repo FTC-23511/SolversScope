@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -7,7 +6,7 @@
 
 /**
  * Multisim telemetry: per-run numbers for the compare panel under the Multisim fields (scoring,
- * timing, driving) plus live values at the playhead. Each run is a BioBuzz SimLoop log loaded under
+ * timing, driving) plus live values at the playhead. Each run is a BioBuzz robot-code sim log loaded under
  * its own merge prefix (/Log0, /Log1, ... or "" for a single log). Times are seconds since that
  * run's auto START, so runs line up even if their logs don't start together.
  */

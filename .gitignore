@@ -124,3 +124,5 @@ build/*
 xcuserdata
 # FIRST / RTX artwork from the field CAD: not committed (the field CAD must not be redistributed)
 /www/textures/biobuzz-sign.webp
+
+.emsdk/

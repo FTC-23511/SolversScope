@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -12,6 +11,7 @@
 
 import { DriveState } from "./DriveSim";
 import { TrajectoryResult } from "./PhysicsEngine";
+import { MECHANISMS } from "./RobotConstants";
 import { ZERO_ERROR_MODEL, sampleShot, simulateSampledShot, targetPlaneHeight } from "./ShotErrorModel";
 import { ShotLabConfig, buildErrorModel, buildScenario, solveShot } from "./ShotLab";
 import { Random } from "./vector";
@@ -141,6 +141,60 @@ export function fireShot(
     bumped: sample.bumped
   };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Turret: always turns to aim (when calibrated), at its own speed, inside its travel
+// ---------------------------------------------------------------------------------------------
+
+/** What the Drive Sim needs to know about the turret. Range or speed of 0 = not calibrated (the turret stays straight). */
+export interface TurretCalibration {
+  /** Travel each way from straight ahead (deg). */
+  rangeDeg: number;
+  /** How fast it turns (deg/s). */
+  speedDegPerSec: number;
+}
+
+/** The team turret's numbers (RobotConstants.ts MECHANISMS.turret): the default calibration. */
+export const DEFAULT_TURRET: TurretCalibration = {
+  rangeDeg: Math.min(Math.abs(MECHANISMS.turret.minPosition), Math.abs(MECHANISMS.turret.maxPosition)),
+  speedDegPerSec: MECHANISMS.turret.maxSpeed
+};
+
+export function turretCalibrated(c: TurretCalibration | undefined): boolean {
+  return c !== undefined && c.rangeDeg > 0 && c.speedDegPerSec > 0;
+}
+
+/**
+ * Where the turret wants to point (deg from straight ahead): the solver's angle when there is a shot (it leads for the
+ * robot's motion), otherwise straight at the target, so it tracks the CELL wherever the robot drives.
+ */
+export function aimYawDeg(base: ShotLabConfig, drive: DriveState, solution: ShotSolution): number {
+  if (solution.valid) return wrapDeg(solution.turretYawDeg);
+  const c = Math.cos(drive.heading);
+  const s = Math.sin(drive.heading);
+  const ox = drive.x + base.shooter.offsetX * c;
+  const oy = drive.y + base.shooter.offsetX * s;
+  return wrapDeg((Math.atan2(base.target.y - oy, base.target.x - ox) - drive.heading) / DEG);
+}
+
+/**
+ * Moves the turret toward `wantDeg` at its speed, never past its travel (aims beyond it stop at the nearer limit, and it
+ * swings the long way round inside its range rather than through the stop). Uncalibrated turrets stay at 0.
+ */
+export function stepTurret(currentDeg: number, wantDeg: number, c: TurretCalibration | undefined, dt: number): number {
+  if (!turretCalibrated(c)) return 0;
+  const cal = c as TurretCalibration;
+  const range = Math.min(180, cal.rangeDeg);
+  const target = Math.max(-range, Math.min(range, wrapDeg(wantDeg)));
+  const step = cal.speedDegPerSec * Math.max(0, dt);
+  const delta = target - currentDeg;
+  const next = Math.abs(delta) <= step ? target : currentDeg + Math.sign(delta) * step;
+  return Math.max(-range, Math.min(range, next));
+}
+
+/** How close the turret must be to its aim before it fires (deg); a fast clear doesn't wait as long (robot repo: 10 deg). */
+export const TURRET_ON_TARGET_DEG = 4;
+export const TURRET_FAST_CLEAR_DEG = 10;
 
 /** Interpolated piece position `t` seconds after the shot was fired (null once it has stopped). */
 export function shotPositionAt(shot: LiveShot, t: number): [number, number, number] | null {

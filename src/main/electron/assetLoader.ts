@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -8,8 +7,8 @@
 import fs from "fs";
 import jsonfile from "jsonfile";
 import path from "path";
-import { AdvantageScopeAssets } from "../../shared/AdvantageScopeAssets";
 import Preferences from "../../shared/Preferences";
+import { SolversScopeAssets } from "../../shared/SolversScopeAssets";
 import { filterAndSortAssets, parseField2d, parseField3d, parseJoystick, parseRobot } from "../assetUtil";
 import {
   AUTO_ASSETS,
@@ -20,7 +19,7 @@ import {
 } from "./ElectronConstants";
 
 const USER_ASSETS_README =
-  'This folder contains extra assets for the 2D field, 3D field, and joystick views. For more details, see the "Custom Fields/Robots/Joysticks" page in the AdvantageScope documentation (available through the documentation tab in the app or the URL below).\n\nhttps://docs.advantagescope.org/more-features/custom-assets';
+  'This folder contains extra assets for the 2D field, 3D field, and joystick views. For more details, see the "Custom Fields/Robots/Joysticks" page in the SolversScope documentation.';
 
 /** Returns the path to the user assets folder. */
 export function getUserAssetsPath() {
@@ -44,8 +43,8 @@ export function createAssetFolders() {
 }
 
 /** Loads all current assets (bundled, auto downloaded, and user). */
-export function loadAssets(): AdvantageScopeAssets {
-  let assets: AdvantageScopeAssets = {
+export function loadAssets(): SolversScopeAssets {
+  let assets: SolversScopeAssets = {
     field2ds: [],
     field3ds: [],
     robots: [],
@@ -55,16 +54,9 @@ export function loadAssets(): AdvantageScopeAssets {
 
   // Highest priority is first. SolversScope never downloads assets (offline by design), so it also reads the
   // official assets `npm install` already fetched for the Lite build (e.g. the 2026-2027 FTC field). Those come
-  // from FIRST's field CAD via AdvantageScope's asset release and must not be committed or redistributed here.
+  // from FIRST's field CAD via SolversScope's asset release and must not be committed or redistributed here.
   const seen = new Set<string>();
-  // Also read the team's models from the regular AdvantageScope install (e.g. Robot_BioBuzzV1, the HIVE robots).
-  const advantageScopeUserAssets = path.join(
-    process.env.HOME || process.env.USERPROFILE || "",
-    process.platform === "win32" ? "AppData/Roaming" : "Library/Application Support",
-    "AdvantageScope",
-    "userAssets"
-  );
-  [getUserAssetsPath(), advantageScopeUserAssets, AUTO_ASSETS, BUNDLED_ASSETS, DOWNLOADED_LITE_ASSETS].forEach((parentFolder) => {
+  [getUserAssetsPath(), AUTO_ASSETS, BUNDLED_ASSETS, DOWNLOADED_LITE_ASSETS].forEach((parentFolder) => {
     if (!fs.existsSync(parentFolder)) return;
     fs.readdirSync(parentFolder, { withFileTypes: true })
       .sort((a, b) => (a.name < b.name ? 1 : a.name > b.name ? -1 : 0)) // Inverse order so newer versions take priority

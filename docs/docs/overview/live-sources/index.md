@@ -2,7 +2,7 @@ import PrefsImage from '../../img/prefs.png';
 
 # 🛜 Live Sources
 
-All visualizations in AdvantageScope are designed to receive live data from a robot or simulator in addition to log files. This section describes how to connect to real time data sources. The following sources of live data are supported by AdvantageScope:
+All visualizations in SolversScope are designed to receive live data from a robot or simulator in addition to log files. This section describes how to connect to real time data sources. The following sources of live data are supported by SolversScope:
 
 - **NetworkTables:** This is WPILib's primary networking protocol. See the [WPILib documentation](https://docs.wpilib.org/en/stable/docs/software/networktables/index.html) for more details.
 - **NetworkTables (AdvantageKit):** This mode is designed for use with robot code running AdvantageKit, which publishes to the `AdvantageKit` table in NetworkTables.
@@ -12,7 +12,7 @@ All visualizations in AdvantageScope are designed to receive live data from a ro
 - **FTC Dashboard:** This mode integrates with FTC robots publishing data to [FTC Dashboard](https://acmerobotics.github.io/ftc-dashboard).
 
 :::info
-AdvantageScope can connect to the FIRST Driver Station to view diagnostic data when running on the same device as the DS application. No configuration is required (see the instructions below).
+SolversScope can connect to the FIRST Driver Station to view diagnostic data when running on the same device as the DS application. No configuration is required (see the instructions below).
 :::
 
 ## Starting the Connection
@@ -23,11 +23,11 @@ To start the live connection, follow these steps:
 - **Simulator:** Click `File` > `Connect to Simulator` > `Default` or a specific live source
 - **Driver Station:** Click `File` > `Connect to Driver Station`
 
-The window title displays the IP address and the text "Searching" until the target is connected. AdvantageScope attempts to reconnect automatically using the same settings after a disconnect.
+The window title displays the IP address and the text "Searching" until the target is connected. SolversScope attempts to reconnect automatically using the same settings after a disconnect.
 
 ## Viewing Live Data
 
-When connected to a live source, AdvantageScope locks all tabs to the current time by default. Views like the 📉 [Line Graph](/tab-reference/line-graph) and 🔢 [Table](/tab-reference/table) autoscroll, and views like field and joysticks display the current values of each field. Clicking the red arrow button in the navigation bar toggles this lock, enabling viewing and replay of past data.
+When connected to a live source, SolversScope locks all tabs to the current time by default. Views like the 📉 [Line Graph](/tab-reference/line-graph) and 🔢 [Table](/tab-reference/table) autoscroll, and views like field and joysticks display the current values of each field. Clicking the red arrow button in the navigation bar toggles this lock, enabling viewing and replay of past data.
 
 ![Live lock/unlock button](./img/open-live-1.png)
 
@@ -37,7 +37,7 @@ Scrolling to the left in the line graph or timeline unlocks from the current tim
 
 ## Configuration
 
-Open the preferences window by clicking `App` > `Show Preferences...` (Windows/Linux) or `AdvantageScope` > `Settings...` (macOS).
+Open the preferences window by clicking `App` > `Show Preferences...` (Windows/Linux) or `SolversScope` > `Settings...` (macOS).
 
 <img src={PrefsImage} alt="Diagram of preferences" height="350" />
 
@@ -49,8 +49,8 @@ Enter the robot address using a hostname (e.g. `robot.local`) or IP address (e.g
 
 When NetworkTables is used as the live source, the following live modes can be selected:
 
-- **Low Bandwidth (Default):** AdvantageScope only requests data from the server for fields that are actively being used. Data published before a field was selected will not be available. This mode is **highly recommended** when running in an environment with limited network bandwidth, or when a large number of fields are being published.
-- **Logging:** AdvantageScope requests data for all fields regardless of whether they are actively being used. This means that fields can be viewed retroactively by pausing the stream of live data (see below). This mode is often useful during development but **should NOT be used when bandwidth is limited**.
+- **Low Bandwidth (Default):** SolversScope only requests data from the server for fields that are actively being used. Data published before a field was selected will not be available. This mode is **highly recommended** when running in an environment with limited network bandwidth, or when a large number of fields are being published.
+- **Logging:** SolversScope requests data for all fields regardless of whether they are actively being used. This means that fields can be viewed retroactively by pausing the stream of live data (see below). This mode is often useful during development but **should NOT be used when bandwidth is limited**.
 
 ### Discard Live Data
 

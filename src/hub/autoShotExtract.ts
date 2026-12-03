@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -11,7 +10,7 @@ import { Alliance, HiveCell } from "../shared/physics/GamePresets";
 import { Vector3 } from "../shared/physics/vector";
 
 /**
- * Reads the shots out of a BioBuzz SimLoop RLOG (the robot repo's simAuto / sim tests):
+ * Reads the shots out of a BioBuzz robot-code sim RLOG (the robot repo's simAuto / sim tests):
  *
  *  - launches: RealOutputs/Sim/Launch/count increments; the ball id comes from
  *    Sim/Pollen/transitions ("30 HELD->IN_FLIGHT launch") and the robot sim's verdict from that ball's
@@ -20,7 +19,7 @@ import { Vector3 } from "../shared/physics/vector";
  *    frames of its flight and fitted to p0 + v0 t - g t^2 / 2 (drag is negligible over 0.1 s).
  *  - robot velocity: from RealOutputs/Field/Robot.
  *
- * Field/ keys are in AdvantageScope's FTC frame (+X toward the audience, +Y toward the blue wall);
+ * Field/ keys are in SolversScope's FTC frame (+X toward the audience, +Y toward the blue wall);
  * they are turned into the sim frame (+X toward blue, +Y away from the audience): (x, y) -> (y, -x).
  */
 

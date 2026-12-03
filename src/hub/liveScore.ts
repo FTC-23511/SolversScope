@@ -1,12 +1,11 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
 // at the root directory of this project.
 
 /**
- * Live match score for a BioBuzz SimLoop run, recomputed at the playhead and drawn over the 3D field.
+ * Live match score for a BioBuzz robot-code sim run, recomputed at the playhead and drawn over the 3D field.
  *
  * AUTO points from the Competition Manual (Table 10-2), which the robot repo's game.md also lists:
  *   LEAVE 3 (no longer touching the perimeter wall), PARK 5 (touching your LOADING ZONE), HIVE TIP 20.
@@ -43,7 +42,33 @@ const K = {
   blueTips: "RealOutputs/Sim/Hive/blueTips"
 };
 
+/** One alliance's row values on the match display. */
+export type BoardSide = {
+  leavePark: number;
+  hive: number;
+  flower: number;
+  garden: number;
+  foul: number;
+  total: number;
+};
+
+/**
+ * A full match's scoreboard (Drive Sim multiplayer / bot matches): both alliances, their teams, the period and clock.
+ * When a LiveScore carries one, the scoreboard shows it instead of the single-robot AUTO score.
+ */
+export type MatchBoard = {
+  /** "AUTO", "TELEOP", "AUTO Complete", "Match Complete", ... */
+  title: string;
+  clockSeconds: number;
+  final: boolean;
+  red: BoardSide;
+  blue: BoardSide;
+  /** Up to two names per alliance (plain text, escaped when drawn). */
+  teams: { red: string[]; blue: string[] };
+};
+
 export type LiveScore = {
+  board?: MatchBoard;
   /** Seconds since AUTO started (can be negative before it). */
   elapsed: number;
   tips: number;

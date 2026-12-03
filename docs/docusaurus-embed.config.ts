@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -23,7 +22,6 @@ const configEmbed: Config = Object.assign(config, {
           routeBasePath: "/",
           sidebarPath: "./sidebars.ts",
           sidebarCollapsed: true,
-          editUrl: "https://github.com/Mechanical-Advantage/AdvantageScope/tree/main/docs/",
           editLocalizedFiles: true
         },
         blog: false,
@@ -48,7 +46,7 @@ const configEmbed: Config = Object.assign(config, {
       ? {
           id: "ascope_lite_warning",
           content:
-            "This documentation describes the desktop version of AdvantageScope, which includes some features not available in AdvantageScope Lite.",
+            "This documentation describes the desktop version of SolversScope, which includes some features not available in SolversScope Lite.",
           backgroundColor: "#446ce3",
           textColor: "#ffffff",
           isCloseable: false

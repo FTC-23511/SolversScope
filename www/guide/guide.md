@@ -33,8 +33,8 @@ and then **exactly what to click**.
 You only do this once per computer.
 
 1. Install **Node.js** (the LTS version from nodejs.org) and **Git**.
-2. Get the code. In a terminal, run `git clone https://github.com/theBestJavaDev/AdvantageScope.git`, then
-   `cd AdvantageScope` and `git checkout solversscope-sim`.
+2. Get the code (ask a mentor for the repository), then in a terminal run
+   `cd SolversScope` and `git checkout solversscope-sim`.
 3. In a terminal in that folder, run these three commands, one at a time:
    - `npm install` (downloads what it needs, including the official field models)
    - `npm run compile` (builds the app)
@@ -103,6 +103,7 @@ Use this to answer "which auto is better?", for example a 2-tip auto next to a 3
 4. **Overlay** puts every robot on one field: run A as itself, the others as see-through robots in their color, so
    you can see exactly where the paths split. Press it again to go back to side by side.
 5. The **Compare** panel under the fields shows each run's numbers in its color (A gold, B blue, C pink):
+
    - **Scoring:** shots, scored, missed, hit rate, HIVE tips.
    - **Timing:** first and last shot and the last leg change (seconds after START), and time spent stopped.
    - **Driving:** path length, top speed, average speed while moving (during the 30 s auto).
@@ -203,19 +204,19 @@ Click **+** → **Shot Lab**. It runs once when it opens, so you see results rig
 ## Drive the robot (Drive Sim)
 
 Click **+** → **Drive Sim**, then click on the field. You drive on **the same 3D field the auto sim uses**: same
-field, same robot CAD, same graphics level, and the HIVEs really tip. (Pick **2D top-down** under *Display* for a flat
+field, same robot CAD, same graphics level, and the HIVEs really tip. (Pick **2D top-down** under _Display_ for a flat
 view.)
 
-| Key         | Does                                      |
-| ----------- | ----------------------------------------- |
+| Key         | Does                                             |
+| ----------- | ------------------------------------------------ |
 | **W A S D** | drive (robot-centric: **W** = toward the intake) |
-| **Q E**     | turn                                      |
-| **Space**   | shoot (hold to keep firing)               |
-| **Shift**   | intake (hold)                             |
-| **X**       | reverse the intake (drops a ball)         |
-| **F**       | field-centric on/off                      |
-| **R**       | reset the robot                           |
-| **C**       | new match (restock the field)             |
+| **Q E**     | turn                                             |
+| **Space**   | shoot (hold to keep firing)                      |
+| **Shift**   | intake (hold)                                    |
+| **X**       | reverse the intake (drops a ball)                |
+| **F**       | field-centric on/off                             |
+| **R**       | reset the robot                                  |
+| **C**       | new match (restock the field)                    |
 
 **Gamepad** (the same buttons as the team's TeleOp): left stick drives, right stick turns, **hold RB** for full speed
 (without it you drive at the TeleOp's slow minimum speed), **LT** intake, **RT** reverse, **LB** precise clear (fires
@@ -229,6 +230,11 @@ scores lands in the CELL and **its weight goes on the HIVE**: about 8 POLLEN (18
 HIVE tips, whatever is in the CELL that swings down **rolls out and lands on the floor** (you can pick the POLLEN back
 up). If it says **"No solution from here"**, drive in front of the CELL's open side.
 
+**Turret:** the turret always turns to aim at your alliance's up CELL, leading the shot when you're moving, and fires
+once it's on target. The **Turret** settings hold its calibration (how far it turns each way and how fast; they start
+from the robot repo's numbers). Set either to 0 if your turret isn't calibrated yet: it then stays straight ahead and
+you aim with the robot, like a fixed shooter.
+
 Loose POLLEN and NECTAR **behave like balls**: your robot shoves them ahead of it, they roll to a stop, bounce off the
 walls, the frame bars and the FLOWER feet, and collide with each other. Turn the intake on (**Shift** / **LT**) and the
 balls go in the mouth instead of being pushed (when you have room).
@@ -239,6 +245,39 @@ any button on it (browsers hide a controller until then), and click the SolversS
 
 The 3D display records to the log (`/SolversSim/Drive/...`) as you drive, so the Telemetry and graph tabs can read it.
 It turns off if a robot is connected, since only one thing can drive the timeline.
+
+<a id="multiplayer"></a>
+
+### Play a match with others (Multiplayer)
+
+At the top of the Drive Sim's side panel, switch **Solo** to **Multiplayer**. Under the switch you see **how many people
+are online in SolversScope** right now.
+
+- You join a lobby that has room, or start a new one if every lobby is full. A field holds up to **4 players**, 2 on
+  red and 2 on blue. You are put on an alliance when you join, and the list in the panel shows who is on which side
+  (**YOU** marks you). Players don't have names: a **RED** or **BLUE** tag floats over every robot so you can tell
+  teammates from opponents at a glance (yours has a white outline).
+- The first player in a lobby waits **30 seconds** for others. After that, **bots fill the empty spots**. They use the
+  team's robot CAD. If you're the host you can press **Start now with bots** instead of waiting.
+- A match is **1:30 of driving**: you drive your robot the whole time (there's no AUTO, so nothing takes over your
+  robot). The scoreboard is the same one as for an auto run, now with both alliances: PARK (in your LOADING ZONE at the
+  end), HIVE (20 per TIP, 2 per ball left in an up CELL at the end), GARDEN, FOUL. Holding an opponent against a wall or
+  the frame for 3 seconds is a PIN foul.
+- The bots play like people, and no two the same: each match every bot gets its own style (fast or careful, shoots from
+  far or up close, shoots each pair or waits for four, some play defense, some chase your missed shots). They spread out
+  around the field, team up with their teammate, and park at the end.
+- Every player drives **their own robot**: the Drive Sim's drivetrain settings (speed, acceleration, size, ...) and the robot CAD picked under **Robot & server** (also used in Solo). Others see your CAD if they have the same robot installed, otherwise the team CAD.
+- Robots **bump and shove each other** like on a real field.
+- When the match ends the results stay up. Press **Play again** (or **Enter**, or **Start** on a gamepad) for another
+  round: it starts once every player in the lobby has pressed it. Not playing again? Press **Leave**.
+- If someone leaves during a match, a bot takes over their robot. If the host leaves, the match keeps going.
+- **Leave** (or switching back to **Solo**) takes you out of the lobby. Reset robot and New match don't work during a
+  match.
+
+**Server:** the team's Supabase server is built in, so multiplayer works right away. To use a different project, paste
+its **Project URL** and **anon / publishable key** (Project Settings → API) into **Robot & server** and press
+**Save** (clear both boxes to go back to the team's). If the server can't be reached, Multiplayer still works: it's you
+and three bots. To stop SolversScope from counting you as online, untick **Count me as online**.
 
 <a id="report"></a>
 
@@ -259,9 +298,9 @@ The report includes the Auto Check results when the log is a sim run.
 | What you see                               | What to do                                                                                                                               |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | A plain gray robot instead of ours         | SolversScope asks you to **choose your robot's CAD** (a `.glb` file). Pick it once and it's remembered. "Use Default Robot" is fine too. |
-| The HIVEs don't tip                        | The tipping HIVE models aren't on this computer. Run `sim/advantagescope/make_field_model.py` from the robot code.                       |
+| The HIVEs don't tip                        | The tipping HIVE models aren't on this computer. Run `sim/solversscope/make_field_model.py` from the robot code.                         |
 | A field shows "No run here yet"            | Press **Choose run…** under it and pick one or more logs.                                                                                |
-| I only want plain AdvantageScope           | View → **Plain AdvantageScope Mode**. Untick it to get the SolversScope tabs back.                                                       |
+| I only want the plain app                  | View → **Plain Mode**. Untick it to get the SolversScope tabs back.                                                                      |
 | The app is light instead of black and gold | App → Preferences → Theme → **Black & Gold**.                                                                                            |
 | Nothing happens when I press play          | Click the timeline first, or open a log (File → Open Log(s)…).                                                                           |
 | Something else                             | Ask in the software channel, with a screenshot.                                                                                          |

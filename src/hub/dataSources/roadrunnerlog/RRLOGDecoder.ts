@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -237,7 +236,6 @@ export default class RRLOGDecoder {
                     // Writing to the root field is OK because we don't have any
                     // serialized data that it would conflict with (different from
                     // other structured data sources).
-                    // https://github.com/Mechanical-Advantage/AdvantageScope/issues/427
                     log.putUnknownStruct(key, timestamp, msg, true);
                   }
                   break;

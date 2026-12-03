@@ -1,6 +1,6 @@
 # Keyboard Shortcuts
 
-AdvantageScope includes numerous keyboard shortcuts that allow for faster navigation. Shortcuts that use the `ctrl` key are replaced by the ⌘ key on macOS.
+SolversScope includes numerous keyboard shortcuts that allow for faster navigation. Shortcuts that use the `ctrl` key are replaced by the ⌘ key on macOS.
 
 ### Data Sources
 

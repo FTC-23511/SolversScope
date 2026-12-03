@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -12,7 +11,7 @@ import {
   FRC_STANDARD_FIELD_WIDTH,
   FTC_STANDARD_FIELD_LENGTH,
   FTC_STANDARD_FIELD_WIDTH
-} from "../../AdvantageScopeAssets";
+} from "../../SolversScopeAssets";
 import makeAxesTemplate from "./AxesTemplate";
 
 export default function makeAxesField(

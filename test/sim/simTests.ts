@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -12,11 +11,24 @@
  */
 
 import { centeringExitSpeed } from "../../src/shared/physics/AutoShotCheck";
-import { HOLD_CAPACITY, collectPieces } from "../../src/shared/physics/Intake";
-import { FLOWER_SITES, HOLD_LIMIT, TIP_GRAMS, TeleopWorld } from "../../src/shared/physics/TeleopWorld";
-import { computeSolution, fireShot } from "../../src/shared/physics/DriveShooting";
+import { planPath } from "../../src/shared/physics/BotBrain";
+import { aimYawDeg, computeSolution, fireShot, stepTurret } from "../../src/shared/physics/DriveShooting";
 import { DEFAULT_DRIVETRAIN, advanceDrive, makeDriveState, robotCorners } from "../../src/shared/physics/DriveSim";
+import { simulateFlywheel } from "../../src/shared/physics/FlywheelModel";
 import { BIOBUZZ, cellMouth } from "../../src/shared/physics/GamePresets";
+import { HOLD_CAPACITY, collectPieces } from "../../src/shared/physics/Intake";
+import {
+  MatchWorld,
+  cleanModelName,
+  decodeDrivetrain,
+  decodeInput,
+  encodeDrivetrain,
+  encodeInput
+} from "../../src/shared/physics/MatchWorld";
+import { fitFirstOrder, outputErrorRms, signOutsideRestBand } from "../../src/shared/physics/mechanism/FirstOrderFit";
+import { renderGapReport } from "../../src/shared/physics/mechanism/GapReport";
+import { solveLeastSquares } from "../../src/shared/physics/mechanism/LeastSquares";
+import { Mechanism1DofPlant, PositionalServoPlant } from "../../src/shared/physics/mechanism/MechanismPlants";
 import {
   DEFAULT_ENVIRONMENT,
   DEFAULT_GAME_PIECE,
@@ -24,7 +36,11 @@ import {
   PhysicsEngine,
   makeBallState
 } from "../../src/shared/physics/PhysicsEngine";
+import { footprintOverlap, resolveRobotContacts } from "../../src/shared/physics/RobotCollisions";
+import { DRIVETRAIN, FLYWHEEL, GAME_PIECES, MECHANISMS, SHOOTER } from "../../src/shared/physics/RobotConstants";
+import { robotParts } from "../../src/shared/physics/RobotModelParts";
 import { fitDragCoefficient, fitRestitution, simulateLandingDistance } from "../../src/shared/physics/ShotCalibration";
+import { TYPICAL_ERROR_MODEL, isolateErrorSources, sampleShot } from "../../src/shared/physics/ShotErrorModel";
 import {
   applyGamePreset,
   buildScenario,
@@ -35,12 +51,7 @@ import {
   runShotLab,
   solveShot
 } from "../../src/shared/physics/ShotLab";
-import {
-  TYPICAL_ERROR_MODEL,
-  ZERO_ERROR_MODEL,
-  isolateErrorSources,
-  sampleShot
-} from "../../src/shared/physics/ShotErrorModel";
+import { FLOWER_SITES, HOLD_LIMIT, TIP_GRAMS, TeleopWorld } from "../../src/shared/physics/TeleopWorld";
 import { Random } from "../../src/shared/physics/vector";
 
 let failures = 0;
@@ -263,7 +274,9 @@ function check(name: string, ok: boolean, info = "") {
   const energy = (v: number[], w: number[], z: number) => {
     const m = piece.mass;
     const I = piece.inertiaFactor * m * piece.radius * piece.radius;
-    return 0.5 * m * (v[0] ** 2 + v[1] ** 2 + v[2] ** 2) + 0.5 * I * (w[0] ** 2 + w[1] ** 2 + w[2] ** 2) + m * 9.80665 * z;
+    return (
+      0.5 * m * (v[0] ** 2 + v[1] ** 2 + v[2] ** 2) + 0.5 * I * (w[0] ** 2 + w[1] ** 2 + w[2] ** 2) + m * 9.80665 * z
+    );
   };
 
   // 1 m drop: first rebound height follows e^2 (restitution is defined at the drop-test speed)
@@ -275,7 +288,11 @@ function check(name: string, ok: boolean, info = "") {
     const afterBounce = r.samples.filter((x) => x.time > (r.landing?.time ?? 0));
     const apex = Math.max(...afterBounce.slice(0, 60).map((x) => x.position[2] - piece.radius));
     const expected = piece.floorRestitution ** 2;
-    check("1 m drop rebounds to e^2 of the height", Math.abs(apex - expected) < 0.04, `${apex.toFixed(3)} vs ${expected.toFixed(3)} m`);
+    check(
+      "1 m drop rebounds to e^2 of the height",
+      Math.abs(apex - expected) < 0.04,
+      `${apex.toFixed(3)} vs ${expected.toFixed(3)} m`
+    );
   }
 
   // Harder hits bounce proportionally less than soft ones
@@ -291,13 +308,20 @@ function check(name: string, ok: boolean, info = "") {
     };
     const soft = rebound(2);
     const hard = rebound(9);
-    check("hard impacts lose more energy than soft ones", soft > hard + 0.03, `e = ${soft.toFixed(3)} (2 m/s) vs ${hard.toFixed(3)} (9 m/s)`);
+    check(
+      "hard impacts lose more energy than soft ones",
+      soft > hard + 0.03,
+      `e = ${soft.toFixed(3)} (2 m/s) vs ${hard.toFixed(3)} (9 m/s)`
+    );
   }
 
   // Backspin ball landing moving forward checks up (loses forward speed); topspin kicks forward
   {
     const land = (spinY: number) => {
-      const r = engine.simulate(makeBallState([0, 0, 0.5], [3, 0, -3], [0, spinY, 0]), { duration: 0.5, timeStep: 0.0005 });
+      const r = engine.simulate(makeBallState([0, 0, 0.5], [3, 0, -3], [0, spinY, 0]), {
+        duration: 0.5,
+        timeStep: 0.0005
+      });
       const c = r.contacts.find((x) => x.surface === "floor");
       const after = r.samples.find((x) => c !== undefined && x.time > c.time + 0.01);
       return after === undefined ? NaN : after.velocity[0];
@@ -306,22 +330,42 @@ function check(name: string, ok: boolean, info = "") {
     const top = land(150);
     const none = land(0);
     const back = land(-150);
-    check("backspin checks, topspin kicks (post-bounce forward speed)", back < none && none < top, `${back.toFixed(2)} / ${none.toFixed(2)} / ${top.toFixed(2)} m/s`);
+    check(
+      "backspin checks, topspin kicks (post-bounce forward speed)",
+      back < none && none < top,
+      `${back.toFixed(2)} / ${none.toFixed(2)} / ${top.toFixed(2)} m/s`
+    );
   }
 
   // A sliding ball ends up rolling without slipping, and a rolling ball decays smoothly to rest
   {
-    const r = engine.simulate(makeBallState([0, 0, piece.radius], [3, 0, 0], [0, 0, 0]), { duration: 6, timeStep: 0.001 });
+    const r = engine.simulate(makeBallState([0, 0, piece.radius], [3, 0, 0], [0, 0, 0]), {
+      duration: 6,
+      timeStep: 0.001
+    });
     const mid = r.samples[Math.floor(r.samples.length * 0.1)];
-    const rolling = Math.abs(mid.velocity[0] - mid.angularVelocity[1] * piece.radius) < 0.15 * Math.abs(mid.velocity[0]) + 0.02;
+    const rolling =
+      Math.abs(mid.velocity[0] - mid.angularVelocity[1] * piece.radius) < 0.15 * Math.abs(mid.velocity[0]) + 0.02;
     const last = r.finalState;
-    check("sliding ball turns into rolling (v = w r)", rolling, `v ${mid.velocity[0].toFixed(2)} vs w r ${(mid.angularVelocity[1] * piece.radius).toFixed(2)}`);
-    check("rolling ball comes to rest", Math.hypot(last.velocity[0], last.velocity[1]) < 0.05, `${Math.hypot(last.velocity[0], last.velocity[1]).toFixed(3)} m/s at the end`);
+    check(
+      "sliding ball turns into rolling (v = w r)",
+      rolling,
+      `v ${mid.velocity[0].toFixed(2)} vs w r ${(mid.angularVelocity[1] * piece.radius).toFixed(2)}`
+    );
+    check(
+      "rolling ball comes to rest",
+      Math.hypot(last.velocity[0], last.velocity[1]) < 0.05,
+      `${Math.hypot(last.velocity[0], last.velocity[1]).toFixed(3)} m/s at the end`
+    );
   }
 
   // A ball spinning flat on the floor slows down from pivot friction
   {
-    const r = engine.simulate(makeBallState([0, 0, piece.radius], [0, 0, 0], [0, 0, 30]), { duration: 2, timeStep: 0.001, stopWhenAtRest: false });
+    const r = engine.simulate(makeBallState([0, 0, piece.radius], [0, 0, 0], [0, 0, 30]), {
+      duration: 2,
+      timeStep: 0.001,
+      stopWhenAtRest: false
+    });
     const w = r.finalState.angularVelocity[2];
     check("flat spin on the floor slows down", w < 29 && w >= 0, `${w.toFixed(1)} rad/s after 2 s`);
   }
@@ -329,8 +373,17 @@ function check(name: string, ok: boolean, info = "") {
   // Contacts never add energy
   {
     let worst = 0;
-    for (const [vx, vz, wy] of [[4, -5, 80], [-2, -8, -120], [6, 3, 0], [0, -9, 200]]) {
-      const r = engine.simulate(makeBallState([0, 0, 0.4], [vx, 0, vz], [0, wy, 0]), { duration: 3, timeStep: 0.0005, stopWhenAtRest: false });
+    for (const [vx, vz, wy] of [
+      [4, -5, 80],
+      [-2, -8, -120],
+      [6, 3, 0],
+      [0, -9, 200]
+    ]) {
+      const r = engine.simulate(makeBallState([0, 0, 0.4], [vx, 0, vz], [0, wy, 0]), {
+        duration: 3,
+        timeStep: 0.0005,
+        stopWhenAtRest: false
+      });
       const e0 = energy([vx, 0, vz], [0, wy, 0], 0.4);
       const s = r.finalState;
       worst = Math.max(worst, (energy(s.velocity, s.angularVelocity, s.position[2]) - e0) / e0);
@@ -352,8 +405,10 @@ function check(name: string, ok: boolean, info = "") {
   const slip = draw(["wheelSlip"]);
   check(
     "wheel slip only ever loses speed and spin",
-    slip.every((x) => x.shooter.exitSpeed <= scenario.shooter.exitSpeed + 1e-9 && x.shooter.spinRpm <= scenario.shooter.spinRpm + 1e-9) &&
-      mean(slip.map((x) => x.shooter.exitSpeed)) < scenario.shooter.exitSpeed * 0.995,
+    slip.every(
+      (x) =>
+        x.shooter.exitSpeed <= scenario.shooter.exitSpeed + 1e-9 && x.shooter.spinRpm <= scenario.shooter.spinRpm + 1e-9
+    ) && mean(slip.map((x) => x.shooter.exitSpeed)) < scenario.shooter.exitSpeed * 0.995,
     `mean exit ${mean(slip.map((x) => x.shooter.exitSpeed)).toFixed(3)} vs ${scenario.shooter.exitSpeed.toFixed(3)} m/s`
   );
 
@@ -368,23 +423,56 @@ function check(name: string, ok: boolean, info = "") {
     const m = mean(xs.map((x) => x.shooter.hoodAngleDeg));
     return Math.sqrt(mean(xs.map((x) => (x.shooter.hoodAngleDeg - m) ** 2)));
   };
-  check("launch vibration grows with robot speed", spread(moving) > spread(still) * 2, `${spread(still).toFixed(2)}° standing vs ${spread(moving).toFixed(2)}° at 2 m/s`);
+  check(
+    "launch vibration grows with robot speed",
+    spread(moving) > spread(still) * 2,
+    `${spread(still).toFixed(2)}° standing vs ${spread(moving).toFixed(2)}° at 2 m/s`
+  );
 
   const seat = draw(["seating"]);
-  check("ball seating moves the release point sideways", seat.some((x) => Math.abs(x.shooter.offset[1] - scenario.shooter.offset[1]) > 0.002));
-  check("a perfect robot draws no variation", draw([]).every((x) => x.shooter.exitSpeed === scenario.shooter.exitSpeed && x.shooter.offset[1] === scenario.shooter.offset[1]));
+  check(
+    "ball seating moves the release point sideways",
+    seat.some((x) => Math.abs(x.shooter.offset[1] - scenario.shooter.offset[1]) > 0.002)
+  );
+  check(
+    "a perfect robot draws no variation",
+    draw([]).every(
+      (x) => x.shooter.exitSpeed === scenario.shooter.exitSpeed && x.shooter.offset[1] === scenario.shooter.offset[1]
+    )
+  );
 
   // Per-bounce randomness: identical drops land differently
   const bounceX = (noise: boolean, seed: number) => {
-    const engine = new PhysicsEngine({ ...DEFAULT_GAME_PIECE, dragCoefficient: 0, magnusScale: 0 }, { ...DEFAULT_ENVIRONMENT, airDensity: 0 }, { ...FTC_FIELD, halfX: 50, halfY: 50 });
-    if (noise) engine.contactNoise = { rng: new Random(seed), restitutionStdDev: 0.04, frictionStdDev: 0.08, bounceAngleStdDevDeg: 3 };
-    const r = engine.simulate(makeBallState([0, 0, 0.6], [3, 0, -1], [0, 0, 0]), { duration: 1.5, timeStep: 0.001, stopAfterLanding: false });
+    const engine = new PhysicsEngine(
+      { ...DEFAULT_GAME_PIECE, dragCoefficient: 0, magnusScale: 0 },
+      { ...DEFAULT_ENVIRONMENT, airDensity: 0 },
+      { ...FTC_FIELD, halfX: 50, halfY: 50 }
+    );
+    if (noise)
+      engine.contactNoise = {
+        rng: new Random(seed),
+        restitutionStdDev: 0.04,
+        frictionStdDev: 0.08,
+        bounceAngleStdDevDeg: 3
+      };
+    const r = engine.simulate(makeBallState([0, 0, 0.6], [3, 0, -1], [0, 0, 0]), {
+      duration: 1.5,
+      timeStep: 0.001,
+      stopAfterLanding: false
+    });
     return r.finalState.position;
   };
   const plain = [1, 2, 3].map((i) => bounceX(false, i));
   const noisy = [1, 2, 3, 4, 5, 6].map((i) => bounceX(true, i));
-  check("without noise, identical drops land identically", plain.every((p) => Math.abs(p[0] - plain[0][0]) < 1e-12 && Math.abs(p[1] - plain[0][1]) < 1e-12));
-  check("with noise, identical drops scatter", new Set(noisy.map((p) => p[0].toFixed(3))).size > 3 && noisy.some((p) => Math.abs(p[1]) > 0.005), `x spread ${(Math.max(...noisy.map((p) => p[0])) - Math.min(...noisy.map((p) => p[0]))).toFixed(3)} m`);
+  check(
+    "without noise, identical drops land identically",
+    plain.every((p) => Math.abs(p[0] - plain[0][0]) < 1e-12 && Math.abs(p[1] - plain[0][1]) < 1e-12)
+  );
+  check(
+    "with noise, identical drops scatter",
+    new Set(noisy.map((p) => p[0].toFixed(3))).size > 3 && noisy.some((p) => Math.abs(p[1]) > 0.005),
+    `x spread ${(Math.max(...noisy.map((p) => p[0])) - Math.min(...noisy.map((p) => p[0]))).toFixed(3)} m`
+  );
 }
 
 // ---------------------------------------------------------------- Auto Check tuning
@@ -407,16 +495,35 @@ function check(name: string, ok: boolean, info = "") {
   const r = 0.036;
   const ahead = { x: cfg.length / 2 + 0.05, y: 0, hit: false };
   const taken = collectPieces([ahead], robot, cfg, 2, r);
-  check("driving the front over a missed piece picks it up", taken.picked === 1 && taken.held === 3 && taken.pieces.length === 0);
-  check("a piece far from the robot is left alone", collectPieces([{ x: 1, y: 1, hit: false }], robot, cfg, 0, r).picked === 0);
-  check("a piece beside the robot is left alone", collectPieces([{ x: 0, y: cfg.width / 2 + 0.2, hit: false }], robot, cfg, 0, r).picked === 0);
-  check("a piece behind the robot is left alone", collectPieces([{ x: -cfg.length / 2 - 0.2, y: 0, hit: false }], robot, cfg, 0, r).picked === 0);
-  check("a piece that scored (in the CELL) can't be picked up", collectPieces([{ ...ahead, hit: true }], robot, cfg, 0, r).picked === 0);
+  check(
+    "driving the front over a missed piece picks it up",
+    taken.picked === 1 && taken.held === 3 && taken.pieces.length === 0
+  );
+  check(
+    "a piece far from the robot is left alone",
+    collectPieces([{ x: 1, y: 1, hit: false }], robot, cfg, 0, r).picked === 0
+  );
+  check(
+    "a piece beside the robot is left alone",
+    collectPieces([{ x: 0, y: cfg.width / 2 + 0.2, hit: false }], robot, cfg, 0, r).picked === 0
+  );
+  check(
+    "a piece behind the robot is left alone",
+    collectPieces([{ x: -cfg.length / 2 - 0.2, y: 0, hit: false }], robot, cfg, 0, r).picked === 0
+  );
+  check(
+    "a piece that scored (in the CELL) can't be picked up",
+    collectPieces([{ ...ahead, hit: true }], robot, cfg, 0, r).picked === 0
+  );
   const full = collectPieces([ahead], robot, cfg, HOLD_CAPACITY, r);
   check("a full robot picks nothing up", full.picked === 0 && full.held === HOLD_CAPACITY && full.pieces.length === 1);
   const pile = [0, 1, 2, 3, 4, 5].map((i) => ({ x: i * 0.01, y: 0, hit: false }));
   const some = collectPieces(pile, robot, cfg, 1, r);
-  check("it stops at 4 held and leaves the rest", some.held === HOLD_CAPACITY && some.picked === 3 && some.pieces.length === 3, some.held + " held");
+  check(
+    "it stops at 4 held and leaves the rest",
+    some.held === HOLD_CAPACITY && some.picked === 3 && some.pieces.length === 3,
+    some.held + " held"
+  );
 }
 
 // ---------------------------------------------------------------- Teleop world: HIVE tipping, FLOWERs, intake
@@ -435,8 +542,15 @@ function check(name: string, ok: boolean, info = "") {
       fresh.held === HOLD_LIMIT
   );
   settle(fresh, 5);
-  check("a staged HIVE stays on its stop (no tip by itself)", fresh.hives.every((h) => h.tips === 0) && fresh.upCell("red") === "audience");
-  check("start: 8 GARDEN POLLEN on the floor + 16 in FLOWERs", fresh.pollenLog().length === 8 + 16, fresh.pollenLog().length + " POLLEN");
+  check(
+    "a staged HIVE stays on its stop (no tip by itself)",
+    fresh.hives.every((h) => h.tips === 0) && fresh.upCell("red") === "audience"
+  );
+  check(
+    "start: 8 GARDEN POLLEN on the floor + 16 in FLOWERs",
+    fresh.pollenLog().length === 8 + 16,
+    fresh.pollenLog().length + " POLLEN"
+  );
 
   // Weight rule: the Java field is tuned so 8 POLLEN tip a bar and 7 do not
   const tipsWith = (n: number) => {
@@ -457,7 +571,10 @@ function check(name: string, ok: boolean, info = "") {
   const loaded = new TeleopWorld();
   loaded.hive("red").pieces = [];
   for (let i = 0; i < 8; i++) loaded.addToCell("red", "audience");
-  check("the tip weight is 186 g and 8 POLLEN weigh more", TIP_GRAMS === 186 && loaded.cellLoad("red", "audience").grams > TIP_GRAMS);
+  check(
+    "the tip weight is 186 g and 8 POLLEN weigh more",
+    TIP_GRAMS === 186 && loaded.cellLoad("red", "audience").grams > TIP_GRAMS
+  );
   settle(eight, 6);
   const fell = eight.free.filter((p) => p.nectar === undefined).length;
   check(
@@ -470,14 +587,18 @@ function check(name: string, ok: boolean, info = "") {
   settle(nectarWorld, 15);
   check(
     "the NECTAR in the CELL that went down falls out too, and the intake leaves it alone",
-    nectarWorld.free.filter((p) => p.nectar === "red").length === 3 && (() => {
-      const probe = new TeleopWorld();
-      probe.held = 0;
-      probe.free = [{ x: 0.2, y: 0, z: 0.0457, vx: 0, vy: 0, vz: 0, nectar: "red" }];
-      return probe.intake({ x: 0, y: 0, heading: 0 }, 0).floor === 0;
-    })()
+    nectarWorld.free.filter((p) => p.nectar === "red").length === 3 &&
+      (() => {
+        const probe = new TeleopWorld();
+        probe.held = 0;
+        probe.free = [{ x: 0.2, y: 0, z: 0.0457, vx: 0, vy: 0, vz: 0, nectar: "red" }];
+        return probe.intake({ x: 0, y: 0, heading: 0 }, 0).floor === 0;
+      })()
   );
-  check("the CELL that came up keeps what it holds (nothing rolls out of it)", eight.cellLoad("red", "rear").pollen === 0 && eight.upCell("red") === "rear");
+  check(
+    "the CELL that came up keeps what it holds (nothing rolls out of it)",
+    eight.cellLoad("red", "rear").pollen === 0 && eight.upCell("red") === "rear"
+  );
 
   // A scored ball glides in from the mouth instead of popping into its spot
   const glide = new TeleopWorld();
@@ -490,25 +611,40 @@ function check(name: string, ok: boolean, info = "") {
   glide.update(0.1);
   glide.update(0.3);
   const weightBefore = glide.cellLoad("red", "audience").grams;
-  check("a scored ball starts at the mouth, then settles in the tray", startAt !== undefined && glideCount === 24 + 1 && weightBefore > 0);
+  check(
+    "a scored ball starts at the mouth, then settles in the tray",
+    startAt !== undefined && glideCount === 24 + 1 && weightBefore > 0
+  );
   const gliding = new TeleopWorld();
   gliding.hive("red").pieces = [];
   gliding.addToCell("red", "audience", "pollen", mouthPoint);
-  check("while it glides in the ball has no weight on the bar yet", gliding.hive("red").pieces.length === 1 && gliding.cellLoad("red", "audience").grams > 0);
+  check(
+    "while it glides in the ball has no weight on the bar yet",
+    gliding.hive("red").pieces.length === 1 && gliding.cellLoad("red", "audience").grams > 0
+  );
 
   // Solid parts: the frame bars (between the legs too) and the FLOWER feet stop the robot
   const ideal = { ...DEFAULT_DRIVETRAIN, batterySagVolts: 0, batteryDrainVoltsPerMin: 0 };
   const drive = (x: number, y: number, headingDeg: number, secs: number) => {
     let st = makeDriveState(x, y, headingDeg);
-    for (let i = 0; i < secs * 60; i++) st = advanceDrive(st, { x: 1, y: 0, turn: 0 }, ideal, false, 1 / 60, BIOBUZZ.obstacles);
+    for (let i = 0; i < secs * 60; i++)
+      st = advanceDrive(st, { x: 1, y: 0, turn: 0 }, ideal, false, 1 / 60, BIOBUZZ.obstacles);
     return st;
   };
   const midBar = drive(-1.2, 0.3, 0, 3); // the middle of the red bar, far from its ends
-  check("the HIVE frame bar stops the robot even between its ends", midBar.x < -0.6 - 0.2 && midBar.x > -0.9, "stopped at x = " + midBar.x.toFixed(3));
+  check(
+    "the HIVE frame bar stops the robot even between its ends",
+    midBar.x < -0.6 - 0.2 && midBar.x > -0.9,
+    "stopped at x = " + midBar.x.toFixed(3)
+  );
   const between = drive(-0.5, 0.3, 0, 1); // already between the bars, heading to the other one
   check("between the two bars the robot drives freely (under the HIVEs)", between.x > -0.4);
   const flowerRed = drive(-1.3, -0.594, 180, 3); // straight at the red FLOWER (red wall, y = -23.4 in)
-  check("the wall and FLOWER foot stop the robot", flowerRed.x - 0.2286 >= -1.8288 - 1e-6, "front at " + (flowerRed.x - 0.2286).toFixed(3));
+  check(
+    "the wall and FLOWER foot stop the robot",
+    flowerRed.x - 0.2286 >= -1.8288 - 1e-6,
+    "front at " + (flowerRed.x - 0.2286).toFixed(3)
+  );
 
   const nectar = new TeleopWorld();
   for (let i = 0; i < 3; i++) nectar.addToCell("red", "audience");
@@ -526,7 +662,10 @@ function check(name: string, ok: boolean, info = "") {
   w.addFloorPiece(0.2, 0);
   w.addFloorPiece(0.2, 0.6);
   const taken = w.intake({ x: 0, y: 0, heading: 0 }, 0);
-  check("the intake mouth takes POLLEN ahead of it, not beside it", taken.floor === 1 && w.held === 3 && w.free.length === 1);
+  check(
+    "the intake mouth takes POLLEN ahead of it, not beside it",
+    taken.floor === 1 && w.held === 3 && w.free.length === 1
+  );
   w.held = HOLD_LIMIT;
   w.free = [];
   w.addFloorPiece(0.2, 0);
@@ -544,7 +683,11 @@ function check(name: string, ok: boolean, info = "") {
     heading: towardWall
   };
   const first = f.intake(robotAt, 10);
-  check("the wedge in a FLOWER's opening takes its bottom POLLEN", first.flower === 0 && f.flowers[0] === 3 && f.held === 1, JSON.stringify(first));
+  check(
+    "the wedge in a FLOWER's opening takes its bottom POLLEN",
+    first.flower === 0 && f.flowers[0] === 3 && f.held === 1,
+    JSON.stringify(first)
+  );
   const soon = f.intake(robotAt, 10.1);
   const later = f.intake(robotAt, 10.5);
   check("FLOWER pickups are about 0.4 s apart", soon.flower === -1 && later.flower === 0 && f.flowers[0] === 2);
@@ -554,7 +697,10 @@ function check(name: string, ok: boolean, info = "") {
 
   const e = new TeleopWorld();
   e.free = [];
-  check("reversing the intake drops a held POLLEN on the floor ahead", e.eject({ x: 0, y: 0, heading: 0 }) && e.held === 3 && e.free.length === 1 && e.free[0].x > 0.2);
+  check(
+    "reversing the intake drops a held POLLEN on the floor ahead",
+    e.eject({ x: 0, y: 0, heading: 0 }) && e.held === 3 && e.free.length === 1 && e.free[0].x > 0.2
+  );
 
   // ---- Loose piece physics (copied from the auto sim's engine numbers)
   const R = 0.0254 * 1.4;
@@ -564,7 +710,12 @@ function check(name: string, ok: boolean, info = "") {
     world.hives.forEach((h) => (h.pieces = []));
     return world;
   };
-  const run = (world: TeleopWorld, seconds: number, robot?: { x: number; y: number; heading: number; vx: number; vy: number; omega: number }, intakeOn = false) => {
+  const run = (
+    world: TeleopWorld,
+    seconds: number,
+    robot?: { x: number; y: number; heading: number; vx: number; vy: number; omega: number },
+    intakeOn = false
+  ) => {
     for (let i = 0; i < seconds * 50; i++) {
       if (robot !== undefined) {
         robot.x += robot.vx * 0.02;
@@ -608,7 +759,11 @@ function check(name: string, ok: boolean, info = "") {
     if (bounced) peak = Math.max(peak, dropped.free[0].z);
   }
   // A 0.55 floor restitution returns 0.55^2 = 30% of the drop height
-  check("a ball dropped on the tiles bounces back to about 30% of its height (restitution 0.55)", peak > 0.25 && peak < 0.36, "peak " + peak.toFixed(3) + " m");
+  check(
+    "a ball dropped on the tiles bounces back to about 30% of its height (restitution 0.55)",
+    peak > 0.25 && peak < 0.36,
+    "peak " + peak.toFixed(3) + " m"
+  );
 
   const pair = empty();
   pair.free = [
@@ -616,7 +771,11 @@ function check(name: string, ok: boolean, info = "") {
     { x: 0.005, y: 0, z: R, vx: 0, vy: 0, vz: 0 }
   ];
   run(pair, 1);
-  check("two balls dropped on top of each other push apart (they don't stick together)", minGap(pair) > -0.0005, "gap " + (minGap(pair) * 1000).toFixed(1) + " mm");
+  check(
+    "two balls dropped on top of each other push apart (they don't stick together)",
+    minGap(pair) > -0.0005,
+    "gap " + (minGap(pair) * 1000).toFixed(1) + " mm"
+  );
 
   const colliding = empty();
   colliding.free = [
@@ -624,11 +783,19 @@ function check(name: string, ok: boolean, info = "") {
     { x: 0, y: 0, z: R, vx: 0, vy: 0, vz: 0 }
   ];
   run(colliding, 0.8);
-  check("a rolling ball hits a resting one and passes its motion on (the second moves, they never overlap)", colliding.free[1].x > 0.05 && minGap(colliding) > -0.0005, "second ball at x = " + colliding.free[1].x.toFixed(3));
+  check(
+    "a rolling ball hits a resting one and passes its motion on (the second moves, they never overlap)",
+    colliding.free[1].x > 0.05 && minGap(colliding) > -0.0005,
+    "second ball at x = " + colliding.free[1].x.toFixed(3)
+  );
 
   // Balls falling out of a tipped CELL spread out and stay apart
   settle(eight, 8);
-  check("POLLEN that fell out of a CELL lie apart, not stuck together", minGap(eight) > -0.0005, "gap " + (minGap(eight) * 1000).toFixed(1) + " mm");
+  check(
+    "POLLEN that fell out of a CELL lie apart, not stuck together",
+    minGap(eight) > -0.0005,
+    "gap " + (minGap(eight) * 1000).toFixed(1) + " mm"
+  );
 
   // The robot pushes balls, rather than driving through them
   const pushed = empty();
@@ -645,7 +812,10 @@ function check(name: string, ok: boolean, info = "") {
   side.free = [{ x: 0, y: 0.3, z: R, vx: 0, vy: 0, vz: 0 }];
   const sideDriver = { x: -0.5, y: 0.3 - 0.0 + 0.03, heading: 0, vx: 1.0, vy: 0, omega: 0 };
   run(side, 1.2, sideDriver);
-  check("the robot's side shoves a ball it drives alongside, and the ball is never inside the chassis", side.free[0].y > 0.3 || Math.abs(side.free[0].x) > 0.1);
+  check(
+    "the robot's side shoves a ball it drives alongside, and the ball is never inside the chassis",
+    side.free[0].y > 0.3 || Math.abs(side.free[0].x) > 0.1
+  );
 
   // With the intake on and room, a ball goes in the mouth instead of being shoved
   const ingest = empty();
@@ -658,23 +828,513 @@ function check(name: string, ok: boolean, info = "") {
     ingest.update(0.02, intakeDriver, true);
     got += ingest.intake(intakeDriver, i * 0.02).floor;
   }
-  check("with the intake on, driving at a ball takes it in", got === 1 && ingest.held === 1 && ingest.free.length === 0);
+  check(
+    "with the intake on, driving at a ball takes it in",
+    got === 1 && ingest.held === 1 && ingest.free.length === 0
+  );
 
   // Solids: the robot-sized shove can't push a ball through a FLOWER foot or over a wall
   const wallBall = empty();
   wallBall.free = [{ x: -1.7, y: 0, z: R, vx: -3, vy: 0, vz: 0 }];
   run(wallBall, 0.6);
-  check("a ball hits the wall and bounces back (never leaves the field)", wallBall.free[0].x > -1.8288 && wallBall.free[0].vx > -3);
+  check(
+    "a ball hits the wall and bounces back (never leaves the field)",
+    wallBall.free[0].x > -1.8288 && wallBall.free[0].vx > -3
+  );
   const footBall = empty();
   footBall.free = [{ x: -1.5, y: -0.594, z: R, vx: -3, vy: 0, vz: 0 }]; // straight at the red FLOWER's foot
   run(footBall, 0.6);
-  check("a ball can't roll through a FLOWER foot", footBall.free[0].x > -1.8288 + 0.127 - 0.002, "ball at x = " + footBall.free[0].x.toFixed(3));
+  check(
+    "a ball can't roll through a FLOWER foot",
+    footBall.free[0].x > -1.8288 + 0.127 - 0.002,
+    "ball at x = " + footBall.free[0].x.toFixed(3)
+  );
 
   const pose = fresh.hivePose("red");
   check(
     "a red HIVE at rest (audience side up) is pitched -30 deg about the pivot",
-    Math.abs(pose.quaternion[2] - Math.sin((-15 * Math.PI) / 180)) < 1e-9 && Math.abs(pose.translation[2] - 43.95 * 0.0254) < 1e-9
+    Math.abs(pose.quaternion[2] - Math.sin((-15 * Math.PI) / 180)) < 1e-9 &&
+      Math.abs(pose.translation[2] - 43.95 * 0.0254) < 1e-9
   );
+}
+
+// ---------------------------------------------------------------- Motor fit, mechanism plants, hub loop
+{
+  // Synthetic log from a known first-order motor (Euler, one step per 20 ms frame: what the fit models),
+  // open-loop random power steps, sagging battery, 1% velocity noise.
+  const truth = { freeSpeed: 2800, timeConstantSeconds: 0.25, coulombFrictionPower: 0.03 };
+  const rng = new Random(36596);
+  const time: number[] = [];
+  const power: number[] = [];
+  const velocity: number[] = [];
+  const volts: number[] = [];
+  let v = 0;
+  let u = 0;
+  for (let k = 0; k < 1500; k++) {
+    const t = k * 0.02;
+    if (k % 25 === 0) u = rng.next() < 0.15 ? 0 : (rng.next() * 2 - 1) * 0.9;
+    const batt = 13 - 0.04 * t + (u !== 0 ? -0.6 * Math.abs(u) : 0);
+    time.push(t);
+    power.push(u);
+    volts.push(batt);
+    velocity.push(v + rng.gaussian(0, 0.01 * truth.freeSpeed));
+    const uEff = (u * batt) / 12;
+    const dir = signOutsideRestBand(v, 0.02 * truth.freeSpeed);
+    v +=
+      (0.02 / truth.timeConstantSeconds) *
+      (truth.freeSpeed * uEff - v - truth.freeSpeed * truth.coulombFrictionPower * dir);
+  }
+  const samples = { timeSeconds: time, power, velocity, volts, nominalVolts: 12 };
+  const fit = fitFirstOrder(samples, 0, 30, true);
+  check(
+    "fit recovers free speed, time constant and friction from a noisy open-loop log",
+    Math.abs(fit.model.freeSpeed / truth.freeSpeed - 1) < 0.03 &&
+      Math.abs(fit.model.timeConstantSeconds / truth.timeConstantSeconds - 1) < 0.05 &&
+      Math.abs(fit.model.coulombFrictionPower - truth.coulombFrictionPower) < 0.01 &&
+      fit.trustworthy,
+    `${fit.model.freeSpeed.toFixed(0)} ticks/s, ${fit.model.timeConstantSeconds.toFixed(
+      3
+    )} s, friction ${fit.model.coulombFrictionPower.toFixed(3)}`
+  );
+  const wrong = { freeSpeed: 2000, timeConstantSeconds: 0.5, coulombFrictionPower: 0 };
+  const simError = outputErrorRms(wrong, samples, fit.windowStartSeconds, fit.windowEndSeconds);
+  check(
+    "a wrong sim model has a larger open-loop error than the fit",
+    simError > 3 * fit.outputErrorRms,
+    `${simError.toFixed(0)} vs ${fit.outputErrorRms.toFixed(0)} ticks/s`
+  );
+  const report = renderGapReport("Flywheel gap", "synthetic.rlog", "logged", [
+    {
+      name: "Flywheel",
+      velocityUnit: "ticks/s",
+      powerSource: "power",
+      velocitySource: "velocity",
+      fit,
+      sim: wrong,
+      simOutputErrorRms: simError,
+      constantsPath: "FLYWHEEL"
+    }
+  ]);
+  check(
+    "the gap report shows the fit, the sim and the gap",
+    report.includes("| Flywheel | free speed at full power |") && report.includes("`FLYWHEEL`")
+  );
+
+  // Closed loop at a steady setpoint: power is a fixed mix of velocity, so the fit must warn (or refuse)
+  const cl = {
+    timeSeconds: [] as number[],
+    power: [] as number[],
+    velocity: [] as number[],
+    volts: null,
+    nominalVolts: 12
+  };
+  let w = 2000;
+  for (let k = 0; k < 1500; k++) {
+    const p = 0.72 + 0.0004 * (2000 - w);
+    cl.timeSeconds.push(k * 0.02);
+    cl.power.push(p);
+    cl.velocity.push(w + rng.gaussian(0, 5));
+    w += (0.02 / 0.25) * (2800 * p - w);
+  }
+  let warned = false;
+  try {
+    warned = !fitFirstOrder(cl, 0, 30, false).trustworthy;
+  } catch {
+    warned = true;
+  }
+  check("a closed-loop steady-setpoint log is not reported as trustworthy", warned);
+
+  // Least squares: exact line through points
+  const ls = solveLeastSquares(
+    [
+      [1, 0],
+      [1, 1],
+      [1, 2],
+      [1, 3]
+    ],
+    [1, 3, 5, 7],
+    ["intercept", "slope"]
+  );
+  check(
+    "least squares fits y = 1 + 2x exactly",
+    Math.abs(ls.coefficients[0] - 1) < 1e-12 && Math.abs(ls.coefficients[1] - 2) < 1e-12
+  );
+
+  // Mechanism plant: slide with a P controller reaches 12 in, stops at its end stop
+  const slide = new Mechanism1DofPlant({
+    timeConstant: 0.1,
+    maxSpeed: 40,
+    minPosition: 0,
+    maxPosition: 30,
+    gravityHoldPowerFraction: 0.1
+  });
+  for (let k = 0; k < 150; k++) slide.update(0.02, Math.max(-1, Math.min(1, 0.5 * (12 - slide.getPosition()) + 0.1)));
+  check(
+    "a P-controlled slide reaches 12 in within 3 s",
+    Math.abs(slide.getPosition() - 12) < 0.2,
+    `at ${slide.getPosition().toFixed(2)} in`
+  );
+  for (let k = 0; k < 100; k++) slide.update(0.02, 1);
+  check(
+    "full power stops the slide at its end stop with zero speed",
+    slide.getPosition() === 30 && slide.getVelocity() === 0
+  );
+  const sag = new Mechanism1DofPlant({
+    timeConstant: 0.1,
+    maxSpeed: 40,
+    minPosition: 0,
+    maxPosition: 30,
+    gravityHoldPowerFraction: 0.2
+  });
+  sag.setPosition(10);
+  for (let k = 0; k < 200; k++) sag.update(0.02, 0.1); // net -0.1 power = -4 in/s, so 10 in takes ~2.5 s
+  check("below its gravity-hold power a mechanism sags to its lower stop", sag.getPosition() === 0);
+
+  // Positional servo: moves to command, capped at its speed; deadband holds it
+  const hood = new PositionalServoPlant(MECHANISMS.hoodServo, 0);
+  hood.setCommand(1);
+  hood.update(0.02);
+  const firstStep = hood.getPosition() - 30;
+  for (let k = 0; k < 100; k++) hood.update(0.02);
+  check(
+    "a servo moves no faster than its max speed and ends at the commanded angle",
+    firstStep <= MECHANISMS.hoodServo.maxSpeed * 0.02 + 1e-9 && Math.abs(hood.getPosition() - 75) < 0.01,
+    `first step ${firstStep.toFixed(2)} deg`
+  );
+  const sticky = new PositionalServoPlant({ ...MECHANISMS.hoodServo, commandDeadband: 0.05 }, 0.5);
+  sticky.setCommand(0.53);
+  sticky.update(0.02);
+  check("a servo command inside the deadband doesn't move it", sticky.getPosition() === 52.5);
+
+  // Flywheel from RobotConstants: hub velocity PIDF spins it up and recovers after a shot
+  const spin = simulateFlywheel(4500, 3);
+  check(
+    "the flywheel spins up to 4500 RPM with the hub's velocity loop",
+    spin.settleTimeSec > 0 && spin.settleTimeSec < 1.5,
+    `settles in ${spin.settleTimeSec.toFixed(2)} s`
+  );
+  const burst = simulateFlywheel(4500, 3, undefined, 4500, [1]);
+  const dip = Math.min(...burst.rpm.filter((_, i) => burst.timeSec[i] >= 1 && burst.timeSec[i] < 1.1));
+  const back = burst.rpm[burst.timeSec.findIndex((t) => t >= 1.5)];
+  check(
+    "a shot drops the flywheel by the measured % and it recovers",
+    dip < 4500 * 0.96 && Math.abs(back - 4500) < 0.05 * 4500,
+    `dip ${dip.toFixed(0)}, back to ${back.toFixed(0)} RPM`
+  );
+
+  // Constants are wired through
+  check(
+    "Shot Lab, Drive Sim and the HIVE weight read RobotConstants.ts",
+    BIOBUZZ.pieces[0].massKg === GAME_PIECES.pollen.massGrams / 1000 &&
+      DEFAULT_DRIVETRAIN.maxSpeed === DRIVETRAIN.maxSpeedMps &&
+      defaultShotLabConfig().shooter.hoodAngleDeg === SHOOTER.hoodAngleDeg &&
+      TYPICAL_ERROR_MODEL.flywheelRecovery.recoveryTauSec === FLYWHEEL.timeConstantSec
+  );
+}
+
+// ---------------------------------------------------------------- Multiplayer: robot contact, shared field, bots
+{
+  const cfg = DEFAULT_DRIVETRAIN;
+  // Two robots driving head-on: they must never end up overlapping, and the contact must take speed out of both
+  let a = { ...makeDriveState(-0.6, 0, 0) };
+  let b = { ...makeDriveState(0.6, 0, 180) };
+  let maxDepth = 0;
+  for (let i = 0; i < 400; i++) {
+    a = advanceDrive(a, { x: 1, y: 0, turn: 0 }, cfg, false, 0.005);
+    b = advanceDrive(b, { x: 1, y: 0, turn: 0 }, cfg, false, 0.005);
+    const states = [a, b];
+    resolveRobotContacts(states, [cfg, cfg]);
+    [a, b] = states;
+    maxDepth = Math.max(maxDepth, footprintOverlap(a, cfg, b, cfg)?.depth ?? 0);
+  }
+  check(
+    "robots driving into each other don't pass through",
+    a.x < b.x && maxDepth < 0.002,
+    `overlap ${(maxDepth * 1000).toFixed(1)} mm`
+  );
+  check(
+    "equal robots pushing head-on stall in the middle",
+    Math.abs(a.x + b.x) < 0.02,
+    `centre ${((a.x + b.x) / 2).toFixed(3)} m`
+  );
+  // One robot pushing a parked one moves it
+  let pusher = makeDriveState(-0.5, 0, 0);
+  let parked = makeDriveState(0, 0, 0);
+  for (let i = 0; i < 400; i++) {
+    pusher = advanceDrive(pusher, { x: 1, y: 0, turn: 0 }, cfg, false, 0.005);
+    parked = advanceDrive(parked, { x: 0, y: 0, turn: 0 }, cfg, false, 0.005);
+    const states = [pusher, parked];
+    resolveRobotContacts(states, [cfg, cfg]);
+    [pusher, parked] = states;
+  }
+  check("a robot can shove a parked robot", parked.x > 0.15, `moved ${parked.x.toFixed(2)} m`);
+
+  // Two robots each hold their own POLLEN
+  const world = new TeleopWorld();
+  world.free = [];
+  world.addFloorPiece(0.5 + 0.173, 0);
+  world.addFloorPiece(-0.5 - 0.173, 0);
+  const h1 = { held: 0, nextFlowerTime: -Infinity };
+  const h2 = { held: 0, nextFlowerTime: -Infinity };
+  world.intake({ x: 0.5, y: 0, heading: 0 }, 0, h1);
+  world.intake({ x: -0.5, y: 0, heading: Math.PI }, 0, h2);
+  check("each robot's intake fills its own hold", h1.held === 1 && h2.held === 1 && world.free.length === 0);
+
+  // World snapshots survive the network (JSON) unchanged
+  const live = new TeleopWorld();
+  live.addToCell("red", live.upCell("red"), "pollen");
+  live.update(0.3);
+  const copy = new TeleopWorld();
+  copy.applySnapshot(JSON.parse(JSON.stringify(live.toSnapshot())));
+  const same =
+    JSON.stringify(copy.pollenLog().map((p) => p.map((v) => v.toFixed(3)))) ===
+    JSON.stringify(live.pollenLog().map((p) => p.map((v) => v.toFixed(3))));
+  check(
+    "a world snapshot round-trips through JSON",
+    same && copy.nectarLog("blue").length === live.nectarLog("blue").length
+  );
+  const input = {
+    x: 0.5,
+    y: -0.25,
+    turn: 1,
+    fieldCentric: true,
+    intake: true,
+    reverse: false,
+    shoot: true,
+    clear: "fast" as const
+  };
+  check("match input round-trips", JSON.stringify(decodeInput(encodeInput(input))) === JSON.stringify(input));
+
+  // Planner: around the HIVE frame bar, never through it
+  const path = planPath(-1.2, 0, 1.2, 0);
+  const bar = BIOBUZZ.obstacles[0];
+  let crosses = false;
+  let from: [number, number] = [-1.2, 0];
+  for (const p of path) {
+    for (let k = 0; k <= 20; k++) {
+      const x = from[0] + ((p[0] - from[0]) * k) / 20;
+      const y = from[1] + ((p[1] - from[1]) * k) / 20;
+      if (x > bar.minX && x < bar.maxX && y > bar.minY && y < bar.maxY) crosses = true;
+    }
+    from = p;
+  }
+  check("bot paths go around the HIVE frame bars", !crosses && path.length >= 2, `${path.length} legs`);
+
+  // A whole match of four bots: they collect, shoot, tip HIVEs, park, and never sit stuck
+  const match = new MatchWorld(defaultShotLabConfig(), 7);
+  for (let i = 0; i < 4; i++) match.controlled.add(match.addRobot("bot-" + i, true)!.slot);
+  match.startMatch();
+  const dt = 1 / 30;
+  const stuck = match.robots.map(() => 0);
+  const worstStuck = match.robots.map(() => 0);
+  const driven = match.robots.map(() => 0);
+  let maxOverlap = 0;
+  const mirrorGap = [0, 0];
+  let mirrorSamples = 0;
+  let sawAuto = false;
+  const startTime = match.time;
+  let matchLength = 0;
+  while (match.phase !== "post") {
+    match.step(dt);
+    if (match.phase === "auto") sawAuto = true;
+    if (match.phase !== "post") matchLength = match.time - startTime;
+    {
+      const reds = match.robots.filter((r) => r.alliance === "red");
+      const blues = match.robots.filter((r) => r.alliance === "blue");
+      reds.forEach((r, i) => {
+        const b = blues[i];
+        if (b !== undefined) mirrorGap[i] += Math.hypot(r.state.x + b.state.x, r.state.y + b.state.y);
+      });
+      mirrorSamples++;
+    }
+    match.robots.forEach((r, k) => {
+      const v = Math.hypot(r.state.vx, r.state.vy);
+      driven[k] += v * dt;
+      const moving = match.phase === "auto" || match.phase === "teleop";
+      stuck[k] =
+        moving && v < 0.03 && Math.abs(r.state.omega) < 0.05 && r.brain?.mode !== "park" && !r.input.shoot
+          ? stuck[k] + dt
+          : 0;
+      worstStuck[k] = Math.max(worstStuck[k], stuck[k]);
+    });
+    for (let i = 0; i < 4; i++)
+      for (let j = i + 1; j < 4; j++)
+        maxOverlap = Math.max(
+          maxOverlap,
+          footprintOverlap(match.robots[i].state, cfg, match.robots[j].state, cfg)?.depth ?? 0
+        );
+  }
+  const score = match.score();
+  check(
+    "bot match: both alliances score",
+    score.red.total >= 60 && score.blue.total >= 60,
+    `red ${score.red.total} blue ${score.blue.total}`
+  );
+  check(
+    "bot match: both HIVEs get tipped",
+    score.red.tips >= 2 && score.blue.tips >= 2,
+    `tips ${score.red.tips} / ${score.blue.tips}`
+  );
+  check(
+    "bot match: every bot shoots and mostly hits",
+    match.robots.every((r) => r.shots >= 8 && r.hits >= r.shots * 0.5),
+    match.robots.map((r) => r.hits + "/" + r.shots).join(" ")
+  );
+  check(
+    "bot match: every bot drives the field",
+    driven.every((d) => d > 25),
+    driven.map((d) => d.toFixed(0) + " m").join(" ")
+  );
+  check(
+    "bot match: no bot sits stuck for long",
+    worstStuck.every((s) => s < 6),
+    worstStuck.map((s) => s.toFixed(1) + " s").join(" ")
+  );
+  check("bot match: robots never overlap", maxOverlap < 0.01, `${(maxOverlap * 1000).toFixed(1)} mm`);
+  check(
+    "bot match: bots park at the end",
+    score.red.leavePark >= 5 && score.blue.leavePark >= 5,
+    `red ${score.red.leavePark} blue ${score.blue.leavePark}`
+  );
+  // Mirror-image starts must not give mirror-image driving: compare each red bot with the point-mirror of a blue bot
+  check(
+    "bot match: bots don't drive the same path (no mirror copies)",
+    mirrorGap.every((g) => g / mirrorSamples > 0.5),
+    mirrorGap.map((g) => (g / mirrorSamples).toFixed(2) + " m").join(" ")
+  );
+  check(
+    "bot match: one 1:30 driving period, no AUTO",
+    sawAuto === false && Math.abs(matchLength - 90) < 0.5,
+    `${matchLength.toFixed(1)} s`
+  );
+
+  // Each robot drives with its own drivetrain: a faster robot outruns the team default, and odd values are clamped
+  {
+    const race = new MatchWorld(defaultShotLabConfig(), 9);
+    const fast = race.addRobot("p1", false, "red", 0, { ...DEFAULT_DRIVETRAIN, maxSpeed: 3.0, maxAccel: 12 })!;
+    const stock = race.addRobot("p2", false, "blue", 1)!;
+    race.controlled.add(0);
+    race.controlled.add(1);
+    race.startMatch(); // robots only move once the match is on
+    const go = {
+      x: 1,
+      y: 0,
+      turn: 0,
+      fieldCentric: false,
+      intake: false,
+      reverse: false,
+      shoot: false,
+      clear: "none" as const
+    };
+    // A quarter second from a standstill (before either reaches the HIVE frame bars)
+    for (let i = 0; i < 15; i++)
+      race.step(
+        1 / 60,
+        new Map([
+          [0, go],
+          [1, go]
+        ])
+      );
+    const dFast = fast.state.distance;
+    const dStock = stock.state.distance;
+    check("robots are named by alliance, not by player", fast.name === "Red 1" && stock.name === "Blue 1");
+    check(
+      "each robot drives with its own drivetrain",
+      dFast > dStock * 1.3,
+      `${dFast.toFixed(2)} vs ${dStock.toFixed(2)} m`
+    );
+    const cad = cleanModelName('<img src=x onerror="a">BioBuzz CAD');
+    check(
+      "robot CAD names from the network are plain text",
+      !/[<>"]/.test(cad) && cad.endsWith("BioBuzz CAD") && cleanModelName(42) === ""
+    );
+    const wild = decodeDrivetrain(encodeDrivetrain({ ...DEFAULT_DRIVETRAIN, maxSpeed: 99, length: 5, width: -1 }));
+    check(
+      "a drivetrain from the network is clamped to the form's limits",
+      wild.maxSpeed === 6 && wild.length === 0.6 && wild.width === 0.15
+    );
+  }
+
+  // A client that takes the host's snapshot shows the same score
+  const client = new MatchWorld(defaultShotLabConfig(), 8);
+  client.authority = false;
+  client.applySnapshot(JSON.parse(JSON.stringify(match.toSnapshot())));
+  const clientScore = client.score();
+  check(
+    "a client's copy of the match shows the host's score",
+    clientScore.red.total === score.red.total && clientScore.blue.total === score.blue.total
+  );
+}
+
+// ---------------------------------------------------------------- Turret: always aims when calibrated
+{
+  const cal = { rangeDeg: 177.5, speedDegPerSec: 360 };
+  // Rate limit: 0.1 s at 360 deg/s moves 36 deg toward a 90 deg aim
+  check("the turret turns at its calibrated speed", Math.abs(stepTurret(0, 90, cal, 0.1) - 36) < 1e-9);
+  check(
+    "the turret stops at its travel limit",
+    stepTurret(170, 179, cal, 1) === 177.5 && stepTurret(-170, -179, cal, 1) === -177.5
+  );
+  check(
+    "an uncalibrated turret stays straight",
+    stepTurret(30, 90, { rangeDeg: 0, speedDegPerSec: 360 }, 1) === 0 &&
+      stepTurret(30, 90, { rangeDeg: 177.5, speedDegPerSec: 0 }, 1) === 0
+  );
+  // Facing away from the CELL with no shot, the turret still swings round toward it
+  const config = applyGamePreset(defaultShotLabConfig());
+  const away = makeDriveState(config.target.x, config.target.y - 1.2, -90);
+  const want = aimYawDeg(config, away, { valid: false, exitSpeed: 0, turretYawDeg: 0, distance: 0 });
+  check(
+    "with no shot the turret aims straight at the CELL",
+    Math.abs(Math.abs(want) - 180) < 15,
+    `${want.toFixed(0)} deg`
+  );
+  // In a match, a robot's turret follows its aim
+  const tm = new MatchWorld(defaultShotLabConfig(), 11);
+  const r = tm.addRobot("p", false, "red", 0)!;
+  tm.controlled.add(0);
+  tm.startMatch();
+  r.state = { ...r.state, heading: r.state.heading + Math.PI / 2 };
+  for (let i = 0; i < 60; i++) tm.step(1 / 60);
+  const aim = aimYawDeg(tm.shotConfig("red"), r.state, r.solution);
+  check(
+    "a match robot's turret turns onto its aim",
+    Math.abs(r.turretYaw - aim) < 3 && Math.abs(r.turretYaw) > 20,
+    `${r.turretYaw.toFixed(0)} vs ${aim.toFixed(0)} deg`
+  );
+  // The CAD parts: four poses, turret turned by the turret angle
+  const parts = robotParts(90);
+  const yaw = 2 * Math.atan2(parts[0].quaternion[3], parts[0].quaternion[0]);
+  check("the CAD turret part turns with the turret", parts.length === 4 && Math.abs(yaw - Math.PI / 2) < 1e-9);
+  // Nobody moves before the match officially starts (the lobby wait)
+  const lobby = new MatchWorld(defaultShotLabConfig(), 13);
+  const waiting = lobby.addRobot("p", false, "red", 0)!;
+  lobby.controlled.add(0);
+  const startX = waiting.state.x;
+  const floorIt = {
+    x: 1,
+    y: 0,
+    turn: 1,
+    fieldCentric: false,
+    intake: true,
+    reverse: false,
+    shoot: true,
+    clear: "none" as const
+  };
+  for (let i = 0; i < 60; i++) lobby.step(1 / 60, new Map([[0, floorIt]]));
+  check(
+    "robots can't move, intake or shoot before the match starts",
+    Math.abs(waiting.state.x - startX) < 1e-9 && waiting.shots === 0 && lobby.phase === "pregame"
+  );
+  lobby.startMatch();
+  for (let i = 0; i < 30; i++) lobby.step(1 / 60, new Map([[0, floorIt]]));
+  check("once the match starts they can", Math.abs(waiting.state.x - startX) > 0.05);
+  // After the match the world stays on the results (the lobby decides when to play again)
+  const done = new MatchWorld(defaultShotLabConfig(), 12);
+  done.addRobot("p", false);
+  done.startMatch();
+  for (let i = 0; i < 95 * 20 + 400; i++) done.step(0.05);
+  check("a finished match stays over (no automatic rematch)", done.phase === "post");
 }
 
 console.log("\n" + passes + " passed, " + failures + " failed");

@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -31,10 +30,9 @@ export default class AprilTagManager extends ObjectManager<Field3dRendererComman
     materialSpecular: THREE.Color,
     materialShininess: number,
     mode: "low-power" | "standard" | "cinematic",
-    isXR: boolean,
     requestRender: () => void
   ) {
-    super(root, materialSpecular, materialShininess, mode, isXR, requestRender);
+    super(root, materialSpecular, materialShininess, mode, requestRender);
   }
 
   dispose(): void {
@@ -94,9 +92,7 @@ export default class AprilTagManager extends ObjectManager<Field3dRendererComman
             ? "smile"
             : zfill(annotatedPose.annotation.aprilTagId.toString(), 3);
         this.textureLoader.load(
-          this.isXR
-            ? `/apriltag?family=${object.variant.family}&name=${textureName}`
-            : IS_LITE
+          IS_LITE
             ? `textures/apriltag-${object.variant.family}/${textureName}.png`
             : `../www/textures/apriltag-${object.variant.family}/${textureName}.png`,
           (texture) => {

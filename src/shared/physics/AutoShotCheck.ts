@@ -1,12 +1,11 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
 // at the root directory of this project.
 
 /**
- * Auto Check: takes the shots a robot-code simulation actually fired (the BioBuzz SimLoop RLOG) and
+ * Auto Check: takes the shots a robot-code simulation actually fired (the BioBuzz robot-code sim RLOG) and
  * re-flies each one through SolversScope's physics to add what that simulation leaves out:
  *
  *  - Magnus: the same launch with the shooter's backspin (lift) versus no spin.

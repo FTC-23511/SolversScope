@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -25,7 +24,7 @@ window.addEventListener("message", (event) => {
       let config: SourceListConfig = message.data;
 
       // Update title
-      document.title = config.title + " Help \u2014 AdvantageScope";
+      document.title = config.title + " Help \u2014 SolversScope";
 
       // Add items
       let usedColors: string[] = [];

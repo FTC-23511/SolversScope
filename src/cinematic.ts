@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -17,7 +16,7 @@
  */
 
 import * as THREE from "three";
-import { AdvantageScopeAssets } from "./shared/AdvantageScopeAssets";
+import { SolversScopeAssets } from "./shared/SolversScopeAssets";
 import NamedMessage from "./shared/NamedMessage";
 import Preferences from "./shared/Preferences";
 import Selection from "./shared/Selection";
@@ -28,7 +27,7 @@ import { Field3dRendererCommand } from "./shared/renderers/Field3dRenderer";
 
 declare global {
   interface Window {
-    assets: AdvantageScopeAssets | null;
+    assets: SolversScopeAssets | null;
     preferences: Preferences | null;
     isBattery: boolean;
     selection: Selection;

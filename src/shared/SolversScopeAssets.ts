@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -29,7 +28,7 @@ export const DEFAULT_DRIVER_STATIONS_FTC: [number, number][] = [
   [-DEFAULT_DRIVER_STATION_Y_OFFSET_FTC, -FTC_STANDARD_FIELD_WIDTH / 6]
 ];
 
-export interface AdvantageScopeAssets {
+export interface SolversScopeAssets {
   field2ds: Config2d[];
   field3ds: Config3dField[];
   robots: Config3dRobot[];

@@ -1,16 +1,16 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
 // at the root directory of this project.
 
-import { CoordinateSystem } from "../AdvantageScopeAssets";
+import type { LiveScore } from "../../hub/liveScore";
+import { CoordinateSystem } from "../SolversScopeAssets";
 import { AnnotatedPose3d, ModuleVelocity } from "../geometry";
 import { MechanismState } from "../log/LogMechanismState";
-import type { LiveScore } from "../../hub/liveScore";
 import Field3dRendererImpl from "./Field3dRendererImpl";
 import TabRenderer from "./TabRenderer";
+import type { AllianceTag } from "./field3d/AllianceTags";
 
 export default class Field3dRenderer implements TabRenderer {
   private CANVAS: HTMLCanvasElement;
@@ -58,7 +58,11 @@ export default class Field3dRenderer implements TabRenderer {
   }
 
   /** Moves the live orbit camera to a cinematic pose (log frame, +X forward). For comparing against offline renders. */
-  lookThroughCinematicPose(position: [number, number, number], rotation: [number, number, number, number], fov: number) {
+  lookThroughCinematicPose(
+    position: [number, number, number],
+    rotation: [number, number, number, number],
+    fov: number
+  ) {
     return this.implementation?.lookThroughCinematicPose(position, rotation, fov);
   }
 
@@ -215,6 +219,11 @@ export default class Field3dRenderer implements TabRenderer {
       this.scoreToggle.textContent = Field3dRenderer.scoreCollapsed ? "Show scoreboard" : "Hide scoreboard";
     }
 
+    const esc = (text: string) =>
+      text.replace(
+        /[&<>"']/g,
+        (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string
+      );
     // Our alliance carries the points; the other alliance is zeroed (one robot in the sim)
     const ours = {
       leavePark: (score.leave ? 3 : 0) + (score.park ? 5 : 0),
@@ -225,20 +234,38 @@ export default class Field3dRenderer implements TabRenderer {
       total: score.total
     };
     const zero = { leavePark: 0, hive: 0, flower: 0, garden: 0, foul: 0, total: 0 };
-    const red = score.alliance === "red" ? ours : zero;
-    const blue = score.alliance === "blue" ? ours : zero;
-    const seconds = Math.ceil(Math.max(0, Math.min(30, 30 - score.elapsed)) - 1e-9);
+    const board = score.board;
+    const red = board !== undefined ? board.red : score.alliance === "red" ? ours : zero;
+    const blue = board !== undefined ? board.blue : score.alliance === "blue" ? ours : zero;
+    const final = board !== undefined ? board.final : score.final;
+    const seconds = Math.ceil(
+      Math.max(0, board !== undefined ? board.clockSeconds : Math.min(30, 30 - score.elapsed)) - 1e-9
+    );
     const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-    const winner = score.final ? (red.total > blue.total ? "red" : blue.total > red.total ? "blue" : null) : null;
+    const winner = final ? (red.total > blue.total ? "red" : blue.total > red.total ? "blue" : null) : null;
     const row = (label: string, key: keyof typeof ours, i: number) =>
-      `<div class="row r${i % 2}"><span class="b">${blue[key]}</span><span class="lbl">${label}</span><span class="r">${red[key]}</span></div>`;
-    const team = (side: "blue" | "red") =>
-      score.alliance === side
-        ? `<div class="teams ${side}"><div class="team"><span class="num">23511</span><span class="pts">${ours.total} ${winner === side ? "↑" : "-"}</span></div></div>`
+      `<div class="row r${i % 2}"><span class="b">${blue[key]}</span><span class="lbl">${label}</span><span class="r">${
+        red[key]
+      }</span></div>`;
+    const team = (side: "blue" | "red") => {
+      const total = side === "red" ? red.total : blue.total;
+      const mark = winner === side ? "↑" : "-";
+      if (board !== undefined) {
+        return `<div class="teams ${side}">${board.teams[side]
+          .map(
+            (name) =>
+              `<div class="team"><span class="num">${esc(name)}</span><span class="pts">${total} ${mark}</span></div>`
+          )
+          .join("")}</div>`;
+      }
+      return score.alliance === side
+        ? `<div class="teams ${side}"><div class="team"><span class="num">23511</span><span class="pts">${ours.total} ${mark}</span></div></div>`
         : `<div class="teams ${side}"></div>`;
+    };
+    const title = board !== undefined ? esc(board.title) : score.final ? "AUTO Complete" : "AUTO";
     const html =
       `<div class="half blue"></div><div class="half red"></div>` +
-      `<div class="top"><div class="logo l"><span class="fallback">FIRST<sup>®</sup> TECH CHALLENGE</span><span class="art ftc"></span></div><div class="title">${score.final ? "AUTO Complete" : "AUTO"} · SolversScope Sim</div>` +
+      `<div class="top"><div class="logo l"><span class="fallback">FIRST<sup>®</sup> TECH CHALLENGE</span><span class="art ftc"></span></div><div class="title">${title} · SolversScope Sim</div>` +
       `<div class="logo r"><span class="fallback"><span class="biobuzz">BIOBUZZ</span><span class="presented">PRESENTED BY <b>RTX</b></span></span><span class="art bb"></span></div></div>` +
       `<div class="blue big"><div class="name">Blue</div><div class="total">${blue.total}</div></div>` +
       `<div class="red big"><div class="name">Red</div><div class="total">${red.total}</div></div>` +
@@ -288,6 +315,8 @@ export type Field3dRendererCommand = {
   liveScore?: LiveScore | null;
   /** Camera POV tab: a camera mounted on the primary robot (robot frame, +X forward, +Y left, +Z up). */
   povCamera?: Field3dRendererCommand_PovCamera | null;
+  /** RED / BLUE tags floating over robots (Drive Sim matches). Log-frame positions. */
+  tags?: AllianceTag[];
 };
 
 export type Field3dRendererCommand_PovCamera = {

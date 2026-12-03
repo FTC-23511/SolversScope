@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -19,9 +18,9 @@ import { AutoCheckRendererCommand } from "../../shared/renderers/AutoCheckRender
 import { createUUID } from "../../shared/util";
 import { setLatestAutoCheck } from "../autoCheckStore";
 import { extractAutoShots, isRobotSimLog } from "../autoShotExtract";
+import { applyMissMask, canHideMissedBalls, defaultPollenKey, usePollenSource } from "../missMask";
 import WorkerManager from "../WorkerManager";
 import { getSharedShotLabConfig } from "./SimForm";
-import { applyMissMask, canHideMissedBalls, defaultPollenKey, usePollenSource } from "../missMask";
 import TabController from "./TabController";
 
 const LOG_PREFIX = "/SolversSim/AutoCheck";
@@ -51,7 +50,7 @@ function stillLoading(): boolean {
 type State = { samples: number; spin: "backspin" | "topspin" | "none" };
 
 /**
- * Auto Check tab: whenever a robot-code sim log (BioBuzz SimLoop) is open, re-flies every shot the
+ * Auto Check tab: whenever a robot-code sim log (BioBuzz) is open, re-flies every shot the
  * robot fired with Magnus and with the Shot Lab error model, automatically, and shows the hit
  * chance per shot and the POLLEN scored distribution.
  */

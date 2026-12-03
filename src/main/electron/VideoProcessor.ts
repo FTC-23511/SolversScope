@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -193,7 +192,7 @@ export class VideoProcessor {
   }
 
   private static async getFFmpegPath(window: BrowserWindow): Promise<string> {
-    // Check for AdvantageScope install (user data folder)
+    // Check for SolversScope install (user data folder)
     // Not compatible with Linux due to DNS issues, force a system install
     let ffmpegPath: string;
     if (process.platform === "win32") {

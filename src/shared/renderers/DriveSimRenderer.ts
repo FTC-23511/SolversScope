@@ -1,10 +1,10 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
 // at the root directory of this project.
 
+import type { MatchBoard } from "../../hub/liveScore";
 import { themeColor } from "../themeColors";
 import TabRenderer from "./TabRenderer";
 
@@ -57,6 +57,27 @@ export type DriveSimRendererCommand = {
     wallContact: boolean;
   };
   trail: [number, number][];
+  /** The other robots in a multiplayer match (empty solo). */
+  others: {
+    x: number;
+    y: number;
+    heading: number;
+    alliance: "red" | "blue";
+    name: string;
+    bot: boolean;
+    held: number;
+    /** Frame size (m): each player's own drivetrain settings. */
+    length: number;
+    width: number;
+  }[];
+  /** A multiplayer match in progress (null solo). */
+  match: {
+    status: string;
+    phase: "pregame" | "auto" | "transition" | "teleop" | "post";
+    board: MatchBoard;
+    me: "red" | "blue";
+    roster: { slot: number; name: string; alliance: "red" | "blue"; bot: boolean; me: boolean }[];
+  } | null;
   balls: { x: number; y: number; z: number; radius: number }[];
   rests: { x: number; y: number; hit: boolean }[];
   target: { x: number; y: number; sizeX: number; sizeY: number; z: number };
@@ -172,30 +193,77 @@ export function padIconSvg(g: GamepadStatus): string {
   const dot = (cx: number, cy: number, r: number, lit: boolean, color = PAD_LIVE) =>
     '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + (lit ? color : "rgba(255,255,255,0.18)") + '"/>';
   const ring = (cx: number, cy: number, r: number) =>
-    '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + stroke + '" stroke-opacity="0.55" stroke-width="1"/>';
+    '<circle cx="' +
+    cx +
+    '" cy="' +
+    cy +
+    '" r="' +
+    r +
+    '" fill="none" stroke="' +
+    stroke +
+    '" stroke-opacity="0.55" stroke-width="1"/>';
   const stickDot = (cx: number, cy: number, x: number, y: number) =>
-    '<circle cx="' + (cx + x * 3.5).toFixed(2) + '" cy="' + (cy + y * 3.5).toFixed(2) + '" r="2.4" fill="' + (g.connected ? stroke : PAD_OFF) + '"/>';
+    '<circle cx="' +
+    (cx + x * 3.5).toFixed(2) +
+    '" cy="' +
+    (cy + y * 3.5).toFixed(2) +
+    '" r="2.4" fill="' +
+    (g.connected ? stroke : PAD_OFF) +
+    '"/>';
   const bar = (x: number, w: number, level: number) =>
-    '<rect x="' + x + '" y="0" width="' + w + '" height="3" rx="1.5" fill="rgba(255,255,255,0.18)"/>' +
-    '<rect x="' + x + '" y="0" width="' + (w * Math.max(0, Math.min(1, level))).toFixed(2) + '" height="3" rx="1.5" fill="' + PAD_LIVE + '"/>';
+    '<rect x="' +
+    x +
+    '" y="0" width="' +
+    w +
+    '" height="3" rx="1.5" fill="rgba(255,255,255,0.18)"/>' +
+    '<rect x="' +
+    x +
+    '" y="0" width="' +
+    (w * Math.max(0, Math.min(1, level))).toFixed(2) +
+    '" height="3" rx="1.5" fill="' +
+    PAD_LIVE +
+    '"/>';
   const [lx, ly, rx, ry] = g.sticks;
   const glow = g.connected && g.active ? ' style="filter: drop-shadow(0 0 4px ' + PAD_LIVE + ')"' : "";
   return (
-    '<svg class="pad-icon" viewBox="0 -3 64 50" width="64" height="50"' + glow + ">" +
-    '<path d="' + PAD_BODY + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2" stroke-linejoin="round"/>' +
+    '<svg class="pad-icon" viewBox="0 -3 64 50" width="64" height="50"' +
+    glow +
+    ">" +
+    '<path d="' +
+    PAD_BODY +
+    '" fill="' +
+    fill +
+    '" stroke="' +
+    stroke +
+    '" stroke-width="2" stroke-linejoin="round"/>' +
     // Bumpers + triggers
-    '<g transform="translate(8 -2)">' + bar(0, 12, g.triggers[0]) + "</g>" +
-    '<g transform="translate(44 -2)">' + bar(0, 12, g.triggers[1]) + "</g>" +
-    '<rect x="10" y="3.5" width="10" height="2" rx="1" fill="' + (b(4) ? PAD_LIVE : "rgba(255,255,255,0.18)") + '"/>' +
-    '<rect x="44" y="3.5" width="10" height="2" rx="1" fill="' + (b(5) ? PAD_LIVE : "rgba(255,255,255,0.18)") + '"/>' +
+    '<g transform="translate(8 -2)">' +
+    bar(0, 12, g.triggers[0]) +
+    "</g>" +
+    '<g transform="translate(44 -2)">' +
+    bar(0, 12, g.triggers[1]) +
+    "</g>" +
+    '<rect x="10" y="3.5" width="10" height="2" rx="1" fill="' +
+    (b(4) ? PAD_LIVE : "rgba(255,255,255,0.18)") +
+    '"/>' +
+    '<rect x="44" y="3.5" width="10" height="2" rx="1" fill="' +
+    (b(5) ? PAD_LIVE : "rgba(255,255,255,0.18)") +
+    '"/>' +
     // Sticks
-    ring(21, 17, 5.5) + stickDot(21, 17, lx, ly) +
-    ring(43, 27, 5.5) + stickDot(43, 27, rx, ry) +
+    ring(21, 17, 5.5) +
+    stickDot(21, 17, lx, ly) +
+    ring(43, 27, 5.5) +
+    stickDot(43, 27, rx, ry) +
     // D-pad (up, down, left, right)
-    dot(31, 21, 1.7, b(12)) + dot(31, 29, 1.7, b(13)) + dot(27, 25, 1.7, b(14)) + dot(35, 25, 1.7, b(15)) +
+    dot(31, 21, 1.7, b(12)) +
+    dot(31, 29, 1.7, b(13)) +
+    dot(27, 25, 1.7, b(14)) +
+    dot(35, 25, 1.7, b(15)) +
     // A B X Y
-    dot(43, 21, 2, b(0), "#7be07b") + dot(43, 13, 2, b(3), "#f2c94c") +
-    dot(47, 17, 2, b(1), "#ff6b6b") + dot(39, 17, 2, b(2), "#5aa9ff") +
+    dot(43, 21, 2, b(0), "#7be07b") +
+    dot(43, 13, 2, b(3), "#f2c94c") +
+    dot(47, 17, 2, b(1), "#ff6b6b") +
+    dot(39, 17, 2, b(2), "#5aa9ff") +
     "</svg>"
   );
 }
@@ -341,20 +409,70 @@ export default class DriveSimRenderer implements TabRenderer {
     ].filter((c) => c !== "");
     const pad = hud.gamepad;
     const padClass = !pad.connected ? "off" : pad.active ? "live" : "ready";
+    const match = command.match;
+    const banner =
+      match === null
+        ? ""
+        : '<div class="match-banner ' +
+          match.phase +
+          '">' +
+          '<span class="ms blue">' +
+          match.board.blue.total +
+          "</span>" +
+          '<span class="mt">' +
+          esc(match.status) +
+          (match.phase === "auto" ? " · your robot is driving itself" : "") +
+          "</span>" +
+          '<span class="ms red">' +
+          match.board.red.total +
+          "</span>" +
+          '<span class="you ' +
+          match.me +
+          '">You: ' +
+          match.me.toUpperCase() +
+          "</span>" +
+          "</div>";
     const html =
-      '<div class="pad ' + padClass + '" title="' + esc(pad.name || "No controller") + '">' +
+      banner +
+      '<div class="pad ' +
+      padClass +
+      '" title="' +
+      esc(pad.name || "No controller") +
+      '">' +
       padIconSvg(pad) +
-      "<span>" + esc(padMessage(pad)) + "</span></div>" +
+      "<span>" +
+      esc(padMessage(pad)) +
+      "</span></div>" +
       '<div class="row chips">' +
       chips.map((c) => "<span>" + esc(c) + "</span>").join("") +
       "</div>" +
       '<div class="row stats">' +
-      "<span>" + hud.speed.toFixed(2) + " m/s</span>" +
-      "<span>Holding " + hud.held + " / " + hud.capacity + "</span>" +
-      "<span>Hits " + hud.hits + " / " + hud.shots + "</span>" +
-      "<span>Battery " + hud.battery.toFixed(1) + " V</span>" +
-      "<span>CELL " + Math.round(world.upCellGrams) + " / " + world.tipGrams + " g</span>" +
-      "<span>TIPS red " + world.tips.red + " · blue " + world.tips.blue + "</span>" +
+      "<span>" +
+      hud.speed.toFixed(2) +
+      " m/s</span>" +
+      "<span>Holding " +
+      hud.held +
+      " / " +
+      hud.capacity +
+      "</span>" +
+      "<span>Hits " +
+      hud.hits +
+      " / " +
+      hud.shots +
+      "</span>" +
+      "<span>Battery " +
+      hud.battery.toFixed(1) +
+      " V</span>" +
+      "<span>CELL " +
+      Math.round(world.upCellGrams) +
+      " / " +
+      world.tipGrams +
+      " g</span>" +
+      "<span>TIPS red " +
+      world.tips.red +
+      " · blue " +
+      world.tips.blue +
+      "</span>" +
       "</div>" +
       '<div class="row aim' +
       (hud.solution.valid ? "" : " bad") +
@@ -440,9 +558,97 @@ export default class DriveSimRenderer implements TabRenderer {
     this.drawRests(ctx, colors, command, S, scale);
     this.drawTrail(ctx, colors, command, S);
     this.drawAim(ctx, colors, command, S);
+    this.drawOthers(ctx, colors, command, S, scale, screenAngle);
     this.drawRobot(ctx, colors, command, S, scale, screenAngle);
     this.drawBalls(ctx, colors, command, S, scale);
     this.drawHud(ctx, colors, command, w, h, layout);
+    if (command.match !== null) {
+      // Your own tag too (outlined), so every robot on the field reads the same way
+      const [rx, ry] = S(command.robot.x, command.robot.y);
+      const size = Math.max(command.robot.length, command.robot.width) * scale;
+      drawAllianceTag(ctx, rx, ry - size * 0.62, command.match.me, true);
+    }
+    this.drawMatchStrip(ctx, colors, command, w, layout);
+  }
+
+  /** Other robots in a match: alliance-coloured bodies with an intake bar, a RED / BLUE tag above. */
+  private drawOthers(
+    ctx: CanvasRenderingContext2D,
+    colors: Palette,
+    command: DriveSimRendererCommand,
+    S: (x: number, y: number) => [number, number],
+    scale: number,
+    screenAngle: (heading: number) => number
+  ) {
+    for (const other of command.others) {
+      const L = other.length * scale;
+      const W = other.width * scale;
+      const [x, y] = S(other.x, other.y);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(screenAngle(other.heading));
+      ctx.fillStyle = colors.shadow;
+      roundRect(ctx, -L / 2 + 3, -W / 2 + 4, L, W, 6);
+      ctx.fill();
+      ctx.fillStyle = allianceColor(other.alliance, 0.85);
+      ctx.strokeStyle = colors.robotEdge;
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, -L / 2, -W / 2, L, W, 5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = colors.robotEdge;
+      ctx.fillRect(L / 2 - 4, -W / 2 + 2, 4, W - 4);
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.beginPath();
+      ctx.moveTo(L * 0.28, 0);
+      ctx.lineTo(L * 0.08, -W * 0.14);
+      ctx.lineTo(L * 0.08, W * 0.14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      drawAllianceTag(ctx, x, y - Math.max(L, W) * 0.62, other.alliance, false);
+    }
+  }
+
+  /** Match score + clock + status, top centre (2D view). */
+  private drawMatchStrip(
+    ctx: CanvasRenderingContext2D,
+    colors: Palette,
+    command: DriveSimRendererCommand,
+    w: number,
+    layout: HudLayout
+  ) {
+    const match = command.match;
+    if (match === null) return;
+    const seconds = Math.ceil(Math.max(0, match.board.clockSeconds) - 1e-9);
+    const clock = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+    const text = match.board.title + " " + clock;
+    ctx.font = "bold 13px 'Inter Variable', sans-serif";
+    const mid = Math.max(ctx.measureText(text).width, 90) + 24;
+    const box = 54;
+    const total = mid + box * 2;
+    const x0 = w / 2 - total / 2;
+    const y0 = layout.stacked ? layout.top - 34 : 10;
+    ctx.fillStyle = allianceColor("blue", 0.92);
+    roundRect(ctx, x0, y0, box, 30, 6);
+    ctx.fill();
+    ctx.fillStyle = allianceColor("red", 0.92);
+    roundRect(ctx, x0 + box + mid, y0, box, 30, 6);
+    ctx.fill();
+    panel(ctx, colors, x0 + box, y0, mid, 30);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 17px 'Inter Variable', sans-serif";
+    ctx.fillText(String(match.board.blue.total), x0 + box / 2, y0 + 15);
+    ctx.fillText(String(match.board.red.total), x0 + box + mid + box / 2, y0 + 15);
+    ctx.fillStyle = colors.text;
+    ctx.font = "bold 13px 'Inter Variable', sans-serif";
+    ctx.fillText(text, x0 + box + mid / 2, y0 + 15);
+    ctx.font = "11px 'Inter Variable', sans-serif";
+    ctx.fillStyle = colors.textDim;
+    ctx.fillText(ellipsize(ctx, match.status, total + 120), w / 2, y0 + 42);
+    ctx.textBaseline = "alphabetic";
   }
 
   private drawField(
@@ -1004,7 +1210,8 @@ export default class DriveSimRenderer implements TabRenderer {
         hud.held > 0 ? "HOLDING " + hud.held + " / " + hud.capacity : "EMPTY · drive over a missed ball",
         hud.held > 0 ? colors.hit : colors.miss
       ) + 6;
-    chipX += chip(ctx, colors, chipX, chipY, hud.input === "gamepad" ? "GAMEPAD DRIVING" : "KEYBOARD", colors.textDim) + 6;
+    chipX +=
+      chip(ctx, colors, chipX, chipY, hud.input === "gamepad" ? "GAMEPAD DRIVING" : "KEYBOARD", colors.textDim) + 6;
     // Controller-shaped light: grey = none, amber = connected, green = input arriving
     {
       const g = hud.gamepad;
@@ -1013,7 +1220,11 @@ export default class DriveSimRenderer implements TabRenderer {
       ctx.translate(chipX, chipY - 3);
       ctx.scale(0.5, 0.5);
       const body = new Path2D(PAD_BODY);
-      ctx.fillStyle = !g.connected ? "rgba(255,255,255,0.08)" : g.active ? "rgba(76,217,100,0.3)" : "rgba(242,206,0,0.2)";
+      ctx.fillStyle = !g.connected
+        ? "rgba(255,255,255,0.08)"
+        : g.active
+        ? "rgba(76,217,100,0.3)"
+        : "rgba(242,206,0,0.2)";
       ctx.strokeStyle = color;
       ctx.lineWidth = 3;
       ctx.lineJoin = "round";
@@ -1038,10 +1249,10 @@ export default class DriveSimRenderer implements TabRenderer {
       const text = !g.connected
         ? "NO CONTROLLER"
         : !g.windowFocused
-          ? "CLICK WINDOW FOR CONTROLLER"
-          : g.active
-            ? "CONTROLLER LIVE"
-            : "CONTROLLER READY";
+        ? "CLICK WINDOW FOR CONTROLLER"
+        : g.active
+        ? "CONTROLLER LIVE"
+        : "CONTROLLER READY";
       chipX += chip(ctx, colors, chipX, chipY, text, color) + 6;
     }
     if (hud.recording) {
@@ -1155,6 +1366,34 @@ function ellipsize(ctx: CanvasRenderingContext2D, text: string, maxWidth: number
   let out = text;
   while (out.length > 1 && ctx.measureText(out + "…").width > maxWidth) out = out.slice(0, -1);
   return out + "…";
+}
+
+/** RED / BLUE pill with a pointer down to the robot (bottom tip at x, y); white outline on your own robot. */
+function drawAllianceTag(ctx: CanvasRenderingContext2D, x: number, y: number, alliance: "red" | "blue", me: boolean) {
+  const text = alliance === "red" ? "RED" : "BLUE";
+  ctx.font = "800 10px 'Orbitron', 'Inter Variable', sans-serif";
+  const w = ctx.measureText(text).width + 14;
+  const h = 15;
+  const top = y - h - 5;
+  ctx.save();
+  ctx.globalAlpha = 0.9;
+  ctx.beginPath();
+  roundRect(ctx, x - w / 2, top, w, h, h / 2);
+  ctx.moveTo(x - 4, top + h - 0.5);
+  ctx.lineTo(x, y);
+  ctx.lineTo(x + 4, top + h - 0.5);
+  ctx.closePath();
+  ctx.fillStyle = allianceColor(alliance, 1);
+  ctx.fill();
+  ctx.lineWidth = me ? 2 : 1;
+  ctx.strokeStyle = me ? "#ffffff" : "rgba(0,0,0,0.45)";
+  roundRect(ctx, x - w / 2, top, w, h, h / 2);
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, x, top + h / 2 + 0.5);
+  ctx.restore();
 }
 
 function allianceColor(alliance: "red" | "blue", alpha: number): string {

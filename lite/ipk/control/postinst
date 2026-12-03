@@ -1,5 +1,5 @@
 #!/bin/sh
-PACKAGE_NAME="advantagescope-lite"
+PACKAGE_NAME="solversscope-lite"
 
 echo "Configuring service for $PACKAGE_NAME"
 

@@ -1,11 +1,10 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
 // at the root directory of this project.
 
-import { CoordinateSystem } from "./AdvantageScopeAssets";
+import { CoordinateSystem } from "./SolversScopeAssets";
 
 /** A set of application preferences. */
 export default interface Preferences {
@@ -32,7 +31,7 @@ export default interface Preferences {
   hasScrolledTimeline: boolean;
   prefersFTC: boolean;
   timestamps: "start-zero" | "original";
-  /** SolversScope: plain AdvantageScope (no sim tabs, auto layout or Auto Check). */
+  /** SolversScope: plain mode (no sim tabs, auto layout or Auto Check). */
   plainMode: boolean;
   /** SolversScope: don't ask for the robot CAD when a sim log uses a generic robot. */
   skipRobotCadPrompt: boolean;

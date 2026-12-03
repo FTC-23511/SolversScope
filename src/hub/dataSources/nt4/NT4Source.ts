@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -230,7 +229,7 @@ export default class NT4Source extends LiveDataSource {
       this.client = new NT4_Client(
         address,
         ports,
-        IS_LITE ? "AdvantageScopeLite" : "AdvantageScope",
+        IS_LITE ? "SolversScopeLite" : "SolversScope",
         (topic: NT4_Topic) => {
           // Announce
           if (!this.log) return;

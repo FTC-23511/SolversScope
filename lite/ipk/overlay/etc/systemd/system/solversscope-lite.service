@@ -1,5 +1,5 @@
 [Unit]
-Description=AdvantageScope Lite Service
+Description=SolversScope Lite Service
 After=network.target
 Wants=network.target
 
@@ -7,7 +7,7 @@ Wants=network.target
 Type=simple
 User=systemcore
 Group=systemcore
-WorkingDirectory=/usr/local/bin/advantagescope-lite
+WorkingDirectory=/usr/local/bin/solversscope-lite
 ExecStart=/usr/bin/env python3 lite_server.py
 Restart=always
 RestartSec=5

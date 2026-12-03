@@ -1,13 +1,13 @@
-Package: advantagescope-lite
+Package: solversscope-lite
 Version: 1.0.0
 Description: Robot telemetry application
 Section: development
 Priority: optional
-Maintainer: Littleton Robotics
+Maintainer: FTC Team 23511 Seattle Solvers
 Architecture: all
 Source: local
-X-Display-Name: AdvantageScope Lite
+X-Display-Name: SolversScope Lite
 X-Port: 5808
 X-Has-UI: true
 X-Auto-Start: true
-X-Icon-Path: /usr/share/advantagescope-lite.png
+X-Icon-Path: /usr/share/solversscope-lite.png

@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -202,7 +201,7 @@ function generateWPILOG(
   progress: (progress: number) => void,
   timestamps?: number[]
 ): Uint8Array {
-  let encoder = new WPILOGEncoder("AdvantageScope");
+  let encoder = new WPILOGEncoder("SolversScope");
   fields.forEach((field, fieldIndex) => {
     let fieldData = log.getRange(field, -Infinity, Infinity);
     let fieldType = log.getType(field);
@@ -248,11 +247,11 @@ function generateWPILOG(
       }
     }
     if (metadata === "") {
-      metadata = JSON.stringify({ exporter: "AdvantageScope" });
+      metadata = JSON.stringify({ exporter: "SolversScope" });
     } else {
       try {
         let metadataParsed = JSON.parse(metadata);
-        metadataParsed.exporter = "AdvantageScope";
+        metadataParsed.exporter = "SolversScope";
         metadata = JSON.stringify(metadataParsed);
       } catch {}
     }
@@ -343,7 +342,7 @@ async function generateMCAP(
   let logBuffer = new TempBuffer();
   const writer = new McapWriter({ writable: logBuffer });
   await writer.start({
-    library: "AdvantageScope",
+    library: "SolversScope",
     profile: ""
   });
 

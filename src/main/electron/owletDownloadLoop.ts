@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -37,7 +36,7 @@ export async function startOwletDownloadLoop() {
     }
     try {
       await downloadOwletInternal(OWLET_STORAGE, getElectronPlatform());
-      statusText = "Owlet is up-to-date. AdvantageScope will check for updates periodically.";
+      statusText = "Owlet is up-to-date. SolversScope will check for updates periodically.";
       setTimeout(() => check(), SUCCESS_TIMEOUT_MS);
     } catch {
       statusText = "Using offline owlet cache. Checking for updates soon.";

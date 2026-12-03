@@ -1,13 +1,11 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
 // at the root directory of this project.
 
-import { BuiltIn3dFields } from "../../shared/AdvantageScopeAssets";
+import { BuiltIn3dFields } from "../../shared/SolversScopeAssets";
 import { SourceListItemState, SourceListOptionValueConfig, SourceListState } from "../../shared/SourceListConfig";
-import { IS_LITE } from "../../shared/buildConstants";
 import {
   APRIL_TAG_16H5_COUNT,
   APRIL_TAG_36H11_COUNT,
@@ -18,22 +16,21 @@ import {
   grabPosesAuto,
   rotationSequenceToQuaternion
 } from "../../shared/geometry";
+import { extractMergePrefix } from "../../shared/log/LogKeyUtils";
 import { MechanismState, getMechanismState, mergeMechanismStates } from "../../shared/log/LogMechanismState";
 import { getOrDefault } from "../../shared/log/LogUtil";
 import LoggableType from "../../shared/log/LoggableType";
 import { ALLIANCE_KEYS, DRIVER_STATION_KEYS, getDriverStation, getIsRedAlliance } from "../../shared/log/RobotState";
 import { Field3dRendererCommand, Field3dRendererCommand_AnyObj } from "../../shared/renderers/Field3dRenderer";
 import { clampValue, createUUID } from "../../shared/util";
-import { extractMergePrefix } from "../../shared/log/LogKeyUtils";
-import { getLiveScore } from "../liveScore";
 import SourceList from "../SourceList";
+import { getLiveScore } from "../liveScore";
 import Field3dController_Config from "./Field3dController_Config";
-import TabController, { setupKeyboardControls } from "./TabController";
+import TabController from "./TabController";
 
 export default class Field3dController implements TabController {
   UUID = createUUID();
 
-  private XR_BUTTON: HTMLButtonElement;
   private FIELD_SELECT: HTMLSelectElement;
   private FIELD_MODE_SELECT: HTMLSelectElement;
   private THEME_SELECT: HTMLSelectElement;
@@ -48,7 +45,6 @@ export default class Field3dController implements TabController {
       []
     );
     let settings = root.getElementsByClassName("field-3d-settings")[0] as HTMLElement;
-    this.XR_BUTTON = settings.getElementsByClassName("xr-button")[0] as HTMLButtonElement;
     this.FIELD_SELECT = settings.getElementsByClassName("field-select")[0] as HTMLSelectElement;
     this.FIELD_MODE_SELECT = settings.getElementsByClassName("field-mode-select")[0] as HTMLSelectElement;
     this.THEME_SELECT = settings.getElementsByClassName("theme-select")[0] as HTMLSelectElement;
@@ -75,18 +71,6 @@ export default class Field3dController implements TabController {
       });
     }
 
-    // Set up XR button
-    if (IS_LITE) {
-      Array.from(settings.getElementsByClassName("xr-control")).forEach((element) => {
-        let htmlElement = element as HTMLElement;
-        htmlElement.parentElement?.removeChild(htmlElement);
-      });
-    }
-    setupKeyboardControls(this.XR_BUTTON);
-    this.XR_BUTTON.addEventListener("click", () => {
-      window.sendMainMessage("open-xr", this.UUID);
-    });
-
     // Set up game select
     this.FIELD_SELECT.addEventListener("change", () => {
       let isFTC = [...(window.assets === null ? [] : window.assets.field3ds), ...BuiltIn3dFields].find(
@@ -100,15 +84,6 @@ export default class Field3dController implements TabController {
     });
     this.updateFieldOptions();
     this.updateRobotOptions();
-  }
-
-  /** Sets whether XR streamling is currently active for this tab. */
-  setXRActive(active: boolean) {
-    if (active) {
-      this.XR_BUTTON.classList.add("active");
-    } else {
-      this.XR_BUTTON.classList.remove("active");
-    }
   }
 
   /** Updates field select with the latest options. */

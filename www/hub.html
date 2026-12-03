@@ -1,6 +1,5 @@
 <!--
   Copyright (c) 2021-2026 Littleton Robotics
-  http://github.com/Mechanical-Advantage
 
   Use of this source code is governed by a BSD
   license that can be found in the LICENSE file
@@ -13,11 +12,11 @@
     <meta charset="UTF-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src ws: http: file: blob:"
+      content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src ws: http: file: blob: https://*.supabase.co wss://*.supabase.co"
     />
     <meta
       http-equiv="X-Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src ws: http: file: blob:"
+      content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src ws: http: file: blob: https://*.supabase.co wss://*.supabase.co"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" href="global.css" />
@@ -39,6 +38,11 @@
     <script src="boot/boot.js"></script>
     <div class="title-bar" hidden>
       <div class="title-bar-text">SolversScope</div>
+    </div>
+    <div class="title-bar-actions">
+      <button class="import-cad-button" title="Import your robot's CAD (drag and drop or search for the .glb file)">
+        <span>+ Robot CAD</span>
+      </button>
     </div>
     <div class="title-bar-menu">
       <table>
@@ -247,19 +251,6 @@
                 <option value="dark">Black & Gold (Default)</option>
                 <option value="light">Light Mode</option>
               </select>
-            </div>
-          </div>
-
-          <div class="xr-control title">
-            <div class="full">XR</div>
-          </div>
-          <div class="xr-control input tall">
-            <div class="full">
-              <div class="split split-1">
-                <div class="xr-button" tabindex="0" title="Start XR streaming">
-                  <img src="symbols/viewinar.svg" />
-                </div>
-              </div>
             </div>
           </div>
         </div>

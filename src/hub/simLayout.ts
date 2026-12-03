@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -12,16 +11,16 @@ import { createUUID } from "../shared/util";
 import { applyFlowerAnimation } from "./flowerAnim";
 
 /**
- * Opening a BioBuzz SimLoop log (the robot repo's `simAuto` / sim tests) with no field views set up
+ * Opening a BioBuzz robot-code sim log (the robot repo's `simAuto` / sim tests) with no field views set up
  * shows only an empty field, which looks like the run did nothing. When such a log loads and no
  * field or graph tab has anything assigned, this adds the team's sim layout (www/layouts/biobuzz-sim.json,
- * a copy of the robot repo's sim/advantagescope/layout.json): 3D + 2D field with the robot, POLLEN in
+ * a copy of the robot repo's sim/solversscope/layout.json): 3D + 2D field with the robot, POLLEN in
  * flight, HIVE tips and shot arcs, plus the mechanism and graph tabs. Then it plays the run from START.
- * Tabs the user configured, and the SolversScope tools, are kept. In plain AdvantageScope mode
+ * Tabs the user configured, and the SolversScope tools, are kept. In plain mode
  * (View menu) no Auto Check tab is added.
  */
 
-/** Present in every BioBuzz SimLoop RLOG (the true robot pose for the field views). */
+/** Present in every BioBuzz robot-code sim RLOG (the true robot pose for the field views). */
 const SIM_ROBOT_KEY = "RealOutputs/Field/Robot";
 const LEG_KEY = "RealOutputs/Auto/leg";
 export const SIM_LAYOUT_URL = "layouts/biobuzz-sim.json";
@@ -174,15 +173,23 @@ export function retryRobotModelCheck() {
   if (robotCheckPending && !window.preferences?.plainMode) checkRobotModel();
 }
 
-/** Sets the robot model on the 3D tabs' robot + ghost sources for this sim log. */
-export function useRobotModel(model: string) {
+/**
+ * Sets the robot model on the 3D tabs' robot + ghost sources for this sim log. With `allRobots` (a robot
+ * the user just imported) every robot source takes it, except the HIVE bars.
+ */
+export function useRobotModel(model: string, allRobots = false) {
   const state = window.tabs.saveState();
   let changed = false;
   for (const tab of state.tabs) {
-    const controller = field3dState(tab) as { sources?: { logKey: string; options?: Record<string, string> }[] } | null;
+    const controller = field3dState(tab) as {
+      sources?: { type?: string; logKey: string; options?: Record<string, string> }[];
+    } | null;
     if (controller === null || !Array.isArray(controller.sources)) continue;
     for (const source of controller.sources) {
-      if (ROBOT_SOURCE_KEYS.includes(source.logKey) && source.options !== undefined && source.options.model !== model) {
+      const wanted =
+        ROBOT_SOURCE_KEYS.includes(source.logKey) ||
+        (allRobots && source.type === "robot" && !(source.logKey in HIVE_MODELS));
+      if (wanted && source.options !== undefined && source.options.model !== model) {
         source.options.model = model;
         changed = true;
       }
@@ -228,7 +235,7 @@ function checkRobotModel() {
   }
 }
 
-/** Plain AdvantageScope mode: closes SolversScope's own tabs (Shot Lab, Drive Sim, Telemetry, Auto Check). */
+/** Plain mode: closes SolversScope's own tabs (Shot Lab, Drive Sim, Telemetry, Auto Check). */
 export function removeSolversTabs() {
   const state = window.tabs.saveState();
   const selected = state.tabs[state.selected];

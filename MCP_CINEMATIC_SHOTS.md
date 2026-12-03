@@ -13,7 +13,7 @@ Add the SolversScope MCP server to your Claude configuration (`~/.claude/mcp.jso
   "mcpServers": {
     "solvers-scope": {
       "command": "node",
-      "args": ["/Users/brandon/StudioProjects/AdvantageScope/tools/solverscope-mcp/dist/index.js"]
+      "args": ["/Users/brandon/StudioProjects/SolversScope/tools/solverscope-mcp/dist/index.js"]
     }
   }
 }

@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -25,6 +24,7 @@ import {
   TargetZone,
   TrajectoryResult
 } from "./PhysicsEngine";
+import { SHOT_ERROR } from "./RobotConstants";
 import { RobotState2d, ShooterConfig, computeLaunchState, launchDirection } from "./ShotLaunch";
 import { Random, Vector3, cross, dot, length } from "./vector";
 
@@ -64,7 +64,12 @@ export interface ShotErrorModel {
   /** Contact from defenders while shooting. */
   defense: { bumpProbability: number; bumpSpeedStdDev: number; bumpYawStdDevDeg: number };
   /** Ball slips on the wheels / hood at launch: always loses some speed and spin, by a varying amount. */
-  wheelSlip: { speedLossMeanPct: number; speedLossStdDevPct: number; spinLossMeanPct: number; spinLossStdDevPct: number };
+  wheelSlip: {
+    speedLossMeanPct: number;
+    speedLossStdDevPct: number;
+    spinLossMeanPct: number;
+    spinLossStdDevPct: number;
+  };
   /** Frame flex and vibration while the robot drives: extra aim jitter that grows with robot speed. */
   launchVibration: { baseStdDevDeg: number; extraDegPerMps: number };
   /** Ball seats off-center in the shooter (sideways offset at release). */
@@ -121,29 +126,10 @@ export const ZERO_ERROR_MODEL: ShotErrorModel = {
 };
 
 /**
- * Typical starting values for a decent FTC shooter. These are ESTIMATES: replace each with numbers
- * measured on your robot (log flywheel RPM, battery voltage, pose error vs. tape marks, etc).
+ * The robot's shot error (Shot Lab's "typical" preset). The numbers live in RobotConstants.ts (SHOT_ERROR):
+ * replace each estimate there with numbers measured on your robot.
  */
-export const TYPICAL_ERROR_MODEL: ShotErrorModel = {
-  exitSpeed: { stdDevPct: 2 },
-  battery: { nominalVolts: 12.6, stdDevVolts: 0.4, referenceVolts: 12.6, speedPctPerVolt: 1.5 },
-  flywheelRecovery: { dropPct: 6, recoveryTauSec: 0.25, shotIntervalSec: 0.4 },
-  hoodAngle: { stdDevDeg: 0.75, biasDeg: 0 },
-  turretYaw: { stdDevDeg: 0.75, biasDeg: 0 },
-  spin: { rpmStdDevPct: 5, axisTiltStdDevDeg: 4 },
-  releaseLatency: { meanMs: 40, stdDevMs: 15, compensatedMs: 40 },
-  localization: { xyStdDev: 0.03, headingStdDevDeg: 1 },
-  velocityEstimate: { stdDev: 0.08 },
-  launchHeight: { stdDev: 0.005 },
-  gamePiece: { massStdDevPct: 3, radiusStdDev: 0.001, dragStdDevPct: 5, magnusStdDevPct: 10, restitutionStdDev: 0.05 },
-  air: { gustStdDev: 0.15 },
-  defense: { bumpProbability: 0.05, bumpSpeedStdDev: 0.4, bumpYawStdDevDeg: 5 },
-  wheelSlip: { speedLossMeanPct: 1.5, speedLossStdDevPct: 1.5, spinLossMeanPct: 6, spinLossStdDevPct: 6 },
-  launchVibration: { baseStdDevDeg: 0.15, extraDegPerMps: 0.6 },
-  seating: { lateralStdDev: 0.004 },
-  airDensity: { stdDevPct: 3 },
-  surface: { restitutionStdDev: 0.04, frictionStdDev: 0.08, bounceAngleStdDevDeg: 3 }
-};
+export const TYPICAL_ERROR_MODEL: ShotErrorModel = structuredClone(SHOT_ERROR);
 
 /** Copy of the model with only the given sources enabled. */
 export function isolateErrorSources(model: ShotErrorModel, keys: ErrorSourceKey[]): ShotErrorModel {

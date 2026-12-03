@@ -1,12 +1,10 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
 // at the root directory of this project.
 
 import {
-  AdvantageScopeAssets,
   Config2d,
   Config3dField,
   Config3dField_AprilTag,
@@ -20,8 +18,9 @@ import {
   ConfigJoystick_Joystick,
   ConfigJoystick_Touchpad,
   DEFAULT_DRIVER_STATIONS_FRC,
-  DEFAULT_DRIVER_STATIONS_FTC
-} from "../shared/AdvantageScopeAssets";
+  DEFAULT_DRIVER_STATIONS_FTC,
+  SolversScopeAssets
+} from "../shared/SolversScopeAssets";
 import { checkArrayType } from "../shared/util";
 
 export function parseField2d(configRaw: unknown): Config2d | "invalid" | "skip" {
@@ -656,9 +655,9 @@ export function parseJoystick(configRaw: unknown): ConfigJoystick | "invalid" {
   return "invalid";
 }
 
-export function filterAndSortAssets(assets: AdvantageScopeAssets): AdvantageScopeAssets {
+export function filterAndSortAssets(assets: SolversScopeAssets): SolversScopeAssets {
   // Remove duplicate names
-  let uniqueAssets: AdvantageScopeAssets = {
+  let uniqueAssets: SolversScopeAssets = {
     field2ds: [],
     field3ds: [],
     robots: [],

@@ -8,14 +8,14 @@ import TabItem from '@theme/TabItem';
 # 📝 Unofficial REV-Compatible Logger
 
 :::info
-New in 2026, REVLib includes an official logging solution for saving data from the Spark Max and Spark Flex to a REV CAN log (`.revlog`). See [here](https://codedocs.revrobotics.com/java/com/revrobotics/util/statuslogger) for details. These files can be opened directly in AdvantageScope, but cannot be precisely synchronized to other data sources.
+New in 2026, REVLib includes an official logging solution for saving data from the Spark Max and Spark Flex to a REV CAN log (`.revlog`). See [here](https://codedocs.revrobotics.com/java/com/revrobotics/util/statuslogger) for details. These files can be opened directly in SolversScope, but cannot be precisely synchronized to other data sources.
 
-AdvantageScope's _Unofficial_ REV-Compatible Logger (URCL) will also remain available to teams in 2026 to ensure a smooth transition and provide feature parity with previous seasons. We will have more details to share about logging options in 2027 and beyond at a later date.
+SolversScope's _Unofficial_ REV-Compatible Logger (URCL) will also remain available to teams in 2026 to ensure a smooth transition and provide feature parity with previous seasons. We will have more details to share about logging options in 2027 and beyond at a later date.
 :::
 
 URCL (**U**nofficial **R**EV-**C**ompatible **L**ogger) is a logging library available for Java, C++, and Python which automatically records data from the Spark Max and Spark Flex. This enables live plotting and logging of all devices similar to CTRE's [Tuner X plotting feature](https://v6.docs.ctr-electronics.com/en/latest/docs/tuner/plotting.html) and [Phoenix 6 signal logger](https://pro.docs.ctr-electronics.com/en/latest/docs/api-reference/api-usage/signal-logging.html).
 
-After setup, periodic CAN frames from all Spark Max and Spark Flex devices are published to NetworkTables or DataLog. When using NetworkTables, WPILib's [DataLogManager](https://docs.wpilib.org/en/stable/docs/software/telemetry/datalog.html) can be used to capture the data to a log file. These frames are viewable in AdvantageScope (see [Managing Log Files](/overview/log-files) and [Connecting to Live Sources](/overview/live-sources)).
+After setup, periodic CAN frames from all Spark Max and Spark Flex devices are published to NetworkTables or DataLog. When using NetworkTables, WPILib's [DataLogManager](https://docs.wpilib.org/en/stable/docs/software/telemetry/datalog.html) can be used to capture the data to a log file. These frames are viewable in SolversScope (see [Managing Log Files](/overview/log-files) and [Connecting to Live Sources](/overview/live-sources)).
 
 - **All signals** are captured automatically, with **no manual setup for new devices**.
 - **Every frame is captured**, even when the status frame period is faster than the robot loop cycle.
@@ -24,7 +24,7 @@ After setup, periodic CAN frames from all Spark Max and Spark Flex devices are p
 - **All functions of REVLib are unaffected.**
 
 :::info
-As this library is not an official REV tool, support queries should be directed to the URCL [issues page](https://github.com/Mechanical-Advantage/URCL/issues) or software@team6328.org rather than REV's support contact.
+As this library is not an official REV tool, support queries should be directed to the URCL issues page rather than REV's support contact.
 :::
 
 ## Setup
@@ -32,7 +32,7 @@ As this library is not an official REV tool, support queries should be directed 
 Install the URCL vendordep by following the instructions to install [3rd party libraries](https://docs.wpilib.org/en/stable/docs/software/vscode-overview/3rd-party-libraries.html) using the dependency manager in VSCode. Alternatively, you can use the following vendor JSON URL:
 
 ```
-https://raw.githubusercontent.com/Mechanical-Advantage/URCL/main/URCL.json
+(URCL alias file)
 ```
 
 URCL publishes to NetworkTables by default, where data can be saved to a log file by enabling WPILib's DataLogManager. Alternatively, URCL can log directly to a DataLog. The logger should be started in `robotInit`, as shown below.
@@ -165,10 +165,10 @@ sysIdRoutine.dynamic(SysIdRoutine.Direction.kReverse);
 
 2. Run the SysId routine on the robot. The SysId commands can be configured as auto routines or connected to a button trigger.
 
-3. Download the log file and open it in AdvantageScope. In the menu bar, go to `File` > `Export Data...`. Set the format to "WPILOG" and the field set to "Include Generated". Click the save icon and choose a location to save the log.
+3. Download the log file and open it in SolversScope. In the menu bar, go to `File` > `Export Data...`. Set the format to "WPILOG" and the field set to "Include Generated". Click the save icon and choose a location to save the log.
 
 :::warning
-The log file from the robot must be opened and exported by AdvantageScope _before opening it using the SysId analyzer_. This is required to convert the CAN data recorded by URCL to a format compatible with SysId.
+The log file from the robot must be opened and exported by SolversScope _before opening it using the SysId analyzer_. This is required to convert the CAN data recorded by URCL to a format compatible with SysId.
 :::
 
 3. Open the SysId analyzer by searching for "WPILib: Start Tool" in the VSCode command palette and choosing "SysId" (or using the desktop launcher on Windows). Open the exported log file by clicking "Open data log file..."

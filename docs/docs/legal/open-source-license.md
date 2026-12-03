@@ -15,11 +15,11 @@ modification, are permitted provided that the following conditions are met:
   notice, this list of conditions and the following disclaimer in the
   documentation and/or other materials provided with the distribution.
 - Neither the name of Littleton Robotics, FRC 6328 ("Mechanical Advantage"),
-  AdvantageScope, nor the names of other AdvantageScope contributors may be
+  SolversScope, nor the names of other SolversScope contributors may be
   used to endorse or promote products derived from this software without
   specific prior written permission.
 
-THIS SOFTWARE IS PROVIDED BY LITTLETON ROBOTICS AND OTHER ADVANTAGESCOPE
+THIS SOFTWARE IS PROVIDED BY LITTLETON ROBOTICS AND OTHER SOLVERSSCOPE
 CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT
 NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY NONINFRINGEMENT
 AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL

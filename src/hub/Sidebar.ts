@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -315,10 +314,6 @@ export default class Sidebar {
       div.classList.add("search-results-item");
       div.innerText = field;
       div.addEventListener("mousedown", () => {
-        this.searchHoveredIndex = index;
-        this.runSearch();
-      });
-      div.addEventListener("touchdown", () => {
         this.searchHoveredIndex = index;
         this.runSearch();
       });
@@ -707,15 +702,6 @@ export default class Sidebar {
             }
             mouseDownInfo = null;
           }
-        });
-        label.addEventListener("touchstart", (event) => {
-          let touch = event.targetTouches[0];
-          dragEvent(
-            touch.clientX,
-            touch.clientY,
-            touch.clientX - label.getBoundingClientRect().x,
-            touch.clientY - label.getBoundingClientRect().y
-          );
         });
       }
 

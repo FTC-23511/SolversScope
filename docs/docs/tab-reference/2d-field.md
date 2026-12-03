@@ -38,7 +38,7 @@ In either locked mode, the camera can be freely panned away from the robot. The 
 
 To get started, drag a field to the "Poses" section. Delete an object using the X button, or hide it temporarily by clicking the eye icon or double-clicking the field name. To remove all objects, click the trash can near the axis title and then `Clear All`. Objects can be rearranged in the list by clicking and dragging.
 
-**To customize each object, click the colored icon or right-click on the field name.** AdvantageScope supports a large number of object types, many of which can be customized (such as changing colors). Some objects must be added as children to an existing object.
+**To customize each object, click the colored icon or right-click on the field name.** SolversScope supports a large number of object types, many of which can be customized (such as changing colors). Some objects must be added as children to an existing object.
 
 :::tip
 To see a full list of supported object types, click the `?` icon. This list also includes the supported data types and whether the objects must be added as children.

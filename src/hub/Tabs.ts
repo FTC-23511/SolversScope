@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -11,6 +10,7 @@ import TabType, { getDefaultTabTitle, getTabIcon } from "../shared/TabType";
 import { Distribution, DISTRIBUTION } from "../shared/buildConstants";
 import { getAutonomousKey, getEnabledKey, getUtilityKey } from "../shared/log/RobotState";
 import AutoCheckRenderer from "../shared/renderers/AutoCheckRenderer";
+import CameraPovRenderer from "../shared/renderers/CameraPovRenderer";
 import ConsoleRenderer from "../shared/renderers/ConsoleRenderer";
 import DocumentationRenderer from "../shared/renderers/DocumentationRenderer";
 import DriveSimRenderer from "../shared/renderers/DriveSimRenderer";
@@ -21,7 +21,6 @@ import LineGraphRenderer from "../shared/renderers/LineGraphRenderer";
 import MechanismRenderer from "../shared/renderers/MechanismRenderer";
 import MetadataRenderer from "../shared/renderers/MetadataRenderer";
 import MultiFieldRenderer from "../shared/renderers/MultiFieldRenderer";
-import CameraPovRenderer from "../shared/renderers/CameraPovRenderer";
 import PointsRenderer from "../shared/renderers/PointsRenderer";
 import ShotLabRenderer from "../shared/renderers/ShotLabRenderer";
 import StatisticsRenderer from "../shared/renderers/StatisticsRenderer";
@@ -35,6 +34,7 @@ import { clampValue } from "../shared/util";
 import ScrollSensor, { ScrollSensorMouseControl } from "./ScrollSensor";
 import Timeline from "./Timeline";
 import AutoCheckController from "./controllers/AutoCheckController";
+import CameraPovController from "./controllers/CameraPovController";
 import ConsoleController from "./controllers/ConsoleController";
 import DriveSimController from "./controllers/DriveSimController";
 import Field2dController from "./controllers/Field2dController";
@@ -44,7 +44,6 @@ import LineGraphController from "./controllers/LineGraphController";
 import MechanismController from "./controllers/MechanismController";
 import MetadataController from "./controllers/MetadataController";
 import MultiFieldController from "./controllers/MultiFieldController";
-import CameraPovController from "./controllers/CameraPovController";
 import PointsController from "./controllers/PointsController";
 import ShotLabController from "./controllers/ShotLabController";
 import StatisticsController from "./controllers/StatisticsController";
@@ -91,7 +90,6 @@ export default class Tabs {
   }[] = [];
   private selectedTab = 0;
   private activeSatellites: string[] = [];
-  private activeXRUUID: string | null = null;
   private controlsHandleActive = false;
 
   constructor() {
@@ -364,8 +362,7 @@ export default class Tabs {
       this.tabList.forEach((tab, index) => {
         let activeLocal = index === this.selectedTab;
         let activeSatellite = this.activeSatellites.includes(tab.controller.UUID);
-        let activeXR = tab.controller.UUID === this.activeXRUUID;
-        if (activeLocal || activeSatellite || activeXR) {
+        if (activeLocal || activeSatellite) {
           if (tab.type === TabType.Table) {
             // Update range from renderer
             let renderer = tab.renderer as TableRenderer;
@@ -388,9 +385,6 @@ export default class Tabs {
               command: command,
               title: title
             });
-          }
-          if (activeXR) {
-            window.sendMainMessage("update-xr-command", command);
           }
         }
       });
@@ -693,17 +687,12 @@ export default class Tabs {
     let minIndex = DISTRIBUTION === Distribution.LiteDS ? (this.tabList.length > 1 ? 0 : 1) : 1;
     if (index < minIndex || index > this.tabList.length - 1) return;
 
-    // If active XR, confirm before closing
-    if (!force && this.tabList[index].controller.UUID === this.activeXRUUID) {
-      window.sendMainMessage("confirm-xr-close", this.activeXRUUID);
-    } else {
-      this.RENDERER_CONTENT.removeChild(this.tabList[index].rendererElement);
-      this.CONTROLS_CONTENT.removeChild(this.tabList[index].controlsElement);
-      this.tabList.splice(index, 1);
-      if (this.selectedTab > index) this.selectedTab--;
-      if (this.selectedTab > this.tabList.length - 1) this.selectedTab = this.tabList.length - 1;
-      this.updateElements();
-    }
+    this.RENDERER_CONTENT.removeChild(this.tabList[index].rendererElement);
+    this.CONTROLS_CONTENT.removeChild(this.tabList[index].controlsElement);
+    this.tabList.splice(index, 1);
+    if (this.selectedTab > index) this.selectedTab--;
+    if (this.selectedTab > this.tabList.length - 1) this.selectedTab = this.tabList.length - 1;
+    this.updateElements();
   }
 
   /** Returns the index of the selected tab. */
@@ -757,16 +746,6 @@ export default class Tabs {
   /** Updates the list of active satellites for data publishing. */
   setActiveSatellites(activeSatellites: string[]) {
     this.activeSatellites = activeSatellites;
-  }
-
-  /** Updates the UUID for the tab broadcasting to XR. */
-  setActiveXRUUID(uuid: string | null) {
-    this.activeXRUUID = uuid;
-    this.tabList.forEach((tab) => {
-      if (tab.type === TabType.Field3d) {
-        (tab.controller as Field3dController).setXRActive(tab.controller.UUID === uuid);
-      }
-    });
   }
 
   /** Check whether the UUID is associated with a tab. */

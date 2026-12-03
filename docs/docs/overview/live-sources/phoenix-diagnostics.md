@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Phoenix Diagnostics
 
-AdvantageScope supports live-streaming of signals from Phoenix 6 devices with **no setup in user code**. This enables easy debugging and tuning of Phoenix devices using the familiar interface and full power of AdvantageScope:
+SolversScope supports live-streaming of signals from Phoenix 6 devices with **no setup in user code**. This enables easy debugging and tuning of Phoenix devices using the familiar interface and full power of SolversScope:
 
 - Flexible visualization options, including support for tables and statistical analysis
 - Full support for unit-aware graphing, including implicit and one-click unit conversion ([docs](/tab-reference/line-graph/units))
@@ -19,10 +19,10 @@ To connect, select "Phoenix Diagnostics" when connecting to the robot or simulat
 
 ![Line graph screenshot](./img/phoenix-1.png)
 
-AdvantageScope's 📊 [Statistics](/tab-reference/statistics) tab also enables advanced analysis of Phoenix signals, with support for histograms, custom ranges, and derived fields for relative and absolute error measurements:
+SolversScope's 📊 [Statistics](/tab-reference/statistics) tab also enables advanced analysis of Phoenix signals, with support for histograms, custom ranges, and derived fields for relative and absolute error measurements:
 
 ![Statistics screenshot](./img/phoenix-2.png)
 
 :::note
-This feature may occasionally experience issues as a result of Phoenix updates. We recommend using the latest version of AdvantageScope to minimize issues. Otherwise, please [open an issue](https://github.com/Mechanical-Advantage/AdvantageScope/issues) to let us know about any problems.
+This feature may occasionally experience issues as a result of Phoenix updates. We recommend using the latest version of SolversScope to minimize issues. Otherwise, please open an issue to let us know about any problems.
 :::

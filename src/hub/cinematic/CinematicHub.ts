@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics & FTC Team 23511 Seattle Solvers
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -14,10 +13,10 @@
  * Nothing here runs unless the main process asks, so the live view is unaffected when the command server is off.
  */
 
-import { BuiltIn3dFields } from "../../shared/AdvantageScopeAssets";
+import { BuiltIn3dFields } from "../../shared/SolversScopeAssets";
 import TabType from "../../shared/TabType";
-import { CameraState, Shot, ShotEvaluator, shotEntityRefs, validateShot } from "../../shared/cinematic/CameraShot";
 import { PresetName, PresetParams, resolvePreset } from "../../shared/cinematic/CameraPresets";
+import { CameraState, Shot, ShotEvaluator, shotEntityRefs, validateShot } from "../../shared/cinematic/CameraShot";
 import { ReplaySource } from "../../shared/cinematic/ReplaySource";
 import { SubTime } from "../../shared/cinematic/Timing";
 import Field3dRenderer from "../../shared/renderers/Field3dRenderer";
@@ -42,7 +41,10 @@ const evaluators = new Map<string, ShotEvaluator>();
 function findController(): Field3dController {
   const controllers = window.tabs.findControllers(TabType.Field3d) as Field3dController[];
   if (controllers.length === 0) {
-    throw new CinematicError("no_field_tab", "Open a log and add a 3D Field tab (File > Open, then Tabs > 3D Field) first.");
+    throw new CinematicError(
+      "no_field_tab",
+      "Open a log and add a 3D Field tab (File > Open, then Tabs > 3D Field) first."
+    );
   }
   return controllers[0];
 }
@@ -50,7 +52,13 @@ function findController(): Field3dController {
 function getSession(): Session {
   const controller = findController();
   const range = window.log.getTimestampRange();
-  const key = [controller.UUID, JSON.stringify(controller.getReplayKeys()), range[0], range[1], window.log.getFieldCount()].join("|");
+  const key = [
+    controller.UUID,
+    JSON.stringify(controller.getReplayKeys()),
+    range[0],
+    range[1],
+    window.log.getFieldCount()
+  ].join("|");
   if (session === null || session.key !== key) {
     if (window.log.getFieldCount() === 0) throw new CinematicError("no_replay", "No log is open.");
     session = { controller, replay: makeRlogReplaySource(controller), key };
@@ -61,20 +69,29 @@ function getSession(): Session {
 
 function checkTime(replay: ReplaySource, t: number, what = "t") {
   if (!Number.isFinite(t) || t < replay.startTime - 1e-9 || t > replay.endTime + 1e-9) {
-    throw new CinematicError("t_out_of_range", `${what}=${t} is outside the replay [${replay.startTime}, ${replay.endTime}] seconds`, {
-      min: replay.startTime,
-      max: replay.endTime
-    });
+    throw new CinematicError(
+      "t_out_of_range",
+      `${what}=${t} is outside the replay [${replay.startTime}, ${replay.endTime}] seconds`,
+      {
+        min: replay.startTime,
+        max: replay.endTime
+      }
+    );
   }
 }
 
 function evaluatorFor(replay: ReplaySource, shot: Shot): ShotEvaluator {
   const errors = validateShot(shot);
-  if (errors.length > 0) throw new CinematicError("invalid_shot", errors.map((e) => `${e.path}: ${e.message}`).join("; "), errors);
+  if (errors.length > 0)
+    throw new CinematicError("invalid_shot", errors.map((e) => `${e.path}: ${e.message}`).join("; "), errors);
   const known = new Set(replay.entities().map((e) => e.id));
   const missing = shotEntityRefs(shot).filter((id) => !known.has(id));
   if (missing.length > 0) {
-    throw new CinematicError("unknown_entity", `Unknown entity id(s): ${missing.join(", ")}. Call get_scene for valid ids.`, { missing });
+    throw new CinematicError(
+      "unknown_entity",
+      `Unknown entity id(s): ${missing.join(", ")}. Call get_scene for valid ids.`,
+      { missing }
+    );
   }
   const key = JSON.stringify(shot);
   let evaluator = evaluators.get(key);
@@ -102,10 +119,12 @@ function fieldInfo(replay: ReplaySource) {
 }
 
 const COORDINATE_DOCS: { [key: string]: string } = {
-  "center-red": "Origin at the field center, +X facing away from the red alliance wall, +Y to the left of +X (Systemcore).",
+  "center-red":
+    "Origin at the field center, +X facing away from the red alliance wall, +Y to the left of +X (Systemcore).",
   "center-rotated":
     "Origin at the field center, +X facing to the right from the perspective of the red alliance wall (FTC traditional, 2024-2025 to 2026-2027).",
-  "wall-blue": "Origin at the rightmost corner of the blue alliance wall, +X facing the red alliance wall (FRC 2023-2026).",
+  "wall-blue":
+    "Origin at the rightmost corner of the blue alliance wall, +X facing the red alliance wall (FRC 2023-2026).",
   "wall-alliance":
     "Origin at the rightmost corner of the robot's current alliance wall, +X facing the opposite alliance wall (FRC 2022)."
 };
@@ -120,8 +139,15 @@ function scene(data: { t?: number }) {
     duration: replay.duration,
     samples: (() => {
       const times = replay.sampleTimes;
-      const gaps = times.slice(1).map((t, i) => t - times[i]).sort((a, b) => a - b);
-      return { count: times.length, medianInterval: gaps[Math.floor(gaps.length / 2)] ?? 0, maxInterval: gaps[gaps.length - 1] ?? 0 };
+      const gaps = times
+        .slice(1)
+        .map((t, i) => t - times[i])
+        .sort((a, b) => a - b);
+      return {
+        count: times.length,
+        medianInterval: gaps[Math.floor(gaps.length / 2)] ?? 0,
+        maxInterval: gaps[gaps.length - 1] ?? 0
+      };
     })(),
     frame: {
       coordinateSystem: replay.frame.coordinateSystem,
@@ -183,7 +209,8 @@ function preset(data: { preset: PresetName; params: PresetParams }) {
 }
 
 function record(data: { action: "start" | "stop" | "status" }) {
-  if (window.log.getFieldCount() === 0) throw new CinematicError("no_replay", "No log or live data is open, so there is nothing to record.");
+  if (window.log.getFieldCount() === 0)
+    throw new CinematicError("no_replay", "No log or live data is open, so there is nothing to record.");
   const before = recorder.get();
   if (data.action === "start") {
     if (before.recording) throw new CinematicError("already_recording", "Already recording. Call record_stop first.");
@@ -212,11 +239,14 @@ function liveLook(data: { shot: Shot; t: number }) {
   window.selection.pause(); // The sim layout auto-plays the run; hold the live view still at t
   window.selection.setSelectedTime(data.t);
   const applied = renderer.lookThroughCinematicPose(camera.position, camera.rotation, camera.fov);
-  const robotOf = (c: { objects: { type: string; poses: { pose: unknown }[] }[] }) => c.objects.find((o) => o.type === "robot")?.poses[0]?.pose;
+  const robotOf = (c: { objects: { type: string; poses: { pose: unknown }[] }[] }) =>
+    c.objects.find((o) => o.type === "robot")?.poses[0]?.pose;
   const diagnostics = {
     selectedTabType: window.tabs.getSelectedTabType(),
     field3dControllers: window.tabs.findControllers(TabType.Field3d).length,
-    canvases: Array.from(document.querySelectorAll("canvas.field-3d-canvas")).map((c) => Math.round(c.getBoundingClientRect().width)),
+    canvases: Array.from(document.querySelectorAll("canvas.field-3d-canvas")).map((c) =>
+      Math.round(c.getBoundingClientRect().width)
+    ),
     renderTime: window.selection.getRenderTime(),
     liveRobot: robotOf(controller.getCommand() as any),
     offlineRobot: robotOf(replay.sample(data.t).command as any),
@@ -224,12 +254,19 @@ function liveLook(data: { shot: Shot; t: number }) {
   };
   const canvas = document.querySelector("canvas.field-3d-canvas") as HTMLCanvasElement;
   const rect = canvas.getBoundingClientRect();
-  return { rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height }, selectedTab: index, camera, applied, diagnostics };
+  return {
+    rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+    selectedTab: index,
+    camera,
+    applied,
+    diagnostics
+  };
 }
 
 export function handleCinematicMessage(name: string, data: any) {
-  const reply = (body: { ok: true; result: unknown } | { ok: false; error: { code: string; message: string; details?: unknown } }) =>
-    window.sendMainMessage("cin-response", { requestId: data.requestId, ...body });
+  const reply = (
+    body: { ok: true; result: unknown } | { ok: false; error: { code: string; message: string; details?: unknown } }
+  ) => window.sendMainMessage("cin-response", { requestId: data.requestId, ...body });
   try {
     switch (name) {
       case "cin-scene":

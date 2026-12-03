@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -7,7 +6,7 @@
 
 import * as THREE from "three";
 import { GLTF, GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { Config3dField } from "../../../AdvantageScopeAssets";
+import { Config3dField } from "../../../SolversScopeAssets";
 import { rotationSequenceToQuaternion } from "../../../geometry";
 import optimizeGeometries from "../OptimizeGeometries";
 import { prepareTransfer } from "./prepareTransfer";
@@ -97,9 +96,7 @@ self.onmessage = (event) => {
           ...fieldMeshes.carpet,
           ...fieldMeshes.sign,
           ...fieldMeshes.aprilTags
-        ].forEach((mesh) =>
-          field.add(mesh)
-        );
+        ].forEach((mesh) => field.add(mesh));
       } else {
         let gamePieceConfig = fieldConfig.gamePieces[index - 1];
         scene.rotation.setFromQuaternion(rotationSequenceToQuaternion(gamePieceConfig.rotations));

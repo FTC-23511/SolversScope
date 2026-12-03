@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -7,7 +6,6 @@
 
 import TinyPopupMenu, { MenuItem, Submenu } from "tiny-popup-menu";
 import WorkerManager from "../../hub/WorkerManager";
-import { AdvantageScopeAssets } from "../../shared/AdvantageScopeAssets";
 import { BUILD_DATE, COPYRIGHT, Distribution, DISTRIBUTION, LITE_VERSION } from "../../shared/buildConstants";
 import ButtonRect from "../../shared/ButtonRect";
 import { ensureThemeContrast } from "../../shared/Colors";
@@ -23,6 +21,7 @@ import {
   LiveMode,
   mergePreferences
 } from "../../shared/Preferences";
+import { SolversScopeAssets } from "../../shared/SolversScopeAssets";
 import { SourceListConfig, SourceListItemState, SourceListTypeMemory } from "../../shared/SourceListConfig";
 import {
   getAllTabTypes,
@@ -32,7 +31,6 @@ import {
   LITE_COMPATIBLE_TABS
 } from "../../shared/TabType";
 import { Units } from "../../shared/units";
-import { GITHUB_REPOSITORY } from "../github";
 import { loadAssets } from "./assetLoader";
 import { isAlpha, isBeta, isBetaExpired, isBetaWelcomeComplete, saveBetaWelcomeComplete } from "./betaUtil";
 import DEFAULT_DS_LAYOUT from "./dsLayout";
@@ -42,12 +40,11 @@ let HUB_FRAME: HTMLIFrameElement;
 let POPUP_FRAME: HTMLIFrameElement;
 let POINTER_BLOCK: HTMLElement;
 let TOO_SMALL_WARNING: HTMLElement;
-let MOBILE_WARNING: HTMLElement;
 let MENU_ANCHOR: HTMLElement;
 
 let hubPort: MessagePort | null = null;
 let popupMenu = new TinyPopupMenu();
-let assetsPromise: Promise<AdvantageScopeAssets>;
+let assetsPromise: Promise<SolversScopeAssets>;
 let downloadInterval: number | null = null;
 let popupRequiresForceClose = false;
 
@@ -370,10 +367,6 @@ async function handleHubMessage(message: NamedMessage) {
       }
       break;
 
-    case "open-feedback":
-      window.open("https://github.com/" + GITHUB_REPOSITORY + "/issues/new/choose", "_blank");
-      break;
-
     case "frc-coordinate-system-warning":
       {
         let prefs = Object.assign({}, DISTRIBUTION === Distribution.LiteDS ? DEFAULT_PREFS_LITEDS : DEFAULT_PREFS);
@@ -382,7 +375,7 @@ async function handleHubMessage(message: NamedMessage) {
         if (prefs.skipFRCCoordinateSystemWarning) return;
         if (
           confirm(
-            'This field uses a legacy coordinate system by default for compatibility with pre-2027 WPILib. If your robot code uses 2027 WPILib, you can change the "Coordinate System" option in the AdvantageScope preferences. See the documentation for details.'
+            'This field uses a legacy coordinate system by default for compatibility with pre-2027 WPILib. If your robot code uses 2027 WPILib, you can change the "Coordinate System" option in the SolversScope preferences. See the documentation for details.'
           )
         ) {
           prefs.skipFRCCoordinateSystemWarning = true;
@@ -400,7 +393,7 @@ async function handleHubMessage(message: NamedMessage) {
         if (prefs.skipFTCCoordinateSystemWarning) return;
         if (
           confirm(
-            'This field uses the Systemcore coordinate system by default. If your robot code uses the traditional FTC coordinate system, you can change the "Coordinate System" option in the AdvantageScope preferences. See the documentation for details.'
+            'This field uses the Systemcore coordinate system by default. If your robot code uses the traditional FTC coordinate system, you can change the "Coordinate System" option in the SolversScope preferences. See the documentation for details.'
           )
         ) {
           prefs.skipFTCCoordinateSystemWarning = true;
@@ -419,7 +412,7 @@ async function handleHubMessage(message: NamedMessage) {
         if (extension === "hoot" || extension === "revlog") {
           sendMessage(hubPort, "historical-data", {
             files: [null],
-            error: "Unsupported file format in AdvantageScope Lite.",
+            error: "Unsupported file format in SolversScope Lite.",
             uuid: uuid
           });
           break;
@@ -454,7 +447,7 @@ async function handleHubMessage(message: NamedMessage) {
         if (extension === "hoot" || extension === "revlog") {
           sendMessage(hubPort, "historical-data", {
             files: [null],
-            error: "Unsupported file format in AdvantageScope Lite.",
+            error: "Unsupported file format in SolversScope Lite.",
             uuid: uuid
           });
         } else if (extension === "wpilogxz") {
@@ -494,7 +487,7 @@ async function handleHubMessage(message: NamedMessage) {
             // App menu
             menuItems = [
               {
-                content: "About AdvantageScope Lite",
+                content: "About SolversScope Lite",
                 callback() {
                   let detailLines: string[] = [];
                   detailLines.push("Version: " + LITE_VERSION);
@@ -504,7 +497,7 @@ async function handleHubMessage(message: NamedMessage) {
                   detailLines.push("Build Date: " + BUILD_DATE);
                   detailLines.push("User Agent: " + navigator.userAgent);
                   let detail = detailLines.join("\n");
-                  window.alert("======= AdvantageScope Lite =======\n" + COPYRIGHT + "\n\n" + detail);
+                  window.alert("======= SolversScope Lite =======\n" + COPYRIGHT + "\n\n" + detail);
                 }
               },
               ...(DISTRIBUTION === Distribution.LiteDS
@@ -664,34 +657,9 @@ async function handleHubMessage(message: NamedMessage) {
           case 5:
             // Help menu
             menuItems = [
-              {
-                content: "Report a Problem",
-                callback() {
-                  window.open("https://github.com/" + GITHUB_REPOSITORY + "/issues", "_blank");
-                }
-              },
-              {
-                content: "Contact Us",
-                callback() {
-                  window.open("mailto:software@team6328.org");
-                }
-              },
-              {
-                content: "GitHub Repository",
-                callback() {
-                  window.open("https://github.com/" + GITHUB_REPOSITORY, "_blank");
-                }
-              },
               ...((DISTRIBUTION === Distribution.LiteDS
                 ? [
-                    // Add additional documentation links for the DS distribution (AdvantageScope docs are not bundled)
-                    "-",
-                    {
-                      content: "AdvantageScope Documentation",
-                      callback() {
-                        window.open("https://docs.advantagescope.org", "_blank");
-                      }
-                    },
+                    // Add additional documentation links for the DS distribution
                     {
                       content: "Driver Station Documentation",
                       callback() {
@@ -704,13 +672,6 @@ async function handleHubMessage(message: NamedMessage) {
                 content: "WPILib Documentation",
                 callback() {
                   window.open("https://docs.wpilib.org", "_blank");
-                }
-              },
-              ...((DISTRIBUTION === Distribution.LiteDS ? ["-"] : []) as (MenuItem | Submenu | "-")[]),
-              {
-                content: "Littleton Robotics",
-                callback() {
-                  window.open("https://littletonrobotics.org", "_blank");
                 }
               }
             ];
@@ -1399,7 +1360,7 @@ function processKeydown(event: KeyboardEvent): boolean {
 window.addEventListener("load", () => {
   // Set tab title
   if (DISTRIBUTION === Distribution.LiteDS) {
-    document.title = "AdvantageScope Lite (DS)";
+    document.title = "SolversScope Lite (DS)";
   }
 
   // Load assets
@@ -1410,15 +1371,11 @@ window.addEventListener("load", () => {
   POPUP_FRAME = document.getElementsByClassName("popup-frame")[0] as HTMLIFrameElement;
   POINTER_BLOCK = document.getElementsByClassName("pointer-block")[0] as HTMLElement;
   TOO_SMALL_WARNING = document.getElementsByClassName("too-small")[0] as HTMLElement;
-  MOBILE_WARNING = TOO_SMALL_WARNING.getElementsByClassName("mobile-warning")[0] as HTMLElement;
   MENU_ANCHOR = document.getElementsByClassName("menu-anchor")[0] as HTMLElement;
 
   // Set up too small warning
   let updateTooSmallWarning = () => {
     TOO_SMALL_WARNING.hidden = window.innerWidth >= 800 && window.innerHeight >= 400;
-    let userAgent = navigator.userAgent.toLowerCase();
-    MOBILE_WARNING.hidden =
-      !userAgent.includes("iphone") && !userAgent.includes("android") && !userAgent.includes("mobile");
   };
   window.addEventListener("resize", () => updateTooSmallWarning());
   updateTooSmallWarning();
@@ -1483,7 +1440,7 @@ window.addEventListener("load", () => {
       if (
         DISTRIBUTION != Distribution.LiteDS &&
         confirm(
-          `The AdvantageScope Lite ${
+          `The SolversScope Lite ${
             isAlpha() ? "alpha" : "beta"
           } is complete. Please follow the instructions in the documentation to update to the latest stable release.`
         )

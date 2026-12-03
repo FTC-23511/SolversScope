@@ -13,7 +13,7 @@ To connect Claude Code to your local SolversScope instance, configure your Claud
   "mcpServers": {
     "solvers-scope": {
       "command": "node",
-      "args": ["/Users/brandon/StudioProjects/AdvantageScope/tools/solverscope-mcp/dist/index.js"]
+      "args": ["/Users/brandon/StudioProjects/SolversScope/tools/solverscope-mcp/dist/index.js"]
     }
   }
 }

@@ -28,7 +28,7 @@ To zoom, place the cursor over the timeline and scroll up or down. A range can a
 
 To get started, drag a field to the "Sources" section. Delete a source using the X button, or hide it temporarily by clicking the eye icon or double-clicking the field name. To remove all sources, click the trash can near the axis title and then `Clear All`. Sources can be rearranged in the list by clicking and dragging.
 
-**To customize each source, click the colored icon or right-click on the field name.** AdvantageScope supports three sources types:
+**To customize each source, click the colored icon or right-click on the field name.** SolversScope supports three sources types:
 
 - **Module Velocities:** A set of four swerve module states, displayed as vectors on the diagram.
 - **Robot Velocities:** Linear and angular speeds displayed in the center of the diagram.

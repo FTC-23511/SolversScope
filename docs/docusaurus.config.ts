@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -10,11 +9,11 @@ import type { Config } from "@docusaurus/types";
 import { themes as prismThemes } from "prism-react-renderer";
 
 const config: Config = {
-  title: "AdvantageScope",
+  title: "SolversScope",
   favicon: "img/favicon.ico",
 
   // Set the production url of your site here
-  url: "https://docs.advantagescope.org",
+  url: "http://localhost",
   // Set the /<baseUrl>/ pathname under which your site is served
   // For GitHub pages deployment, it is often '/<projectName>/'
   baseUrl: "/",
@@ -49,7 +48,6 @@ const config: Config = {
           routeBasePath: "/",
           sidebarPath: "./sidebars.ts",
           sidebarCollapsed: true,
-          editUrl: "https://github.com/Mechanical-Advantage/AdvantageScope/tree/main/docs/",
           editLocalizedFiles: true
         },
         blog: false,
@@ -68,10 +66,6 @@ const config: Config = {
           {
             to: "/more-features/ftc-compatibility",
             from: "/ftc"
-          },
-          {
-            to: "/tab-reference/3d-field/advantagescope-xr",
-            from: "/xr"
           },
           {
             to: "/overview/navigation",
@@ -94,16 +88,8 @@ const config: Config = {
             from: "/getting-started/connect-live"
           },
           {
-            to: "/overview/champs-conference",
-            from: "/getting-started/champs-conference"
-          },
-          {
             to: "/tab-reference/2d-field",
             from: "/tab-reference/odometry"
-          },
-          {
-            to: "/tab-reference/3d-field/advantagescope-xr",
-            from: "/more-features/advantagescope-xr"
           },
           {
             to: "/more-features/custom-assets/gltf-convert",
@@ -117,40 +103,17 @@ const config: Config = {
   themeConfig: {
     image: "img/social.png",
     navbar: {
-      title: "AdvantageScope Documentation",
+      title: "SolversScope Documentation",
       logo: {
-        alt: "AdvantageScope Logo",
+        alt: "SolversScope Logo",
         src: "img/logo.png"
       },
       items: [
-        {
-          href: "https://github.com/Mechanical-Advantage/AdvantageScope/releases/latest",
-          label: "Downloads",
-          position: "right"
-        },
-        {
-          href: "https://github.com/Mechanical-Advantage/AdvantageScope",
-          label: "GitHub",
-          position: "right"
-        }
       ]
     },
     footer: {
       copyright: "Copyright © 2021-2026 Littleton Robotics",
-      links: [
-        {
-          label: "Littleton Robotics",
-          href: "https://littletonrobotics.org"
-        },
-        {
-          label: "AdvantageKit",
-          href: "https://docs.advantagekit.org"
-        },
-        {
-          label: "WPILib Docs",
-          href: "https://docs.wpilib.org"
-        }
-      ]
+      links: []
     },
     docs: {
       sidebar: {
@@ -164,7 +127,7 @@ const config: Config = {
     announcementBar: {
       id: "offline_info",
       content:
-        "This documentation is available <b>offline</b> by clicking the 📖 icon in the tab bar of AdvantageScope.",
+        "This documentation is available <b>offline</b> by clicking the 📖 icon in the tab bar of SolversScope.",
       backgroundColor: "#446ce3",
       textColor: "#ffffff",
       isCloseable: true
@@ -177,7 +140,7 @@ const config: Config = {
     algolia: {
       appId: "GBP8QKXFZG",
       apiKey: "a9a4c90f61d9bb34e8d54e71acaccd60",
-      indexName: "advantagescope"
+      indexName: "solversscope"
     }
   } satisfies Preset.ThemeConfig
 };

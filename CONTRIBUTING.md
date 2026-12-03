@@ -1,6 +1,6 @@
 # Contributing to SolversScope
 
-Thank you for your interest in contributing to **SolversScope**! This project is custom-developed for **FTC Team 23511 Seattle Solvers** (forked from AdvantageScope by Team 6328). To ensure that SolversScope remains reliable for all team members and simulations, we have established a set of guidelines for contributions.
+Thank you for your interest in contributing to **SolversScope**! This project is custom-developed for **FTC Team 23511 Seattle Solvers**. To ensure that SolversScope remains reliable for all team members and simulations, we have established a set of guidelines for contributions.
 
 Please remember to behave with **Gracious Professionalism** in all interactions.
 
@@ -18,8 +18,8 @@ SolversScope is a Node.js application using Electron and TypeScript, featuring a
 1. **Node.js Version:** Ensure you have Node.js installed (LTS version recommended).
 2. **Clone the Repository:**
 ```bash
-git clone https://github.com/Mechanical-Advantage/AdvantageScope.git
-cd AdvantageScope
+# clone the SolversScope repository, then:
+cd SolversScope
 ```
 3. **Install Dependencies & Start:**
 ```bash

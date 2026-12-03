@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -63,7 +62,6 @@ function handleMainMessage(message: NamedMessage) {
       let path = "";
       if (preferences) {
         if (!IS_LITE) {
-          // https://github.com/Mechanical-Advantage/AdvantageScope/issues/167
           address = getRobotAddress(preferences, platform)
             .split(".")
             .map((part) => part.replace(/^0+/, "") || "0")

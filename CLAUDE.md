@@ -26,6 +26,9 @@ npm start
 # Build standalone installers (Mac DMG, Windows EXE, Linux AppImage):
 npx electron-builder build --mac dmg
 npx electron-builder build --win nsis --x64
+
+# Count installer downloads (reads GitHub Releases' per-asset download_count; run on a dev machine, not in the app):
+npm run downloads            # or: npm run downloads -- owner/repo   (GITHUB_TOKEN optional)
 ```
 
 ---
@@ -42,6 +45,8 @@ npx electron-builder build --win nsis --x64
 - **`src/shared/physics/ShotLaunch.ts` / `ShotErrorModel.ts` / `ShotLab.ts`**: shooter launch state + spin modes, the 13-source shot error model with Monte Carlo + error budget, and the Shot Lab runner/log writer (`/SolversSim/ShotLab`).
 - **`src/shared/physics/DriveSim.ts` / `DriveShooting.ts`**: drivetrain physics (mecanum/swerve/tank wheel limits, traction, battery sag + drain, walls, HIVE-leg collisions) and shooting on the move. Drive Sim's 3D display records and drives the timeline like a live robot (`window.selection.setLiveConnected`), see **Drive Sim = the auto sim's field** below.
 - **`src/shared/physics/ShotCalibration.ts`**: fits restitution (drop test) and drag coefficient (measured shots) for the Shot Lab "Calibrate game piece" section; fits are stored per piece in `ShotLabConfig.calibration`.
+- **`src/shared/physics/RobotConstants.ts`**: the one file for numbers measured on the real robot and pieces (drivetrain, battery, shooter, flywheel, mechanisms, piece mass/drag/bounce, loose-ball contact, shot error), each group with a `source` ("estimate" until measured). `DEFAULT_DRIVETRAIN`, `DEFAULT_SHOOTER`, Shot Lab's default shooter, `TYPICAL_ERROR_MODEL`, `BIOBUZZ.pieces`, `TeleopWorld` piece grams and `PiecePhysics` contact numbers all read it: never hard-code a measurable number elsewhere. Pure data (type-only imports) so anything can import it. Saved tab configs keep their old numbers.
+- **`src/shared/physics/mechanism/`**: motor fitting and mechanism models (portions Copyright Horizon FTC 36596, BSD-3: keep the notice in each file and `licenses/Horizon (FTC 36596).txt`, the license requires it): `LeastSquares`, `FirstOrderFit` (motor free speed / time constant / friction from a log, with warnings, including one for negative friction), `GapReport` (sim-vs-real markdown), `MechanismPlants` (`Mechanism1DofPlant`, `PositionalServoPlant`), `HubVelocityLoop` (REV hub PIDF). `FlywheelModel.ts` combines them with `FLYWHEEL` constants (spin-up, shot recovery). `npm run fit -- <log.rlog|csv> --power <key> --velocity <key> [--volts <key>] --compare flywheel|drive|turret` (`tools/fit/fitLog.ts`) writes `<log>.fit.md`.
 - **CELL mouths** (`GamePresets.cellMouth`): a BIOBUZZ CELL is scored only through its tilted mouth (geometry from the robot repo's Constants: pivot 43.95 in, 30° tilt). `PhysicsEngine` counts a hit when the piece crosses the mouth plane inward inside its rectangle; `ShotLab.placeRobotForCell` keeps the robot on the mouth side.
 - **Auto Check tab** (`src/shared/physics/AutoShotCheck.ts`, `src/hub/autoShotExtract.ts`, `AutoCheckController`/`AutoCheckRenderer`): when a robot-sim log opens, it pulls each launch out of the log (`RealOutputs/Sim/Launch/count` + `Field/Pollen` tracks) and re-flies it in SolversScope physics three ways: no spin, with Magnus spin, and Monte Carlo with every Shot Lab error source turned on. Results go to `/SolversSim/AutoCheck/*` and the Telemetry .md report.
 - **Sim/telemetry tabs**: `src/hub/controllers/{ShotLab,DriveSim,Telemetry}Controller.ts` + `src/shared/renderers/{ShotLab,DriveSim,Telemetry}Renderer.ts`; shared settings panel in `src/hub/controllers/SimForm.ts`; Monte Carlo runs off the UI thread in `src/hub/shotLabWorker.ts`.
@@ -55,6 +60,7 @@ npx electron-builder build --win nsis --x64
 
 1. **Standalone & Offline Privacy**:
    - SolversScope runs in standalone offline mode. Third-party telemetry, GitHub update polling, and external tracking calls are disabled. All robot data (NT4, Phoenix, RLOG, FTC Dashboard) runs locally.
+   - The one exception is Drive Sim multiplayer (`src/hub/multiplayer/`): Supabase Realtime. The team project (`hottufjhotvydzzfhqdg`, publishable key) is built in as `BUILT_IN_*` in `Online.ts`; the panel's Robot & server can override it. It only needs Realtime public access on (no tables). Never send log data over it.
 
 2. **TypeScript & Bundling**:
    - Code is written in modern TypeScript (`strict` mode).
@@ -65,9 +71,9 @@ npx electron-builder build --win nsis --x64
 
 ---
 
-## 🤖 Running the team's robot code (BioBuzz-2026 repo, SimLoop)
+## 🤖 Running the team's robot code (BioBuzz-2026 repo sim)
 
-The robot repo's SimLoop sim runs the real OpModes on a simulated field and writes RLOGs that SolversScope opens:
+The robot repo's sim runs the real OpModes on a simulated field and writes RLOGs that SolversScope opens:
 
 ```bash
 # In the BioBuzz-2026 repo (v1.5 branch): runs the real AutoMax / AutoMaxBlue for the 30 s AUTO period
@@ -78,9 +84,9 @@ With SolversScope open, the log opens in it automatically (the runner writes `%T
 SolversScope watches). Per-computer setup:
 - The team robot model `Robot_BioBuzzCad` (team CAD) is bundled in `bundledAssets/`.
 - The tipping-HIVE field (`Field3d_BioBuzzSim`, `Robot_BioBuzzHiveRed/Blue`) comes from the robot repo's
-  `sim/advantagescope/make_field_model.py` and lives only in `%APPDATA%/SolversScope/userAssets` (FIRST CAD: never commit it).
+  `sim/solversscope/make_field_model.py` and lives only in `%APPDATA%/SolversScope/userAssets` (FIRST CAD: never commit it).
 - No layout import needed: when a BioBuzz sim log opens and the field tabs are empty, `src/hub/simLayout.ts` adds
-  the team's sim tabs (`www/layouts/biobuzz-sim.json`, a copy of the robot repo's `sim/advantagescope/layout.json`;
+  the team's sim tabs (`www/layouts/biobuzz-sim.json`, a copy of the robot repo's `sim/solversscope/layout.json`;
   re-copy it when that file changes) and plays the run from the auto's START.
 
 ---
@@ -92,7 +98,7 @@ SolversScope watches). Per-computer setup:
   `www/symbols/solvers-logo.svg`. The 2D sim canvases use the same palette (alliance red/blue kept).
 - **Telemetry reports:** Telemetry tab → ● Record (marks a window) → ⬇ Download .md. Built by `src/hub/telemetryReport.ts`,
   saved through the `export-telemetry-report` main-process message.
-- **Plain mode:** View → Plain AdvantageScope Mode (`plainMode` pref) hides the SolversScope tabs from New Tab, closes
+- **Plain mode:** View → Plain Mode (`plainMode` pref) hides the SolversScope tabs from New Tab, closes
   open ones, and skips the Auto Check tab on sim logs (`SOLVERS_TAB_TYPES` in `TabType.ts`, `removeSolversTabs` in `simLayout.ts`).
 - **Random match:** the robot-code sim is a perfect robot, so Auto Check also flies each logged shot once with a fresh
   draw of the error model (`simulateRandomMatch`) and writes the misses to `/SolversSim/AutoCheck/Match/*`
@@ -119,7 +125,7 @@ SolversScope watches). Per-computer setup:
 - **HIVEs before a sim log opens:** the sim 3D tabs' own field (`TIPPING_FIELD_ID`, "BioBuzz Sim Field") has no HIVE bars (the log tips them), so with no
   sim log open it was an empty field. `syncFieldToLog` (simLayout.ts; called from hub `restoreState`, `set-assets` and when the log is cleared) keeps those
   tabs on the normal FTC field (bars built in) until a sim log is open and the sim field is installed, then on the sim field. The sim field and the
-  `Robot_BioBuzzHive*` models must be in SolversScope's own userAssets folder, not only AdvantageScope's.
+  `Robot_BioBuzzHive*` models must be in SolversScope's own userAssets folder.
 - **FLOWER pickup animation:** `src/hub/flowerAnim.ts` (run from `simLayout.maybeApplySimLayout`, not in plain mode). The robot sim moves a POLLEN from a FLOWER
   into the robot in one tick (`<id> SCORED->HELD pollinator-wedge`) and the balls above drop one slot in that same tick. This replays it as
   motion in a copy of `Field/Pollen` (`/SolversSim/Anim/FlowerPollen`, which the 3D views draw; `defaultPollenKey()` / `usePollenSource` keep
@@ -141,7 +147,7 @@ SolversScope watches). Per-computer setup:
   stacks, GARDEN POLLEN, 3 NECTAR per up CELL, intake mouth + pollinator wedge geometry, held queue). `npm run test:sim` checks the same
   tuning the Java test does (8 POLLEN tip a HIVE, 7 don't, 3 NECTAR + 3 POLLEN do). A hit shot glides in from the mouth and becomes a piece in the CELL that weighs the
   bar; when the bar tips, pieces in the CELL that swings down roll out of its mouth (`rollPieces`), fall (`updateLoose`) and rest on the
-  floor. All loose pieces run through `src/shared/physics/PiecePhysics.ts`, which copies SimLoop's `GamePiecePhysicsConfig` numbers (gravity,
+  floor. All loose pieces run through `src/shared/physics/PiecePhysics.ts`, which copies the robot sim's `GamePiecePhysicsConfig` numbers (gravity,
   floor/wall/obstacle restitution 0.55, ball-ball 0.68 with friction 0.6, robot 0.3, rolling decel 28 in/s^2, rest 2 in/s, 5 ms substeps, 3 contact
   iterations): the robot's CAD chassis + floor wedges push balls (wedges are not solid while the intake is on and has room), balls collide with
   each other, the walls and `BIOBUZZ.obstacles`. The HUD's controller light is `padIconSvg`/`padMessage` (DriveSimRenderer) fed by
@@ -178,4 +184,20 @@ SolversScope watches). Per-computer setup:
   `simLayout.ts` switches to an installed team CAD (BioBuzz CAD first). With none installed, it asks once per session
   (`src/main/electron/robotCad.ts`): the chosen .glb is copied into userAssets as a robot. "Don't ask again" is
   saved in the `skipRobotCadPrompt` pref.
+- **Drive Sim multiplayer:** Play panel at the top of the Drive Sim form (Solo / Multiplayer toggle, online count, lobby
+  roster, Name & server). `src/shared/physics/MatchWorld.ts` runs a match (one 90 s driving period, no AUTO: `AUTO_SECONDS` = 0, players keep their sticks; up to
+  4 robots, Table 10-2 scoring incl. CELL balls, GARDEN, G421 PIN foul) on one `TeleopWorld` (now multi-robot: `PieceHolder`,
+  `updateBodies`, `toSnapshot`/`applySnapshot`); robot-robot contact is `RobotCollisions.ts`. Bots are driven by `BotBrain.ts`: a personality re-rolled each match, utility options (balls, FLOWERs, misses in the
+  air, shooting spots, defense, park) picked by softmax with commitment + reaction hesitation, A* + Chaikin smoothing +
+  pure pursuit with Ornstein-Uhlenbeck stick wobble, reach checks, stuck recovery. Network:
+  `src/hub/multiplayer/Online.ts` (lazy supabase-js, presence channel `solversscope-online` = online count + lobby ads,
+  lobby channels) and `MultiplayerSession.ts` (matchmaking, host = first joined, 30 s wait then bots, host snapshots 10 Hz +
+  shot events, each client authoritative for its own robot's pose, host hand-off). Each robot has its own `drivetrain`: a player's Drive Sim settings travel in their input messages (`encodeDrivetrain`; `decodeDrivetrain` clamps to the form's limits), bots use `RobotConstants`. Each also has a `model` (robot CAD asset name, `config.robotModel`, picked in the Play panel, also used solo): only the name travels, others draw it if installed, else the layout's team CAD. With no project set up the session is
+  local (you + bots). `DriveSimController` ticks the match from a `setInterval` while multiplayer (so it keeps running
+  when the tab is hidden) and draws other robots as `/SolversSim/Drive/Robots/<k>/Pose` + alliance rings `/Rings/*`; the
+  scoreboard gets a `MatchBoard` (`liveScore.ts`). Bump `PROTOCOL` in `Online.ts` when message formats change.
+  Turrets: `DriveShooting.ts` `aimYawDeg` / `stepTurret` (calibration = Drive Sim → Turret, range/speed; 0 = fixed shooter),
+  every robot's CAD parts written as `.../Components/0..3` Pose3d (turret, hood, intake, pollinator from
+  `RobotModelParts.ts`, the robot repo's `MODEL_*` pivots) with Component sources after each robot. After a match
+  nothing restarts until every player presses Play again (`again` broadcast). `npm run test:sim` plays a full 4-bot match (scores, tips, no stuck bots, no robot overlap).
 - **Physics checks:** `npm run test:sim` (`test/sim/simTests.ts`). Run it after changing anything in `src/shared/physics/`.

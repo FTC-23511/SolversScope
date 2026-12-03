@@ -1,5 +1,4 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
@@ -7,16 +6,17 @@
 
 import CameraControls from "camera-controls";
 import * as THREE from "three";
-import WorkerManager from "../../hub/WorkerManager";
-import { AdvantageScopeAssets, BuiltIn3dFields, Config3dField, CoordinateSystem } from "../AdvantageScopeAssets";
-import { applyFtcFieldDetail } from "./field3d/FtcFieldDetail";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import WorkerManager from "../../hub/WorkerManager";
 import { Rotation3d, rotationSequenceToQuaternion } from "../geometry";
+import { BuiltIn3dFields, Config3dField, CoordinateSystem, SolversScopeAssets } from "../SolversScopeAssets";
 import { themeColor } from "../themeColors";
 import { Units } from "../units";
 import { checkArrayType, clampValue } from "../util";
+import AllianceTags from "./field3d/AllianceTags";
 import makeAxesField from "./field3d/AxesField";
 import makeEvergreenField from "./field3d/EvergreenField";
+import { applyFtcFieldDetail } from "./field3d/FtcFieldDetail";
 import ObjectManager from "./field3d/ObjectManager";
 import AprilTagManager from "./field3d/objectManagers/AprilTagManager";
 import AxesManager from "./field3d/objectManagers/AxesManager";
@@ -101,6 +101,8 @@ export default class Field3dRendererImpl implements TabRenderer {
   private controls: CameraControls;
   private wpilibCoordinateGroup: THREE.Group; // Rotated to match WPILib coordinates
   private wpilibFieldCoordinateGroup: THREE.Group; // Field coordinates using the selected coordinate system
+  /** RED / BLUE tags over robots (Drive Sim matches). */
+  private allianceTags = new AllianceTags();
   private field: THREE.Object3D | null = null;
   private fieldStagedPieces: THREE.Object3D | null = null;
   private fieldPieces: { [key: string]: THREE.Mesh } = {};
@@ -141,7 +143,7 @@ export default class Field3dRendererImpl implements TabRenderer {
   /** SolversScope backdrop: dome, floor and fog in the team colors. */
   private arena = new SolversArena();
   private lastCommandString: string = "";
-  private lastAssets: AdvantageScopeAssets | null = null;
+  private lastAssets: SolversScopeAssets | null = null;
   private lastFieldId: string = "";
   private lastIsFTC: boolean | null = null;
   private lastCoordinateSystem: CoordinateSystem | null = null;
@@ -226,6 +228,7 @@ export default class Field3dRendererImpl implements TabRenderer {
     this.wpilibCoordinateGroup.rotation.setFromQuaternion(this.WPILIB_ROTATION);
     this.wpilibFieldCoordinateGroup = new THREE.Group();
     this.wpilibCoordinateGroup.add(this.wpilibFieldCoordinateGroup);
+    this.wpilibFieldCoordinateGroup.add(this.allianceTags.group);
     this.wpilibCoordinateGroup.add(this.arena.group);
     this.scene.fog = this.arena.getFog();
 
@@ -480,7 +483,6 @@ export default class Field3dRendererImpl implements TabRenderer {
       this.MATERIAL_SPECULAR,
       this.MATERIAL_SHININESS,
       this.mode,
-      false,
       () => (this.shouldRender = true)
     ] as const;
     let manager: ObjectManager<Field3dRendererCommand_AnyObj>;
@@ -505,7 +507,6 @@ export default class Field3dRendererImpl implements TabRenderer {
           this.MATERIAL_SPECULAR,
           this.MATERIAL_SHININESS,
           this.mode,
-          false,
           () => (this.shouldRender = true),
           () => this.fieldConfigCache
         );
@@ -520,7 +521,6 @@ export default class Field3dRendererImpl implements TabRenderer {
           this.MATERIAL_SPECULAR,
           this.MATERIAL_SHININESS,
           this.mode,
-          false,
           () => (this.shouldRender = true)
         );
         break;
@@ -828,6 +828,8 @@ export default class Field3dRendererImpl implements TabRenderer {
       }
     }
 
+    this.allianceTags.update(command.tags ?? []);
+
     // Update primary robot
     let robotObjects = command.objects.filter((object) => object.type === "robot") as Field3dRendererCommand_RobotObj[];
     this.primaryRobotGroup.visible = false;
@@ -1084,7 +1086,8 @@ export default class Field3dRendererImpl implements TabRenderer {
     }
 
     // Render new frame
-    const devicePixelRatio = this.cinematic !== null ? 1 : window.devicePixelRatio * (this.mode === "low-power" ? 0.75 : 1);
+    const devicePixelRatio =
+      this.cinematic !== null ? 1 : window.devicePixelRatio * (this.mode === "low-power" ? 0.75 : 1);
     const clientWidth = this.cinematic !== null ? this.cinematic.width : this.canvas.clientWidth;
     const clientHeight = this.cinematic !== null ? this.cinematic.height : this.canvas.clientHeight;
     if (
@@ -1137,7 +1140,11 @@ export default class Field3dRendererImpl implements TabRenderer {
    * Points the live orbit camera at the same view as a cinematic camera (pose in the log's frame, +X forward).
    * Used to compare the offline renderer against the live view.
    */
-  lookThroughCinematicPose(position: [number, number, number], rotation: [number, number, number, number], fov: number) {
+  lookThroughCinematicPose(
+    position: [number, number, number],
+    rotation: [number, number, number, number],
+    fov: number
+  ) {
     // Orbit Field puts the scene group at the origin; "Orbit Robot" shifts it to put the robot there. Switch first,
     // so the world coordinates computed below are the ones the camera will actually be in.
     this.set3DCamera(CameraIndexEnum.OrbitField);

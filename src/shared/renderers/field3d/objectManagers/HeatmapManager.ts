@@ -1,12 +1,11 @@
 // Copyright (c) 2021-2026 Littleton Robotics
-// http://github.com/Mechanical-Advantage
 //
 // Use of this source code is governed by a BSD
 // license that can be found in the LICENSE file
 // at the root directory of this project.
 
 import * as THREE from "three";
-import { Config3dField } from "../../../AdvantageScopeAssets";
+import { Config3dField } from "../../../SolversScopeAssets";
 import { annotatedPose3dTo2d, convertFromCoordinateSystem } from "../../../geometry";
 import { Units } from "../../../units";
 import { Field3dRendererCommand_HeatmapObj } from "../../Field3dRenderer";
@@ -29,14 +28,12 @@ export default class HeatmapManager extends ObjectManager<Field3dRendererCommand
     materialSpecular: THREE.Color,
     materialShininess: number,
     mode: "low-power" | "standard" | "cinematic",
-    isXR: boolean,
     requestRender: () => void,
     getFieldConfig: () => Config3dField | null
   ) {
-    super(root, materialSpecular, materialShininess, mode, isXR, requestRender);
+    super(root, materialSpecular, materialShininess, mode, requestRender);
     this.getFieldConfig = getFieldConfig;
-    this.isXR = isXR;
-    this.HEIGHT_PIXELS = isXR ? 25 : 800; // Canvas texture updates are very slow in XR
+    this.HEIGHT_PIXELS = 800;
     this.container.hidden = true;
     document.body.appendChild(this.container);
   }

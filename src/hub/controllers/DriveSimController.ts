@@ -48,6 +48,7 @@ import TabType from "../../shared/TabType";
 import { createUUID } from "../../shared/util";
 import type { LiveScore, MatchBoard } from "../liveScore";
 import { MultiplayerSession } from "../multiplayer/MultiplayerSession";
+import { PoseSmoother, SmoothPose } from "../multiplayer/PoseSmoother";
 import {
   OnlineService,
   isCountedOnline,
@@ -347,6 +348,9 @@ export default class DriveSimController implements TabController {
   private state: DriveState;
   private keys: Set<string> = new Set();
   private lastFrameMs: number | null = null;
+  /** Other robots are drawn through this, so a network correction glides instead of jumping. */
+  private smoother = new PoseSmoother();
+  private smoothPoses = new Map<string, SmoothPose>();
 
   private shotConfig: ShotLabConfig = getSharedShotLabConfig();
   private rng = new Random(Date.now() & 0xffffffff);
@@ -1319,6 +1323,7 @@ export default class DriveSimController implements TabController {
       );
       this.lastEventSeen = -Infinity;
       this.lastFrameMs = null;
+      this.smoother.clear();
       this.ticker = setInterval(() => this.tickMulti(), 1000 / 60);
     } else {
       if (this.ticker !== null) clearInterval(this.ticker);
@@ -1326,6 +1331,7 @@ export default class DriveSimController implements TabController {
       void this.session?.close();
       this.session = null;
       this.lastFrameMs = null;
+      this.smoother.clear();
       this.resetRobot();
     }
     this.feed = [];
@@ -1352,6 +1358,12 @@ export default class DriveSimController implements TabController {
     const session = this.session;
     if (session === null) return [];
     return session.match.robots.filter((r) => r.slot !== session.mySlot);
+  }
+
+  /** Where to draw another robot: its sim state with any network correction still fading out. */
+  private drawState(robot: MatchRobot): MatchRobot["state"] {
+    const pose = this.smoothPoses.get(robot.id + "#" + robot.slot);
+    return pose === undefined ? robot.state : { ...robot.state, x: pose.x, y: pose.y, heading: pose.heading };
   }
 
   /** One frame of the match: this player's sticks to their robot, the session talks to the lobby. */
@@ -1399,6 +1411,10 @@ export default class DriveSimController implements TabController {
     const prevTime = this.state.time;
     const frame = (now - (this.lastTickMs ?? now)) / 1000;
     this.lastTickMs = now;
+    this.smoothPoses = this.smoother.update(
+      new Map(this.otherRobots().map((robot) => [robot.id + "#" + robot.slot, robot.state])),
+      Math.max(0, Math.min(0.25, frame))
+    );
     if (after !== undefined) this.state = { ...after.state, time: prevTime + Math.max(0, Math.min(0.25, frame)) };
     else this.state = { ...this.state, time: prevTime + Math.max(0, Math.min(0.25, frame)) };
 
@@ -1494,7 +1510,7 @@ export default class DriveSimController implements TabController {
       log.putNumber(P + "/Shots/Hits", t, mine.hits);
     }
     this.otherRobots().forEach((robot, k) => {
-      const r = robot.state;
+      const r = this.drawState(robot);
       this.putParts(P + "/Robots/" + k + "/Components", t, robot.turretYaw, robot.solution.distance);
       log.putPose(P + "/Robots/" + k + "/Pose", t, {
         translation: simToLogTranslation([r.x, r.y]),
@@ -1513,7 +1529,7 @@ export default class DriveSimController implements TabController {
     log.putTranslation3dArray(
       F + "HeldPollen",
       t,
-      match.robots.flatMap((robot) => world.heldLog(robot.slot === session.mySlot ? s : robot.state, robot.held))
+      match.robots.flatMap((robot) => world.heldLog(robot.slot === session.mySlot ? s : this.drawState(robot), robot.held))
     );
     log.putTranslation3dArray(F + "NectarRed", t, world.nectarLog("red"));
     log.putTranslation3dArray(F + "NectarBlue", t, world.nectarLog("blue"));
@@ -1588,9 +1604,9 @@ export default class DriveSimController implements TabController {
         wallContact: mine?.touching ?? false
       },
       others: this.otherRobots().map((r) => ({
-        x: r.state.x,
-        y: r.state.y,
-        heading: r.state.heading,
+        x: this.drawState(r).x,
+        y: this.drawState(r).y,
+        heading: this.drawState(r).heading,
         alliance: r.alliance,
         name: r.name,
         bot: r.bot,

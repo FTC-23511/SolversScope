@@ -21,7 +21,9 @@
  * (MatchWorld with authority): roster and alliances (red, blue, red, blue in join order), the 30 s wait for players from
  * when the lobby was made, AI bots in the empty spots after it, the clock, every shot, the score. It sends a snapshot 10
  * times a second and each shot as it is fired. Every player drives their own robot locally (so it responds at once) and
- * sends its pose and sticks 10 times a second; the host and the other players follow it from those.
+ * sends its pose and sticks to the host (on its own uplink channel) only when the host's picture of it would be off: the
+ * player runs the same drivetrain sim the host does on a copy of the robot from its last message (a "ghost") and sends
+ * when the real robot is more than an inch or 2 degrees from it, when a button changes, and at least twice a second. The other players see it through the host's snapshots.
  *
  * If the team's server can't be reached the session is local: you host a lobby nobody else can join, and
  * the bots fill in after a short countdown, so a match against bots always works.
@@ -29,7 +31,8 @@
 
 import { BotBrain } from "../../shared/physics/BotBrain";
 import { DEFAULT_TURRET, TurretCalibration } from "../../shared/physics/DriveShooting";
-import { DEFAULT_DRIVETRAIN, DrivetrainConfig } from "../../shared/physics/DriveSim";
+import { DEFAULT_DRIVETRAIN, DriveState, DrivetrainConfig, stepDrive } from "../../shared/physics/DriveSim";
+import { BIOBUZZ } from "../../shared/physics/GamePresets";
 import {
   FlyingShot,
   IDLE_INPUT,
@@ -54,13 +57,23 @@ const LOCAL_WAIT_SECONDS = 5;
 /** A full lobby starts after this short countdown. */
 const FULL_COUNTDOWN = 3;
 /**
- * Realtime message budget. The Supabase project has one messages-per-second limit for all lobbies together (measured:
- * two full lobbies at 10 Hz went over it), so a full lobby sends 5 snapshots + 3 x 5 inputs = 20 messages a second,
- * and half that while the server says the project is over its limit. Robots keep moving between messages (every
- * window runs the match with the last sticks it got), so 5 Hz still looks smooth.
+ * Realtime message budget (see Online.ts: sends + deliveries count, one limit for every lobby). A full lobby is 5
+ * snapshots to 3 players (20) + each player's inputs to the host only (2-10 a second each, sent + delivered): about
+ * 35-40 a second, half the old 5 Hz-to-everyone design. Robots keep moving between messages (every window runs the
+ * match with the last sticks it got) and the Drive Sim view smooths corrections, so this looks smooth.
+ * All rates halve while the server says the project is over its limit.
  */
 const SNAPSHOT_PERIOD = 0.2;
-const INPUT_PERIOD = 0.2;
+/** Inputs: at least this often (heartbeat)... */
+const INPUT_HEARTBEAT = 0.5;
+/** ...and at most this often. */
+const INPUT_MIN_GAP = 0.1;
+/** Send when the robot is this far from the ghost (m, rad). A stick change on its own isn't sent: once it matters the
+ *  robot drifts from the ghost and that sends it. */
+const INPUT_POS_ERROR = 0.025;
+const INPUT_HEADING_ERROR = (2 * Math.PI) / 180;
+/** How often the host checks which uplinks to listen to. */
+const LISTEN_CHECK_MS = 500;
 const SEARCH_TIMEOUT_MS = 6000;
 
 export type SessionMode = "searching" | "lobby" | "local" | "closed";
@@ -86,7 +99,20 @@ type SnapMessage = { m: MatchSnapshot; wait: number | null; host: string; hj: nu
 /** A host claim seen in a snapshot counts this long without a newer one. */
 const HOST_CLAIM_MS = 1500;
 /** A player's robot: pose, sticks, and their drivetrain settings (so everyone's sim moves it the same way). */
-type InputMessage = { id: string; st: number[]; in: number[]; dt?: number[]; cad?: string; tc?: number[] };
+/** `sr` = how fast each stick (x, y, turn) is moving, per second: the host carries the sticks on that way for a moment. */
+type InputMessage = { id: string; st: number[]; in: number[]; sr?: number[]; dt?: number[]; cad?: string; tc?: number[] };
+
+/** Sticks are carried on at their last rate of change for at most this long after a message, */
+const STICK_LOOKAHEAD = 0.3;
+/** and that rate is averaged over about this long. */
+const STICK_RATE_SMOOTHING = 0.1;
+
+/** The sticks `age` seconds after a message that had `input` moving at `rate` per second. */
+function carrySticks(input: MatchInput, rate: number[], age: number): MatchInput {
+  const h = Math.min(Math.max(age, 0), STICK_LOOKAHEAD);
+  const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+  return { ...input, x: clamp(input.x + rate[0] * h), y: clamp(input.y + rate[1] * h), turn: clamp(input.turn + rate[2] * h) };
+}
 
 export class MultiplayerSession {
   readonly match: MatchWorld;
@@ -110,6 +136,16 @@ export class MultiplayerSession {
   private waitLeft: number | null = null;
   private lastSnapshot = 0;
   private lastInputSent = 0;
+  /** What our last input message said (to tell whether the next one is needed). */
+  private lastSentInput: { st: number[]; in: number[]; extra: string } | null = null;
+  /** Our robot as the host is simulating it since our last message (same drivetrain, same sticks). */
+  private ghost: { state: DriveState; input: MatchInput; rate: number[]; start: number; time: number } | null = null;
+  /** How fast our sticks are moving (smoothed), for `sr`. */
+  private stickRate = [0, 0, 0];
+  private lastSticks: { v: number[]; at: number } | null = null;
+  /** Host: each remote player's last message sticks, their rate and when it arrived (slot -> ...). */
+  private remoteSticks = new Map<number, { input: MatchInput; rate: number[]; at: number }>();
+  private lastListenCheck = 0;
   private rejected = new Set<string>();
   private lastMergeCheck = 0;
   private searchStarted = Date.now();
@@ -176,6 +212,8 @@ export class MultiplayerSession {
     this.lobbyCreated = created;
     this.fieldNo = field;
     this.claimedHost = null;
+    this.lastSentInput = null;
+    this.ghost = null;
     this.hostId = null;
     this.waitEnds = null;
     this.knownMembers.clear();
@@ -360,7 +398,7 @@ export class MultiplayerSession {
   playAgain() {
     if (this.match.phase !== "post") return;
     this.again.add(this.myId);
-    if (!this.isHost) this.lobby?.send("again", { id: this.myId });
+    if (!this.isHost) this.lobby?.sendToHost("again", { id: this.myId });
   }
 
   startNow() {
@@ -419,6 +457,11 @@ export class MultiplayerSession {
       this.match.setRobotState(robot, st);
     }
     robot.input = decodeInput(message.in);
+    const rate =
+      Array.isArray(message.sr) && message.sr.length === 3 && message.sr.every((v) => typeof v === "number" && isFinite(v))
+        ? message.sr.map((v) => Math.max(-20, Math.min(20, v)))
+        : [0, 0, 0];
+    this.remoteSticks.set(robot.slot, { input: robot.input, rate, at: performance.now() / 1000 });
     if (message.dt !== undefined) robot.drivetrain = decodeDrivetrain(message.dt);
     if (message.cad !== undefined) robot.model = cleanModelName(message.cad);
     if (message.tc !== undefined) robot.turret = decodeTurret(message.tc);
@@ -453,6 +496,15 @@ export class MultiplayerSession {
       this.waitLeft = m.phase === "pregame" && this.waitEnds !== null ? Math.max(0, this.waitEnds - m.time) : null;
     }
 
+    // Host: other players' sticks carry on the way they were moving (the same thing their ghost does)
+    if (this.isHost && this.mode === "lobby") {
+      const now = performance.now() / 1000;
+      for (const [slot, carried] of this.remoteSticks) {
+        const robot = m.robot(slot);
+        if (robot === undefined || robot.bot || m.controlled.has(slot)) this.remoteSticks.delete(slot);
+        else robot.input = carrySticks(carried.input, carried.rate, now - carried.at);
+      }
+    } else this.remoteSticks.clear();
     const local = new Map<number, MatchInput>();
     if (this.mySlot >= 0) local.set(this.mySlot, input);
     const mine = m.robot(this.mySlot);
@@ -498,32 +550,86 @@ export class MultiplayerSession {
         this.maybeMerge();
       } else {
         this.online.advertise(null);
-        const mine = m.robot(this.mySlot);
-        const now = performance.now() / 1000;
-        if (mine !== undefined && now - this.lastInputSent >= INPUT_PERIOD * (this.lobby.throttled ? 2 : 1)) {
-          this.lastInputSent = now;
-          const s = mine.state;
-          const r3 = (v: number) => Math.round(v * 1000) / 1000;
-          this.lobby.send("in", {
-            id: this.myId,
-            st: [
-              r3(s.x),
-              r3(s.y),
-              r3(s.heading),
-              r3(s.vx),
-              r3(s.vy),
-              r3(s.omega),
-              r3(isFinite(s.batteryRest) ? s.batteryRest : -1)
-            ],
-            in: encodeInput(mine.input),
-            dt: encodeDrivetrain(mine.drivetrain),
-            cad: mine.model,
-            tc: [mine.turret.rangeDeg, mine.turret.speedDegPerSec]
-          } satisfies InputMessage,
-          true);
-        }
+        this.maybeSendInput();
+      }
+      // The host hears every other player's uplink; everyone else hears none
+      if (Date.now() - this.lastListenCheck > LISTEN_CHECK_MS) {
+        this.lastListenCheck = Date.now();
+        this.lobby.listenTo(this.isHost ? this.lobby.members.map((member) => member.id) : []);
       }
     }
+  }
+
+  /** Sends our robot to the host when the host's picture of it would be off (see INPUT_* above). */
+  private maybeSendInput() {
+    const mine = this.match.robot(this.mySlot);
+    if (mine === undefined || this.lobby === null) return;
+    const now = performance.now() / 1000;
+    // How fast the sticks are moving (smoothed)
+    const sticks = [mine.input.x, mine.input.y, mine.input.turn];
+    if (this.lastSticks !== null && now - this.lastSticks.at > 1e-3) {
+      const span = now - this.lastSticks.at;
+      const k = 1 - Math.exp(-span / STICK_RATE_SMOOTHING);
+      this.stickRate = this.stickRate.map((r, i) => r + ((sticks[i] - this.lastSticks!.v[i]) / span - r) * k);
+    }
+    this.lastSticks = { v: sticks, at: now };
+    const elapsed = now - this.lastInputSent;
+    const slow = this.lobby.throttled ? 2 : 1;
+    const input = encodeInput(mine.input); // [x, y, turn, button flags]
+    const last = this.lastSentInput;
+    // A button press (shoot, intake, a one-frame clear) goes at once
+    const buttons = last === null || input[3] !== last.in[3];
+    if (!buttons && elapsed < INPUT_MIN_GAP * slow) return;
+    const s = mine.state;
+    const r3 = (v: number) => Math.round(v * 1000) / 1000;
+    const st = [
+      r3(s.x),
+      r3(s.y),
+      r3(s.heading),
+      r3(s.vx),
+      r3(s.vy),
+      r3(s.omega),
+      r3(isFinite(s.batteryRest) ? s.batteryRest : -1)
+    ];
+    const dt = encodeDrivetrain(mine.drivetrain);
+    const tc = [mine.turret.rangeDeg, mine.turret.speedDegPerSec];
+    const extra = JSON.stringify([dt, mine.model, tc]);
+    let needed = buttons || elapsed >= INPUT_HEARTBEAT * slow || extra !== last?.extra;
+    const ghost = this.advanceGhost(mine.drivetrain, now);
+    if (!needed && last !== null && ghost !== null) {
+      // Where the host thinks we are: the ghost
+      const headingError = Math.abs(Math.atan2(Math.sin(s.heading - ghost.heading), Math.cos(s.heading - ghost.heading)));
+      needed = Math.hypot(s.x - ghost.x, s.y - ghost.y) > INPUT_POS_ERROR || headingError > INPUT_HEADING_ERROR;
+    }
+    if (!needed) return;
+    this.lastInputSent = now;
+    this.lastSentInput = { st, in: input, extra };
+    const sr = this.stickRate.map((r) => Math.round(r * 100) / 100);
+    // The ghost starts from exactly what the host gets (rounded sticks and rates)
+    const sent = { ...mine.input, ...decodeInput(input) };
+    this.ghost = this.match.canMove() ? { state: { ...mine.state }, input: sent, rate: sr, start: now, time: now } : null;
+    // A button change must arrive even if the uplink is still joining (it then goes over REST); the rest can wait
+    this.lobby.sendToHost(
+      "in",
+      { id: this.myId, st, in: input, sr, dt, cad: mine.model, tc } satisfies InputMessage,
+      !buttons
+    );
+  }
+
+  /** Steps the ghost up to `now` the way the host steps our robot (walls and the field's solids, not other robots). */
+  private advanceGhost(drivetrain: DrivetrainConfig, now: number): DriveState | null {
+    const ghost = this.ghost;
+    if (ghost === null) return null;
+    let left = Math.min(1, now - ghost.time);
+    while (left > 1e-6) {
+      const h = Math.min(1 / 120, left);
+      const input = carrySticks(ghost.input, ghost.rate, ghost.time - ghost.start);
+      ghost.state = stepDrive(ghost.state, input, drivetrain, input.fieldCentric, h, FTC_FIELD, BIOBUZZ.obstacles);
+      ghost.time += h;
+      left -= h;
+    }
+    ghost.time = now;
+    return ghost.state;
   }
 
   /** A host still alone in its lobby moves into an older open lobby (two people searched at the same moment). */

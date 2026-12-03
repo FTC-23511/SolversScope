@@ -10,6 +10,7 @@
  * Each check states what would make it fail; exits non-zero if any check fails.
  */
 
+import { PoseSmoother, SMOOTH_SECONDS } from "../../src/hub/multiplayer/PoseSmoother";
 import { centeringExitSpeed } from "../../src/shared/physics/AutoShotCheck";
 import { planPath } from "../../src/shared/physics/BotBrain";
 import { aimYawDeg, computeSolution, fireShot, stepTurret } from "../../src/shared/physics/DriveShooting";
@@ -1335,6 +1336,40 @@ function check(name: string, ok: boolean, info = "") {
   done.startMatch();
   for (let i = 0; i < 95 * 20 + 400; i++) done.step(0.05);
   check("a finished match stays over (no automatic rematch)", done.phase === "post");
+}
+
+// ---------------------------------------------------------------------------------------------
+// Multiplayer drawing: network corrections glide, normal driving isn't delayed
+// ---------------------------------------------------------------------------------------------
+{
+  console.log("\nPose smoothing (multiplayer)");
+  const smoother = new PoseSmoother();
+  const dt = 1 / 60;
+  // A robot driving at 1.5 m/s while turning: drawn exactly where the sim has it
+  let worst = 0;
+  for (let i = 0; i <= 120; i++) {
+    const t = i * dt;
+    const state = { x: 1.5 * t, y: 0.2 * Math.sin(t), heading: 0.5 * t, vx: 1.5, vy: 0.2 * Math.cos(t), omega: 0.5 };
+    const drawn = smoother.update(new Map([["r", state]]), i === 0 ? 0 : dt).get("r")!;
+    worst = Math.max(worst, Math.hypot(drawn.x - state.x, drawn.y - state.y));
+  }
+  check("smooth driving is drawn where the sim has it (no lag)", worst < 0.005, (worst * 1000).toFixed(1) + " mm");
+  // A 10 cm correction arrives: no jump, then it fades out within SMOOTH_SECONDS
+  const still = { x: 1, y: 1, heading: 0, vx: 0, vy: 0, omega: 0 };
+  const s2 = new PoseSmoother();
+  s2.update(new Map([["r", still]]), 0);
+  s2.update(new Map([["r", still]]), dt);
+  const corrected = { ...still, x: 1.1 };
+  const first = s2.update(new Map([["r", corrected]]), dt).get("r")!;
+  check("a 10 cm correction doesn't jump", Math.abs(first.x - 1) < 0.03, ((first.x - 1) * 100).toFixed(1) + " cm moved");
+  let after = first;
+  for (let t = dt; t < SMOOTH_SECONDS; t += dt) after = s2.update(new Map([["r", corrected]]), dt).get("r")!;
+  check("and is gone after " + SMOOTH_SECONDS + " s", Math.abs(after.x - 1.1) < 0.006, ((1.1 - after.x) * 1000).toFixed(1) + " mm left");
+  const s3 = new PoseSmoother();
+  s3.update(new Map([["r", still]]), 0);
+  s3.update(new Map([["r", still]]), dt);
+  const jumped = s3.update(new Map([["r", { ...still, x: 3 }]]), dt).get("r")!;
+  check("a teleport (reset, new match) is drawn at once", jumped.x === 3);
 }
 
 console.log("\n" + passes + " passed, " + failures + " failed");

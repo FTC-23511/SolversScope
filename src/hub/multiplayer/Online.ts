@@ -13,8 +13,11 @@
  * - one presence channel (`solversscope-online`) that every SolversScope window joins while "Count me as online" is on:
  *   its members are the online count, and lobby hosts advertise their open lobbies in their presence data (that is how a
  *   player finds a lobby to join without any database table);
- * - one channel per lobby (`solversscope-lobby-<id>`): presence = who is in it, broadcast = the host's snapshots and
- *   shots and each player's input.
+ * - one channel per lobby (`solversscope-lobby-<id>`): presence = who is in it, broadcast = the host's snapshots,
+ *   shots and notices to everyone;
+ * - one "uplink" channel per player in a lobby (`solversscope-up-<lobby>-<player>`): that player's inputs and Play again
+ *   presses. Only the host listens to them, so an input is delivered once instead of to every player (the others see that
+ *   robot in the host's snapshots, which carry its sticks too).
  * Only Realtime broadcast + presence on public channels are used, so the Supabase project needs no tables or SQL.
  * Messages carry robot state only (no names, accounts, email or file data): players are shown by alliance.
  *
@@ -28,7 +31,7 @@ const SERVER_URL = "https://hottufjhotvydzzfhqdg.supabase.co";
 const SERVER_KEY = "sb_publishable_QdWXwM2Niu8bLBu9J6gHNQ_XZDa6zyp";
 
 /** Bumped when the message format changes, so old and new builds never share a lobby. */
-export const PROTOCOL = 5;
+export const PROTOCOL = 6;
 export const MAX_PLAYERS = 4;
 
 const STORAGE = {
@@ -278,6 +281,12 @@ export class OnlineService {
   }
 }
 
+/**
+ * The Supabase project's message limit counts every message sent AND every copy delivered, averaged over about a
+ * minute (measured on the free plan: ~140/s for 85 s is fine, ~220/s gets "Too many messages per second" after ~50 s).
+ * It is one limit for every lobby together, so each message saved here is room for more fields.
+ */
+
 /** How long to send at half rate after the server says the project is over its message limit. */
 const THROTTLE_MS = 10000;
 const RECONNECT_MS = 1500;
@@ -303,6 +312,9 @@ export class LobbyChannel {
   private closed = false;
   private throttledUntil = 0;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Our own uplink (we send on it) and, as host, the other players' uplinks we listen to. */
+  private uplink: RealtimeChannel | null = null;
+  private listening = new Map<string, RealtimeChannel>();
 
   constructor(
     readonly lobbyId: string,
@@ -330,7 +342,7 @@ export class LobbyChannel {
       config: { broadcast: { self: false, ack: false }, presence: { key: this.clientId, enabled: true } }
     });
     this.channel = channel;
-    for (const event of ["snap", "shot", "in", "full", "again"]) {
+    for (const event of ["snap", "shot", "full"]) {
       channel.on("broadcast", { event }, (message: { payload: any }) => this.handlers.get(event)?.(message.payload));
     }
     channel.on("system", {}, (message: any) => {
@@ -404,6 +416,67 @@ export class LobbyChannel {
     }, RECONNECT_MS);
   }
 
+  private uplinkTopic(playerId: string): string {
+    return "solversscope-up-" + this.lobbyId + "-" + playerId;
+  }
+
+  private static async dropChannel(channel: RealtimeChannel) {
+    try {
+      const client = await OnlineService.get().getClient();
+      await client?.removeChannel(channel);
+    } catch {}
+  }
+
+  /** Sends to the host only, on our uplink (joined on first use, and again if the server drops it). */
+  sendToHost(event: string, payload: unknown, periodic = false) {
+    if (this.closed) return;
+    const up = this.uplink;
+    if (up === null || up.state === "closed" || up.state === "errored") {
+      if (up !== null) void LobbyChannel.dropChannel(up);
+      this.uplink = null;
+      void OnlineService.get()
+        .getClient()
+        .then((client) => {
+          if (client === null || this.closed || this.uplink !== null) return;
+          const channel = client.channel(this.uplinkTopic(this.clientId), { config: { broadcast: { self: false } } });
+          this.uplink = channel;
+          channel.subscribe();
+        });
+      if (periodic) return;
+    }
+    const channel = this.uplink;
+    if (channel === null) return;
+    if (periodic && channel.state !== "joined") return;
+    void channel.send({ type: "broadcast", event, payload }).catch(() => {});
+  }
+
+  /** Host: listen to these players' uplinks (and stop listening to everyone else's). [] when not the host. */
+  listenTo(playerIds: string[]) {
+    if (this.closed) return;
+    const want = new Set(playerIds.filter((id) => id !== this.clientId));
+    for (const [id, channel] of this.listening) {
+      if (!want.has(id) || channel.state === "closed" || channel.state === "errored") {
+        this.listening.delete(id);
+        void LobbyChannel.dropChannel(channel);
+      }
+    }
+    if ([...want].every((id) => this.listening.has(id))) return;
+    void OnlineService.get()
+      .getClient()
+      .then((client) => {
+        if (client === null || this.closed) return;
+        for (const id of want) {
+          if (this.listening.has(id)) continue;
+          const channel = client.channel(this.uplinkTopic(id), { config: { broadcast: { self: false } } });
+          for (const event of ["in", "again"]) {
+            channel.on("broadcast", { event }, (message: { payload: any }) => this.handlers.get(event)?.(message.payload));
+          }
+          this.listening.set(id, channel);
+          channel.subscribe();
+        }
+      });
+  }
+
   /** `periodic` messages (snapshots, inputs) are dropped while the channel is reconnecting: the next one replaces them. */
   send(event: string, payload: unknown, periodic = false) {
     if (this.channel === null) return;
@@ -418,6 +491,9 @@ export class LobbyChannel {
     const channel = this.channel;
     this.channel = null;
     this.members = [];
+    for (const extra of [this.uplink, ...this.listening.values()]) if (extra !== null) void LobbyChannel.dropChannel(extra);
+    this.uplink = null;
+    this.listening.clear();
     if (channel === null) return;
     try {
       await channel.untrack();

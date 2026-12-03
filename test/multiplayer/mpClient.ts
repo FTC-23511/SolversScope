@@ -12,12 +12,12 @@
 import { IDLE_INPUT } from "../../src/shared/physics/MatchWorld";
 import { defaultShotLabConfig } from "../../src/shared/physics/ShotLab";
 import { MultiplayerSession } from "../../src/hub/multiplayer/MultiplayerSession";
-import { OnlineService } from "../../src/hub/multiplayer/Online";
+import { LobbyChannel, OnlineService } from "../../src/hub/multiplayer/Online";
 
 const [name, secondsText, skewText] = process.argv.slice(2);
 const skewMs = Number(skewText ?? 0) * 1000;
+const realNow = Date.now.bind(Date);
 if (skewMs !== 0) {
-  const realNow = Date.now.bind(Date);
   Date.now = () => realNow() + skewMs;
 }
 
@@ -33,6 +33,28 @@ for (const level of ["warn", "error", "log"] as const) {
       ...args.map((a) => (a instanceof Error ? a.message : typeof a === "object" ? JSON.stringify(a) : a))
     );
 }
+
+// Count every lobby message this player sends and receives (what the Supabase limit counts)
+const counts = { sent: 0, received: 0, byEvent: {} as Record<string, number> };
+for (const name of ["send", "sendToHost"] as const) {
+  const original = (LobbyChannel.prototype as any)[name];
+  (LobbyChannel.prototype as any)[name] = function (this: any, event: string, payload: unknown, periodic = false) {
+    const channel = name === "send" ? this.channel : this.uplink;
+    if (!(periodic && channel?.state !== "joined")) {
+      counts.sent++;
+      counts.byEvent["sent " + event] = (counts.byEvent["sent " + event] ?? 0) + 1;
+    }
+    return original.call(this, event, payload, periodic);
+  };
+}
+const originalOn = LobbyChannel.prototype.on;
+LobbyChannel.prototype.on = function (this: LobbyChannel, event: string, handler: (payload: any) => void) {
+  return originalOn.call(this, event, (payload: any) => {
+    counts.received++;
+    counts.byEvent["got " + event] = (counts.byEvent["got " + event] ?? 0) + 1;
+    handler(payload);
+  });
+};
 
 const session = new MultiplayerSession(defaultShotLabConfig());
 if (process.env.MP_TRACE) {
@@ -52,7 +74,15 @@ const started = performance.now();
 let last = performance.now();
 const ticker = setInterval(() => {
   const now = performance.now();
-  session.tick(Math.min(0.05, (now - last) / 1000), { ...IDLE_INPUT });
+  // Drive around (sticks wander, each player differently) so robots move and turn like a real match
+  const t = now / 1000;
+  const phase = name.charCodeAt(0);
+  session.tick(Math.min(0.05, (now - last) / 1000), {
+    ...IDLE_INPUT,
+    x: 0.7 * Math.sin(t * 0.9 + phase),
+    y: 0.7 * Math.cos(t * 0.6 + phase * 2),
+    turn: 0.4 * Math.sin(t * 0.35 + phase)
+  });
   last = now;
 }, 1000 / 60);
 
@@ -65,7 +95,7 @@ const report = () => {
       clientId: OnlineService.get().clientId,
       mode: session.mode,
       lobby: lobbyId,
-      field: lobbyId === null ? null : OnlineService.get().fieldNumber(lobbyId),
+      field: lobbyId === null ? null : ((OnlineService.get() as any).fieldNumber?.(lobbyId) ?? null),
       slot: session.mySlot,
       host: session.isHost,
       seated: session.match.robots.filter((r) => !r.bot).map((r) => r.id),
@@ -74,11 +104,24 @@ const report = () => {
       chan: s.lobby?.channel?.state ?? null,
       online: OnlineService.get().status,
       memberIds: (s.lobby?.members ?? []).map((m: any) => m.id),
+      // Wall-clock second this line is for (real clock, so every process lines up), and every robot as this window sees it
+      at: Math.round(realNow() / 1000),
+      sent: counts.sent,
+      received: counts.received,
+      byEvent: counts.byEvent,
+      poses: Object.fromEntries(
+        session.match.robots.map((r) => [r.id, [r.state.x, r.state.y, r.state.heading, r.bot ? 1 : 0]])
+      ),
       status: session.view().status
     })
   );
 };
-const reporter = setInterval(report, 1000);
+// Report on whole seconds of the real clock, so the test can compare windows at the same moment
+let reporter: ReturnType<typeof setInterval> | undefined;
+setTimeout(() => {
+  report();
+  reporter = setInterval(report, 1000);
+}, 1000 - (realNow() % 1000));
 
 setTimeout(async () => {
   clearInterval(ticker);

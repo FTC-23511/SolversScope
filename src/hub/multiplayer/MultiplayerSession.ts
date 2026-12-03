@@ -50,6 +50,9 @@ import { FTC_FIELD } from "../../shared/physics/PhysicsEngine";
 import { ShotLabConfig } from "../../shared/physics/ShotLab";
 import { LobbyChannel, MAX_PLAYERS, OnlineService } from "./Online";
 
+/** Lobbies that couldn't be opened in a row before giving up and playing locally with bots. */
+const MAX_JOIN_FAILURES = 3;
+
 /** The first player waits this long for others before bots fill the empty spots. */
 export const LOBBY_WAIT_SECONDS = 30;
 /** With no way for anyone to join (offline), the bots come after this. */
@@ -126,6 +129,9 @@ export class MultiplayerSession {
   private myId = this.online.clientId;
   private lobby: LobbyChannel | null = null;
   private lobbyCreated = 0;
+  /** Which server this lobby's game runs on. */
+  private server = 0;
+  private joinFailures = 0;
   /** This lobby's field number (from its ad, or picked when we made it). */
   private fieldNo: number | null = null;
   /** The last host that sent us a snapshot, for when our presence list is missing it. */
@@ -197,17 +203,24 @@ export class MultiplayerSession {
       if (this.closed) return;
       const open = this.online.openLobbies(this.rejected);
       const target = open[0];
-      if (target !== undefined) await this.joinLobby(target.id, target.created, target.field);
-      else await this.joinLobby(this.myId + "-" + Date.now().toString(36), Date.now(), this.online.freeFieldNumber());
+      if (target !== undefined) await this.joinLobby(target.id, target.created, target.field, target.srv);
+      else
+        await this.joinLobby(
+          this.myId + "-" + Date.now().toString(36),
+          Date.now(),
+          this.online.freeFieldNumber(),
+          this.online.pickServer()
+        );
     } finally {
       this.searching = false;
     }
   }
 
-  private async joinLobby(id: string, created: number, field: number | null) {
+  private async joinLobby(id: string, created: number, field: number | null, server: number) {
     await this.lobby?.close();
     this.resetMatch();
-    const lobby = new LobbyChannel(id, this.myId);
+    const lobby = new LobbyChannel(id, this.myId, server);
+    this.server = server;
     this.lobby = lobby;
     this.lobbyCreated = created;
     this.fieldNo = field;
@@ -235,9 +248,19 @@ export class MultiplayerSession {
     const ok = await lobby.open();
     if (this.closed) return;
     if (!ok) {
-      this.startLocal("Couldn't join a lobby, so this match is you and the bots.");
+      // That server may be down (or a paused project): skip it and look again, then fall back to bots
+      this.online.markServerBad(server);
+      this.rejected.add(id);
+      if (++this.joinFailures >= MAX_JOIN_FAILURES) {
+        this.startLocal("Couldn't join a lobby, so this match is you and the bots.");
+        return;
+      }
+      await lobby.close();
+      if (this.lobby === lobby) this.lobby = null;
+      setTimeout(() => void this.search(), 0);
       return;
     }
+    this.joinFailures = 0;
     this.mode = "lobby";
   }
 
@@ -545,7 +568,8 @@ export class MultiplayerSession {
           open: humans < MAX_PLAYERS,
           created: this.lobbyCreated,
           playing: m.phase !== "pregame",
-          field: this.fieldNo
+          field: this.fieldNo,
+          srv: this.server
         });
         this.maybeMerge();
       } else {
@@ -643,7 +667,7 @@ export class MultiplayerSession {
       .find((ad) => ad.created < this.lobbyCreated && !ad.playing);
     if (older !== undefined) {
       this.online.advertise(null);
-      void this.joinLobby(older.id, older.created, older.field);
+      void this.joinLobby(older.id, older.created, older.field, older.srv);
     }
   }
 

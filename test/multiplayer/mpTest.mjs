@@ -169,6 +169,7 @@ check(["G", "H", "I"].filter((n) => byName[n].lobby === byName.F.lobby).length =
 // Absolute numbers depend on what else is online (real players, or lobbies from a run that just ended, which the server
 // lists for a few more seconds), so only check that numbers are unique and agreed on. A field's number is the lowest
 // free one when it opens, so a slow clock can't change it.
+check(new Set([...lobbies.values()].map((p) => p[0].server)).size === 2, "fields are spread over both Supabase projects [" + [...lobbies.values()].map((p) => "field " + p[0].field + " on server " + p[0].server).join(", ") + "]");
 check(new Set([...lobbies.values()].map((p) => p[0].field)).size === lobbies.size, "every field has its own number");
 check([...lobbies.values()].every((p) => p.every((s) => s.field === p[0].field)), "everyone on a field sees the same number");
 

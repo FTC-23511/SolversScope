@@ -26,12 +26,22 @@
 
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 
-/** The Seattle Solvers Supabase project, the only server SolversScope connects to (the publishable key is public by design). */
-const SERVER_URL = "https://hottufjhotvydzzfhqdg.supabase.co";
-const SERVER_KEY = "sb_publishable_QdWXwM2Niu8bLBu9J6gHNQ_XZDa6zyp";
+/**
+ * The Seattle Solvers Supabase projects, the only servers SolversScope connects to (publishable keys are public by
+ * design). Each project has its own message limit, so fields are spread over them: server 0 also carries the online
+ * count and the lobby list (very few messages), and each new field goes on the server with the fewest fields.
+ * Add a project here (same team account, Realtime public access on, no tables) for more room.
+ */
+const SERVERS: readonly OnlineConfig[] = [
+  { url: "https://hottufjhotvydzzfhqdg.supabase.co", anonKey: "sb_publishable_QdWXwM2Niu8bLBu9J6gHNQ_XZDa6zyp" },
+  { url: "https://zaspwoqqecwajlgisqgb.supabase.co", anonKey: "sb_publishable_aw95qArEbsnvcFFet3w2mQ_vobQjRLG" }
+];
+export const SERVER_COUNT = SERVERS.length;
+/** A server that couldn't be reached is skipped for new fields for this long. */
+const BAD_SERVER_MS = 5 * 60 * 1000;
 
 /** Bumped when the message format changes, so old and new builds never share a lobby. */
-export const PROTOCOL = 6;
+export const PROTOCOL = 7;
 export const MAX_PLAYERS = 4;
 
 const STORAGE = {
@@ -59,8 +69,13 @@ export type OnlineConfig = { url: string; anonKey: string };
 /** Server overrides that older builds saved: removed so nothing can point the app at another project. */
 for (const key of ["solversOnlineUrl", "solversOnlineAnonKey"]) write(key, null);
 
-export function getOnlineConfig(): OnlineConfig {
-  return { url: SERVER_URL, anonKey: SERVER_KEY };
+export function getOnlineConfig(server = 0): OnlineConfig {
+  return SERVERS[server] ?? SERVERS[0];
+}
+
+/** A server index from a message, or 0 if it isn't one this build knows. */
+export function cleanServer(value: unknown): number {
+  return Number.isInteger(value) && (value as number) >= 0 && (value as number) < SERVERS.length ? (value as number) : 0;
 }
 
 /** A random id per install (not tied to anything about the person), so two windows count once. */
@@ -84,8 +99,17 @@ export function setCountedOnline(counted: boolean) {
   OnlineService.get().restart();
 }
 
-/** What a lobby host puts in its online-presence data so others can find the lobby. `field` = its field number. */
-export type LobbyAd = { id: string; humans: number; open: boolean; created: number; playing: boolean; field: number };
+/** What a lobby host puts in its online-presence data so others can find the lobby. `field` = its field number,
+ *  `srv` = which server (SERVERS index) its game runs on. */
+export type LobbyAd = {
+  id: string;
+  humans: number;
+  open: boolean;
+  created: number;
+  playing: boolean;
+  field: number;
+  srv: number;
+};
 
 type OnlineMeta = { v: number; lobby?: LobbyAd };
 
@@ -104,13 +128,14 @@ export class OnlineService {
   count: number | null = null;
   readonly clientId = getClientId();
 
-  private client: SupabaseClient | null = null;
-  private clientKey = "";
+  /** One Supabase client per server, made on first use. */
+  private clients = new Map<number, SupabaseClient>();
+  private connecting = new Map<number, Promise<SupabaseClient | null>>();
+  private badUntil = new Map<number, number>();
   private presence: RealtimeChannel | null = null;
   private ad: LobbyAd | null = null;
   private metas: OnlineMeta[] = [];
   private listeners = new Set<() => void>();
-  private connecting: Promise<SupabaseClient | null> | null = null;
   /** Something needs the connection even if "count me" is off (a multiplayer match). */
   private needed = 0;
 
@@ -142,9 +167,8 @@ export class OnlineService {
   /** Settings changed: drop everything and start over. */
   restart() {
     void this.stopPresence().then(() => {
-      if (this.client !== null) void this.client.removeAllChannels();
-      this.client = null;
-      this.clientKey = "";
+      for (const client of this.clients.values()) void client.removeAllChannels();
+      this.clients.clear();
       this.start();
     });
   }
@@ -160,30 +184,55 @@ export class OnlineService {
     if (this.needed === 0 && !isCountedOnline()) void this.stopPresence();
   }
 
-  async getClient(): Promise<SupabaseClient | null> {
-    const config = getOnlineConfig();
-    const key = config.url + "|" + config.anonKey;
-    if (this.client !== null && this.clientKey === key) return this.client;
-    if (this.connecting !== null) return this.connecting;
-    this.connecting = (async () => {
+  /** The Supabase client for a server (0 = the one with the online count and lobby list). */
+  async getClient(server = 0): Promise<SupabaseClient | null> {
+    server = cleanServer(server);
+    const existing = this.clients.get(server);
+    if (existing !== undefined) return existing;
+    const pending = this.connecting.get(server);
+    if (pending !== undefined) return pending;
+    const config = getOnlineConfig(server);
+    const connecting = (async () => {
       try {
         const { createClient } = await import("@supabase/supabase-js");
-        this.client = createClient(config.url, config.anonKey, {
+        const client = createClient(config.url, config.anonKey, {
           auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
           realtime: { params: { eventsPerSecond: 40 } }
         });
-        this.clientKey = key;
-        return this.client;
+        this.clients.set(server, client);
+        return client;
       } catch (error) {
         console.error("SolversScope online: could not load Supabase", error);
         this.status = "error";
         this.emit();
         return null;
       } finally {
-        this.connecting = null;
+        this.connecting.delete(server);
       }
     })();
-    return this.connecting;
+    this.connecting.set(server, connecting);
+    return connecting;
+  }
+
+  /** A lobby on this server couldn't be opened: put new fields elsewhere for a while (e.g. a paused project). */
+  markServerBad(server: number) {
+    if (SERVERS.length > 1) this.badUntil.set(server, Date.now() + BAD_SERVER_MS);
+  }
+
+  private serverOk(server: number): boolean {
+    return Date.now() >= (this.badUntil.get(server) ?? 0);
+  }
+
+  /** The server for a new field: the reachable one with the fewest fields on it (ties: the lowest). */
+  pickServer(): number {
+    const fields = SERVERS.map(() => 0);
+    for (const m of this.metas) if (m.v === PROTOCOL && m.lobby !== undefined) fields[cleanServer(m.lobby.srv)]++;
+    let best = -1;
+    for (let i = 0; i < SERVERS.length; i++) {
+      if (!this.serverOk(i)) continue;
+      if (best < 0 || fields[i] < fields[best]) best = i;
+    }
+    return best < 0 ? 0 : best;
   }
 
   private async joinPresence() {
@@ -225,7 +274,7 @@ export class OnlineService {
     if (channel !== null) {
       try {
         await channel.untrack();
-        await this.client?.removeChannel(channel);
+        await this.clients.get(0)?.removeChannel(channel);
       } catch {}
     }
     this.status = "off";
@@ -254,7 +303,8 @@ export class OnlineService {
   openLobbies(exclude: Set<string> = new Set()): LobbyAd[] {
     return this.metas
       .filter((m) => m.v === PROTOCOL && m.lobby !== undefined && m.lobby.open && m.lobby.humans < MAX_PLAYERS)
-      .map((m) => m.lobby as LobbyAd)
+      .map((m) => ({ ...(m.lobby as LobbyAd), srv: cleanServer(m.lobby?.srv) }))
+      .filter((ad) => this.serverOk(ad.srv))
       .filter((ad) => !exclude.has(ad.id))
       .sort((a, b) => b.humans - a.humans || a.created - b.created);
   }
@@ -318,7 +368,9 @@ export class LobbyChannel {
 
   constructor(
     readonly lobbyId: string,
-    private readonly clientId: string
+    private readonly clientId: string,
+    /** Which server (SERVERS index) the lobby runs on. */
+    readonly server = 0
   ) {}
 
   on(event: string, handler: (payload: any) => void) {
@@ -336,7 +388,7 @@ export class LobbyChannel {
   }
 
   private async connect(rejoin: boolean): Promise<boolean> {
-    const client = await OnlineService.get().getClient();
+    const client = await OnlineService.get().getClient(this.server);
     if (client === null || this.closed) return false;
     const channel = client.channel("solversscope-lobby-" + this.lobbyId, {
       config: { broadcast: { self: false, ack: false }, presence: { key: this.clientId, enabled: true } }
@@ -407,7 +459,7 @@ export class LobbyChannel {
       this.reconnectTimer = null;
       if (this.closed || this.channel !== old) return;
       try {
-        const client = await OnlineService.get().getClient();
+        const client = await OnlineService.get().getClient(this.server);
         await client?.removeChannel(old);
       } catch {}
       if (this.closed || this.channel !== old) return;
@@ -420,9 +472,9 @@ export class LobbyChannel {
     return "solversscope-up-" + this.lobbyId + "-" + playerId;
   }
 
-  private static async dropChannel(channel: RealtimeChannel) {
+  private async dropChannel(channel: RealtimeChannel) {
     try {
-      const client = await OnlineService.get().getClient();
+      const client = await OnlineService.get().getClient(this.server);
       await client?.removeChannel(channel);
     } catch {}
   }
@@ -432,10 +484,10 @@ export class LobbyChannel {
     if (this.closed) return;
     const up = this.uplink;
     if (up === null || up.state === "closed" || up.state === "errored") {
-      if (up !== null) void LobbyChannel.dropChannel(up);
+      if (up !== null) void this.dropChannel(up);
       this.uplink = null;
       void OnlineService.get()
-        .getClient()
+        .getClient(this.server)
         .then((client) => {
           if (client === null || this.closed || this.uplink !== null) return;
           const channel = client.channel(this.uplinkTopic(this.clientId), { config: { broadcast: { self: false } } });
@@ -457,12 +509,12 @@ export class LobbyChannel {
     for (const [id, channel] of this.listening) {
       if (!want.has(id) || channel.state === "closed" || channel.state === "errored") {
         this.listening.delete(id);
-        void LobbyChannel.dropChannel(channel);
+        void this.dropChannel(channel);
       }
     }
     if ([...want].every((id) => this.listening.has(id))) return;
     void OnlineService.get()
-      .getClient()
+      .getClient(this.server)
       .then((client) => {
         if (client === null || this.closed) return;
         for (const id of want) {
@@ -491,13 +543,13 @@ export class LobbyChannel {
     const channel = this.channel;
     this.channel = null;
     this.members = [];
-    for (const extra of [this.uplink, ...this.listening.values()]) if (extra !== null) void LobbyChannel.dropChannel(extra);
+    for (const extra of [this.uplink, ...this.listening.values()]) if (extra !== null) void this.dropChannel(extra);
     this.uplink = null;
     this.listening.clear();
     if (channel === null) return;
     try {
       await channel.untrack();
-      const client = await OnlineService.get().getClient();
+      const client = await OnlineService.get().getClient(this.server);
       await client?.removeChannel(channel);
     } catch {}
   }

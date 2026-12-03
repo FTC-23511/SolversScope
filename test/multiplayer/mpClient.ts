@@ -34,6 +34,22 @@ for (const level of ["warn", "error", "log"] as const) {
     );
 }
 
+// MP_BAD_SERVER=<n>: pretend that server is down (paused project), to test the fallback to the others
+if (process.env.MP_BAD_SERVER !== undefined) {
+  const bad = Number(process.env.MP_BAD_SERVER);
+  const service = OnlineService.get() as any;
+  const original = service.getClient.bind(service);
+  let deadClient: any = null;
+  service.getClient = async (server = 0) => {
+    if (server !== bad) return original(server);
+    if (deadClient === null) {
+      const { createClient } = await import("@supabase/supabase-js");
+      deadClient = createClient("https://127.0.0.1:9", "unreachable", { realtime: { timeout: 3000 } });
+    }
+    return deadClient;
+  };
+}
+
 // Count every lobby message this player sends and receives (what the Supabase limit counts)
 const counts = { sent: 0, received: 0, byEvent: {} as Record<string, number> };
 for (const name of ["send", "sendToHost"] as const) {
@@ -95,6 +111,7 @@ const report = () => {
       clientId: OnlineService.get().clientId,
       mode: session.mode,
       lobby: lobbyId,
+      server: s.lobby?.server ?? null,
       field: lobbyId === null ? null : ((OnlineService.get() as any).fieldNumber?.(lobbyId) ?? null),
       slot: session.mySlot,
       host: session.isHost,

@@ -152,8 +152,9 @@ SolversScope watches). Per-computer setup:
   floor/wall/obstacle restitution 0.55, ball-ball 0.68 with friction 0.6, robot 0.3, rolling decel 28 in/s^2, rest 2 in/s, 5 ms substeps, 3 contact
   iterations): the robot's CAD chassis + floor wedges push balls (wedges are not solid while the intake is on and has room), balls collide with
   each other, the walls, `BIOBUZZ.obstacles` and the HIVE solids (below). The HUD's controller light is `padIconSvg`/`padMessage` (DriveSimRenderer) fed by
-  `DriveSimController.updatePadStatus`. `BIOBUZZ.obstacles` are the robot's solids (both frame bars, the four FLOWER feet), from the robot repo's `BioBuzzField.world()`. `Log.putPose3d` writes the HIVE poses. Controls: keyboard (WASD, QE, Space shoot, Shift intake, X reverse) or the gamepad
-  bindings of FullTeleOp (LT intake, RT reverse, LB precise clear, Y fast clear, RB full speed else MIN_DRIVE_SPEED = 0.35). Not ported:
+  `DriveSimController.updatePadStatus`. `BIOBUZZ.obstacles` are the robot's solids (both frame bars, the four FLOWER feet), from the robot repo's `BioBuzzField.world()`. `Log.putPose3d` writes the HIVE poses. Controls: keyboard (WASD, QE, Space shoot, Shift or X intake) or the gamepad
+  (RB shoot, X intake, LB precise clear, Y fast clear, always full speed). No reverse/eject: POLLEN never leave a robot except
+  by being shot (the `reverse` input flag stays in the protocol and is ignored). Not ported:
   flywheel spin-up, turret park/goal lock, the operator gamepad, FLOWER roll animation, loose-piece bumping. `Intake.ts` is the old
   2D intake (tests only).
 - **Auto Check tuning:** each shot also gets where it crosses the CELL mouth (with spin) and the exit speed that

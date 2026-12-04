@@ -697,11 +697,21 @@ function check(name: string, ok: boolean, info = "") {
   away.held = 0;
   check("away from a FLOWER nothing is picked up", away.intake({ x: 0, y: 0, heading: 0 }, 5).flower === -1);
 
-  const e = new TeleopWorld();
-  e.free = [];
+  // POLLEN never leave the robot except by being shot: not even with the old "reverse" input
+  const keepMatch = new MatchWorld(defaultShotLabConfig(), 3);
+  const keeper = keepMatch.addRobot("keeper", false)!;
+  keepMatch.controlled.add(keeper.slot);
+  keepMatch.startMatch();
+  const heldAtStart = keeper.held;
+  const looseAtStart = keepMatch.world.free.length;
+  for (let i = 0; i < 120; i++) {
+    const input = { x: 0, y: 0, turn: 0, fieldCentric: false, intake: i % 2 === 0, reverse: true, shoot: false, clear: "none" as const };
+    keepMatch.step(1 / 30, new Map([[keeper.slot, input]]));
+  }
   check(
-    "reversing the intake drops a held POLLEN on the floor ahead",
-    e.eject({ x: 0, y: 0, heading: 0 }) && e.held === 3 && e.free.length === 1 && e.free[0].x > 0.2
+    "held POLLEN never get ejected (reverse does nothing)",
+    keeper.held === heldAtStart && keepMatch.world.free.length <= looseAtStart,
+    "held " + heldAtStart + " -> " + keeper.held
   );
 
   // ---- Loose piece physics (copied from the auto sim's engine numbers)

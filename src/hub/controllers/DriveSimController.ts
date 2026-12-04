@@ -319,8 +319,6 @@ const HANDLED_KEYS = new Set([
 ]);
 
 const DEADBAND = 0.08;
-/** Trigger pull that counts as pressed (the team's INTAKE_TRIGGER_THRESHOLD is in the same range). */
-const TRIGGER_THRESHOLD = 0.3;
 /** POLLEN per second while clearing: a precise clear leaves a ball about every 0.4 s; a fast clear as fast as it can. */
 const PRECISE_CLEAR_RATE = 2.5;
 const FAST_CLEAR_RATE = 6;
@@ -374,7 +372,6 @@ export default class DriveSimController implements TabController {
 
   /** A clear (LB / Y on the gamepad) fires every held POLLEN, one after another. */
   private clearMode: "none" | "precise" | "fast" = "none";
-  private nextEject = 0;
   private lastIntake = false;
   private lastReverse = false;
   private lastShotCell: HiveCell = "audience";
@@ -564,14 +561,7 @@ export default class DriveSimController implements TabController {
   /** Intake: floor POLLEN under the intake mouth, FLOWER POLLEN under the pollinator wedge (see TeleopWorld). */
   private runIntake(input: { intake: boolean; reverse: boolean }) {
     const t = this.state.time;
-    if (input.reverse) {
-      if (t >= this.nextEject && this.world.eject(this.state)) {
-        this.nextEject = t + 0.3;
-        this.feed.unshift({ text: "Ejected · holding " + this.world.held + " / " + HOLD_LIMIT, hit: false, time: t });
-        this.feed = this.feed.slice(0, 5);
-      }
-      return;
-    }
+    // POLLEN never leave the robot except by being shot: there is no reverse / eject
     if (!input.intake) return;
     const result = this.world.intake(this.state, t);
     if (result.floor === 0 && result.flower < 0) return;
@@ -794,8 +784,8 @@ export default class DriveSimController implements TabController {
       left: k("KeyA") + k("ArrowLeft") - k("KeyD") - k("ArrowRight"),
       turn: k("KeyQ") - k("KeyE"),
       shoot: this.keys.has("Space"),
-      intake: this.keys.has("ShiftLeft") || this.keys.has("ShiftRight"),
-      reverse: this.keys.has("KeyX"),
+      intake: this.keys.has("ShiftLeft") || this.keys.has("ShiftRight") || this.keys.has("KeyX"),
+      reverse: false,
       speed: 1
     };
     const keyboardActive =
@@ -824,7 +814,7 @@ export default class DriveSimController implements TabController {
         turn: -deadband(axis(2)),
         shoot: pressed(5), // RB / right bumper
         intake: pressed(2), // X / square
-        reverse: value(7) > TRIGGER_THRESHOLD,
+        reverse: false, // no reverse: POLLEN never get ejected
         speed: 1
       };
       // Edge-triggered buttons

@@ -212,14 +212,13 @@ view.)
 | **W A S D** | drive (robot-centric: **W** = toward the intake) |
 | **Q E**     | turn                                             |
 | **Space**   | shoot (hold to keep firing)                      |
-| **Shift**   | intake (hold)                                    |
-| **X**       | reverse the intake (drops a ball)                |
+| **Shift / X** | intake (hold)                                  |
 | **F**       | field-centric on/off                             |
 | **R**       | reset the robot                                  |
 | **C**       | new match (restock the field)                    |
 
 **Gamepad** (the same buttons as the team's TeleOp): left stick drives, right stick turns, **RB** shoots (hold to keep
-firing), **X / □** intake, **RT** reverse (you always drive at full speed), **LB** precise clear (fires
+firing), **X / □** intake (there is no reverse: balls only leave the robot when you shoot them; you always drive at full speed), **LB** precise clear (fires
 what you hold, each ball when it will score), **Y / △** fast clear, **PS / touchpad** cancel, **Back** reset the robot,
 **Start** new match. Squeezing a trigger stops a clear.
 

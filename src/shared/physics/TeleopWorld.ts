@@ -525,28 +525,6 @@ export class TeleopWorld {
     return result;
   }
 
-  /** Reverse the intake: one held POLLEN is spat out of the intake mouth, rolling away ahead of the robot. Returns true if one went. */
-  eject(
-    robot: { x: number; y: number; heading: number; vx?: number; vy?: number },
-    holder: PieceHolder = this
-  ): boolean {
-    if (holder.held <= 0) return false;
-    holder.held--;
-    const reach = (INTAKE_MOUTH_FORWARD_IN + 2) * IN;
-    const c = Math.cos(robot.heading);
-    const s = Math.sin(robot.heading);
-    const spit = 0.8;
-    this.free.push({
-      x: robot.x + c * reach,
-      y: robot.y + s * reach,
-      z: POLLEN_RADIUS + 0.004,
-      vx: (robot.vx ?? 0) + c * spit,
-      vy: (robot.vy ?? 0) + s * spit,
-      vz: 0
-    });
-    return true;
-  }
-
   /** Pieces resting in an alliance's up CELL right now (each worth 2 at the end of the match). */
   upCellCount(alliance: Alliance): number {
     const hive = this.hive(alliance);

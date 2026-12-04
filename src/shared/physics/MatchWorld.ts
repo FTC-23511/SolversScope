@@ -117,7 +117,6 @@ export interface MatchRobot extends PieceHolder {
   clearMode: ClearMode;
   lastShotTime: number;
   burstIndex: number;
-  nextEject: number;
   shots: number;
   hits: number;
   solution: ShotSolution;
@@ -372,7 +371,6 @@ export class MatchWorld {
       clearMode: "none",
       lastShotTime: -Infinity,
       burstIndex: 0,
-      nextEject: 0,
       shots: 0,
       hits: 0,
       solution: { valid: false, exitSpeed: 0, turretYawDeg: 0, distance: 0 },
@@ -588,7 +586,7 @@ export class MatchWorld {
       vx: r.state.vx,
       vy: r.state.vy,
       omega: r.state.omega,
-      wedgesSolid: !(r.input.intake && !r.input.reverse && r.held < HOLD_LIMIT)
+      wedgesSolid: !(r.input.intake && r.held < HOLD_LIMIT)
     }));
     this.world.updateBodies(dt, bodies);
     this.watchTips();
@@ -680,12 +678,9 @@ export class MatchWorld {
 
   private runIntake(robot: MatchRobot) {
     const input = robot.input;
-    if (input.intake || input.reverse) robot.clearMode = "none";
+    if (input.intake) robot.clearMode = "none";
     if (!this.canMove()) return;
-    if (input.reverse) {
-      if (this.time >= robot.nextEject && this.world.eject(robot.state, robot)) robot.nextEject = this.time + 0.3;
-      return;
-    }
+    // POLLEN never leave a robot except by being shot: `reverse` (older clients may still send it) does nothing
     if (!input.intake) return;
     const result = this.world.intake(robot.state, this.time, robot);
     if (result.floor > 0 || result.flower >= 0) {

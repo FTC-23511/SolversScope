@@ -51,11 +51,13 @@ export function footprintOverlap(
   b: { x: number; y: number; heading: number },
   configB: DrivetrainConfig
 ): { nx: number; ny: number; depth: number } | null {
-  // Quick reject on the bounding circles
+  // Quick reject on the bounding circles (around the frames' middles, which may sit ahead of the pose points)
+  const offA = configA.frameOffset ?? 0;
+  const offB = configB.frameOffset ?? 0;
   const ra = Math.hypot(configA.length, configA.width) / 2;
   const rb = Math.hypot(configB.length, configB.width) / 2;
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
+  const dx = b.x + offB * Math.cos(b.heading) - (a.x + offA * Math.cos(a.heading));
+  const dy = b.y + offB * Math.sin(b.heading) - (a.y + offA * Math.sin(a.heading));
   if (dx * dx + dy * dy > (ra + rb) * (ra + rb)) return null;
   const ca = robotCorners(a, configA);
   const cb = robotCorners(b, configB);
@@ -121,8 +123,8 @@ export function resolveRobotContacts(states: DriveState[], configs: DrivetrainCo
       const vbx = b.vx - b.omega * rb[1];
       const vby = b.vy + b.omega * rb[0];
       const vn = (vbx - vax) * nx + (vby - vay) * ny;
-      let na = { ...a, x: a.x - nx * depth * 0.5, y: a.y - ny * depth * 0.5, wallContact: true };
-      let nb = { ...b, x: b.x + nx * depth * 0.5, y: b.y + ny * depth * 0.5, wallContact: true };
+      let na = { ...a, x: a.x - nx * depth * 0.5, y: a.y - ny * depth * 0.5, wallContact: true, pushed: true };
+      let nb = { ...b, x: b.x + nx * depth * 0.5, y: b.y + ny * depth * 0.5, wallContact: true, pushed: true };
       if (vn < 0) {
         // Equal masses: each takes half of the (1 + e) normal impulse
         const j2 = (-(1 + ROBOT_RESTITUTION) * vn) / 2;

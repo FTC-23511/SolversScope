@@ -45,7 +45,8 @@ import {
   decodeInput,
   decodeTurret,
   encodeDrivetrain,
-  encodeInput
+  encodeInput,
+  sameMatchStart
 } from "../../shared/physics/MatchWorld";
 import { MatchResult, computeMatchResult } from "../../shared/physics/MatchStats";
 import { FTC_FIELD } from "../../shared/physics/PhysicsEngine";
@@ -107,7 +108,17 @@ type SnapMessage = { m: MatchSnapshot; wait: number | null; host: string; hj: nu
 const HOST_CLAIM_MS = 1500;
 /** A player's robot: pose, sticks, and their drivetrain settings (so everyone's sim moves it the same way). */
 /** `sr` = how fast each stick (x, y, turn) is moving, per second: the host carries the sticks on that way for a moment. */
-type InputMessage = { id: string; st: number[]; in: number[]; sr?: number[]; dt?: number[]; cad?: string; tc?: number[] };
+/** `ms` = the match start the sender knows: the host ignores a pose sent before the sender saw the latest restart. */
+type InputMessage = {
+  id: string;
+  st: number[];
+  in: number[];
+  sr?: number[];
+  dt?: number[];
+  cad?: string;
+  tc?: number[];
+  ms?: number;
+};
 
 /** Sticks are carried on at their last rate of change for at most this long after a message, */
 const STICK_LOOKAHEAD = 0.3;
@@ -169,6 +180,8 @@ export class MultiplayerSession {
   private playedFrom: number | null = null;
   /** Our robot was waiting on the field before the match started. */
   private readyInPregame = false;
+  /** Leaderboard: whether another person (not just bots) was on the field at any point of the match we're playing. */
+  private playedWithPeople = false;
   /** Called once per match this player played start to finish (the Drive Sim adds it to the leaderboard). */
   onMatchResult: ((result: MatchResult) => void) | null = null;
 
@@ -509,7 +522,11 @@ export class MultiplayerSession {
     if (robot === undefined || this.match.controlled.has(robot.slot)) return;
     const st = message.st;
     const limit = FTC_FIELD.halfX + 0.1;
+    // Robots wait on their start spots outside a match, and a pose from before the player saw the latest restart is
+    // where their robot was last match: either way the host keeps its own (the start spot)
+    const current = this.match.canMove() && sameMatchStart(message.ms, this.match.matchStart);
     if (
+      current &&
       Array.isArray(st) &&
       st.length >= 7 &&
       st.every((v) => typeof v === "number" && isFinite(v)) &&
@@ -640,10 +657,13 @@ export class MultiplayerSession {
       this.readyInPregame = mineHere;
     } else if (this.lastPhase === "pregame" && m.phase !== "post" && mineHere && this.readyInPregame) {
       this.playedFrom = m.matchStart;
+      this.playedWithPeople = false;
     }
+    // Solo and multiplayer have separate leaderboards: a match is multiplayer if another person played in it
+    if (this.playedFrom !== null && m.robots.some((r) => !r.bot && r.id !== this.myId)) this.playedWithPeople = true;
     if (m.phase === "post" && this.lastPhase !== "post" && mineHere && this.playedFrom === m.matchStart) {
       const result = computeMatchResult(m, this.mySlot);
-      if (result !== null) this.onMatchResult?.(result);
+      if (result !== null) this.onMatchResult?.({ ...result, mode: this.playedWithPeople ? "multi" : "solo" });
       this.playedFrom = null;
     }
     this.lastPhase = m.phase;
@@ -700,7 +720,7 @@ export class MultiplayerSession {
     // A button change must arrive even if the uplink is still joining (it then goes over REST); the rest can wait
     this.lobby.sendToHost(
       "in",
-      { id: this.myId, st, in: input, sr, dt, cad: mine.model, tc } satisfies InputMessage,
+      { id: this.myId, st, in: input, sr, dt, cad: mine.model, tc, ms: this.match.matchStart } satisfies InputMessage,
       !buttons
     );
   }

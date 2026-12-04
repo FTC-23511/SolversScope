@@ -26,7 +26,14 @@ export interface MatchResult {
   tips: number;
   /** 1 if it was parked in its LOADING ZONE at the end. */
   park: number;
+  /**
+   * Which leaderboard it counts on: "solo" = only you and bots, "multi" = at least one other person played. Set by the
+   * multiplayer session (computeMatchResult doesn't know who was a person).
+   */
+  mode?: LeaderboardMode;
 }
+
+export type LeaderboardMode = "solo" | "multi";
 
 /** The result for the robot in `slot`, or null if the match isn't over or that robot isn't in it. */
 export function computeMatchResult(match: MatchWorld, slot: number): MatchResult | null {

@@ -16,7 +16,7 @@
 
 import { FieldSolid, makeBox, makePrism } from "./FieldSolids";
 import type { TargetMouth } from "./PhysicsEngine";
-import { GAME_PIECES, LOOSE_BALLS } from "./RobotConstants";
+import { DRIVETRAIN, GAME_PIECES, LOOSE_BALLS } from "./RobotConstants";
 import type { Vector3 } from "./vector";
 
 const IN = 0.0254;
@@ -384,6 +384,8 @@ function flower(id: string, x: number, y: number): PresetTarget {
 }
 
 const HALF = 72 * IN;
+/** Wall to pose point for a robot backed against its wall (the back plate touching it). */
+const START_BACK = (DRIVETRAIN.lengthIn / 2 - DRIVETRAIN.frameCenterAheadIn + 0.15) * IN;
 const FLOWER_INSET = 3 * IN; // flowers hang on the perimeter wall; inset is an estimate
 
 // HIVE frame base bars and FLOWER feet: the solid parts a robot can't drive through, from the robot repo's BioBuzzField
@@ -552,8 +554,8 @@ export const BIOBUZZ: GamePreset = {
   ],
   // Start touching your own wall, on your side, outside the LOADING ZONE (G304)
   starts: {
-    red: { x: -HALF + 9 * IN, y: -12 * IN, headingDeg: 0 },
-    blue: { x: HALF - 9 * IN, y: 12 * IN, headingDeg: 180 }
+    red: { x: -HALF + START_BACK, y: -12 * IN, headingDeg: 0 },
+    blue: { x: HALF - START_BACK, y: 12 * IN, headingDeg: 180 }
   },
   estimates: [
     "POLLEN / NECTAR mass, drag, Magnus and bounce (not in the manual: weigh and film real pieces)",

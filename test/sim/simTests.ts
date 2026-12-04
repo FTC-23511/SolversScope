@@ -14,17 +14,25 @@ import { PoseSmoother, SMOOTH_SECONDS } from "../../src/hub/multiplayer/PoseSmoo
 import { centeringExitSpeed } from "../../src/shared/physics/AutoShotCheck";
 import { planPath } from "../../src/shared/physics/BotBrain";
 import { aimYawDeg, computeSolution, fireShot, stepTurret } from "../../src/shared/physics/DriveShooting";
-import { DEFAULT_DRIVETRAIN, advanceDrive, makeDriveState, robotCorners } from "../../src/shared/physics/DriveSim";
+import {
+  DEFAULT_DRIVETRAIN,
+  advanceDrive,
+  backToPose,
+  makeDriveState,
+  robotCorners
+} from "../../src/shared/physics/DriveSim";
 import { simulateFlywheel } from "../../src/shared/physics/FlywheelModel";
 import { BIOBUZZ, cellMouth, hiveAngleFor, hiveSolids } from "../../src/shared/physics/GamePresets";
 import { HOLD_CAPACITY, collectPieces } from "../../src/shared/physics/Intake";
 import {
+  IDLE_INPUT,
   MatchWorld,
   cleanModelName,
   decodeDrivetrain,
   decodeInput,
   encodeDrivetrain,
-  encodeInput
+  encodeInput,
+  startPose
 } from "../../src/shared/physics/MatchWorld";
 import { computeMatchResult } from "../../src/shared/physics/MatchStats";
 import { fitFirstOrder, outputErrorRms, signOutsideRestBand } from "../../src/shared/physics/mechanism/FirstOrderFit";
@@ -199,6 +207,18 @@ function check(name: string, ok: boolean, info = "") {
     "tank cannot strafe",
     Math.hypot(run({ ...ideal, type: "tank" }, { x: 0, y: 1, turn: 0 }, 1, makeDriveState(-1.4, -1.5, 0)).vy) < 1e-9
   );
+  {
+    // Let go at full speed: BRAKE mode stops it in a few inches, it doesn't coast
+    const fast = run(ideal, { x: 1, y: 0, turn: 0 }, 0.8, makeDriveState(-1.5, -1.2, 0));
+    const stopped = run(ideal, { x: 0, y: 0, turn: 0 }, 1, fast);
+    const brake = ideal.brakeDecel ?? ideal.maxAccel;
+    const expected = (fast.vx * fast.vx) / (2 * brake);
+    check(
+      "letting go of the sticks brakes hard (no long coast)",
+      Math.abs(stopped.vx) < 1e-6 && stopped.x - fast.x < expected + 0.01 && stopped.x - fast.x < 0.25,
+      `${((stopped.x - fast.x) / 0.0254).toFixed(1)} in from ${fast.vx.toFixed(2)} m/s`
+    );
+  }
   const wall = run(ideal, { x: 1, y: 0, turn: 0 }, 4, makeDriveState(0.5, 1.4, 0));
   check(
     "the perimeter stops the robot",
@@ -211,7 +231,10 @@ function check(name: string, ok: boolean, info = "") {
     3,
     makeDriveState((leg.minX + leg.maxX) / 2 - 1, (leg.minY + leg.maxY) / 2, 0)
   );
-  check("HIVE frame legs stop the robot", Math.abs(atLeg.x + ideal.length / 2 - leg.minX) < 0.005);
+  check(
+    "HIVE frame legs stop the robot",
+    Math.abs(atLeg.x + ideal.length / 2 + (ideal.frameOffset ?? 0) - leg.minX) < 0.005
+  );
   check(
     "robot drives under the HIVE between the legs",
     run(ideal, { x: 1, y: 0, turn: 0 }, 2, makeDriveState(0, -1.2, 90)).y > 0.5
@@ -1301,6 +1324,75 @@ function check(name: string, ok: boolean, info = "") {
     "a client's copy of the match shows the host's score",
     clientScore.red.total === score.red.total && clientScore.blue.total === score.blue.total
   );
+}
+
+// ---------------------------------------------------------------- Multiplayer: a new match puts every robot on its start
+{
+  const host = new MatchWorld(defaultShotLabConfig(), 21);
+  const hostRobot = host.addRobot("p1", false, "red", 0)!;
+  host.addRobot("p2", false, "blue", 1);
+  host.controlled.add(hostRobot.slot);
+  const client = new MatchWorld(defaultShotLabConfig(), 22);
+  client.authority = false;
+  client.applySnapshot(JSON.parse(JSON.stringify(host.toSnapshot())));
+  const mine = client.robot(1)!;
+  client.controlled.add(1);
+  host.startMatch();
+  client.applySnapshot(JSON.parse(JSON.stringify(host.toSnapshot())));
+  // The client drives its robot away during the match (the host follows the client's pose for it)
+  for (let i = 0; i < 60; i++) client.step(1 / 30, new Map([[1, { ...IDLE_INPUT, x: -1 }]]));
+  const away = { x: mine.state.x, y: mine.state.y };
+  host.setRobotState(host.robot(1)!, [away.x, away.y, mine.state.heading, 0, 0, 0, -1]);
+  // Match over, everyone presses Play again: the host restocks and puts robots on their starts; then the next match
+  host.backToLobby();
+  client.applySnapshot(JSON.parse(JSON.stringify(host.toSnapshot())));
+  const start = startPose("blue", 0, mine.drivetrain);
+  const offBy = (r: { state: { x: number; y: number } }) => Math.hypot(r.state.x - start.x, r.state.y - start.y);
+  check(
+    "after a match a player's own robot goes back to its start spot (not where they left it)",
+    Math.hypot(away.x - start.x, away.y - start.y) > 0.3 && offBy(mine) < 1e-3,
+    `${(offBy(mine) / 0.0254).toFixed(1)} in off`
+  );
+  // Next match starts on the host; the client's copy jumps to the host's start pose too
+  client.step(1 / 30, new Map([[1, { ...IDLE_INPUT, x: -1 }]]));
+  host.time += 1.23456; // snapshots round the match start to 1 ms: it must still count as the same match
+  host.startMatch();
+  client.applySnapshot(JSON.parse(JSON.stringify(host.toSnapshot())));
+  check("a new match starts every robot on its start spot", offBy(mine) < 1e-3, `${(offBy(mine) / 0.0254).toFixed(1)} in off`);
+  // Once the match is running the player drives their own robot again (the next snapshot doesn't pull it back)
+  for (let i = 0; i < 30; i++) client.step(1 / 30, new Map([[1, { ...IDLE_INPUT, x: -1 }]]));
+  const driven = offBy(mine);
+  client.applySnapshot(JSON.parse(JSON.stringify(host.toSnapshot())));
+  check("during a match the host's snapshot doesn't pull a player's robot back", driven > 0.1 && Math.abs(offBy(mine) - driven) < 1e-9);
+}
+
+// ---------------------------------------------------------------- Robot footprint = the team CAD
+{
+  const cfg = DEFAULT_DRIVETRAIN;
+  const corners = robotCorners({ x: 0, y: 0, heading: 0 }, cfg).map(([x, y]) => [x / 0.0254, y / 0.0254]);
+  const xs = corners.map((p) => p[0]);
+  const ys = corners.map((p) => p[1]);
+  check(
+    "the robot's footprint is the CAD frame: 10.28 in ahead of the pose point, 6.99 in behind, 7.33 in each side",
+    Math.abs(Math.max(...xs) - 10.284) < 0.01 && Math.abs(Math.min(...xs) + 6.986) < 0.01 && Math.abs(Math.max(...ys) - 7.33) < 0.01,
+    `${Math.max(...xs).toFixed(2)} / ${Math.min(...xs).toFixed(2)} / ${Math.max(...ys).toFixed(2)} in`
+  );
+  // Two robots driven side to side stop when their side plates meet (14.66 in apart), not inches early
+  let a = makeDriveState(0, -0.4, 0);
+  let b = makeDriveState(0, 0.4, 0);
+  for (let i = 0; i < 300; i++) {
+    a = advanceDrive(a, { x: 0, y: 1, turn: 0 }, cfg, false, 0.005);
+    b = advanceDrive(b, { x: 0, y: -1, turn: 0 }, cfg, false, 0.005);
+    const states = [a, b];
+    resolveRobotContacts(states, [cfg, cfg]);
+    [a, b] = states;
+  }
+  const gap = (b.y - a.y - cfg.width) / 0.0254;
+  check("robots side by side touch at their real frame width (no gap)", Math.abs(gap) < 0.15, `gap ${gap.toFixed(2)} in`);
+  // Backed against the wall, the back plate touches it
+  const start = startPose("red", 0, cfg);
+  const back = (start.x - backToPose(cfg) + FTC_FIELD.halfX) / 0.0254;
+  check("start spots put the back plate on the wall", Math.abs(back) < 0.2, `${back.toFixed(2)} in from the wall`);
 }
 
 // ---------------------------------------------------------------- Turret: always aims when calibrated

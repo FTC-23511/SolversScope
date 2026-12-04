@@ -96,8 +96,10 @@ export function computeSolution(base: ShotLabConfig, drive: DriveState, options:
     }
     const solution = solveShot(config, 0.01);
     valid = solution.converged;
-    if (options.autoSpeed) exitSpeed = solution.exitSpeed;
-    if (options.aim === "turret") {
+    // No solution (e.g. behind the HIVE): keep the shooter's normal speed and aim straight at the target, so the
+    // POLLEN is a plain miss on the field instead of the solver's runaway guess (up to 25 m/s) launching it away.
+    if (options.autoSpeed && valid) exitSpeed = solution.exitSpeed;
+    if (options.aim === "turret" && valid) {
       // solveShot turns the robot; a turret turns the shooter instead, by the same amount
       turretYawDeg = wrapDeg(config.shooter.turretYawDeg + solution.headingDeg - config.robot.headingDeg);
     }

@@ -100,8 +100,19 @@ function mergeConfig(saved: unknown): DriveSimConfig {
   const base = defaultConfig();
   if (typeof saved !== "object" || saved === null) return base;
   const s = saved as Partial<Record<keyof DriveSimConfig, any>>;
+  const drivetrain: DrivetrainConfig = { ...base.drivetrain, ...s.drivetrain };
+  // Settings saved before the robot's real size was in (an 18 x 18 in box around the pose point): take the CAD size
+  const old = s.drivetrain ?? {};
+  const near = (v: unknown, x: number) => typeof v === "number" && Math.abs(v - x) < 1e-4;
+  if (old.frameOffset === undefined && near(old.length, 18 * 0.0254) && near(old.width, 18 * 0.0254)) {
+    drivetrain.length = base.drivetrain.length;
+    drivetrain.width = base.drivetrain.width;
+    drivetrain.frameOffset = base.drivetrain.frameOffset;
+    if (near(old.trackWidth, 15 * 0.0254)) drivetrain.trackWidth = base.drivetrain.trackWidth;
+    if (near(old.wheelBase, 13 * 0.0254)) drivetrain.wheelBase = base.drivetrain.wheelBase;
+  }
   return {
-    drivetrain: { ...base.drivetrain, ...s.drivetrain },
+    drivetrain,
     fieldCentric: typeof s.fieldCentric === "boolean" ? s.fieldCentric : base.fieldCentric,
     display: s.display === "2d" ? "2d" : "3d",
     view: s.view === "x-right" || s.view === "x-up" ? s.view : "driver",
@@ -147,6 +158,16 @@ const SECTIONS: FormSection[] = [
         max: 20,
         hint: "Traction limit; above this the wheels slip"
       },
+      {
+        kind: "number",
+        path: "drivetrain.brakeDecel",
+        label: "Braking",
+        unit: "m/s²",
+        step: 0.5,
+        min: 0.5,
+        max: 20,
+        hint: "How hard the robot stops when you let go (BRAKE mode) and how hard it resists a shove"
+      },
       { kind: "number", path: "drivetrain.maxTurnRateDeg", label: "Turn rate", unit: "°/s", step: 10, min: 10 },
       { kind: "number", path: "drivetrain.maxTurnAccelDeg", label: "Turn accel.", unit: "°/s²", step: 50, min: 50 },
       {
@@ -190,7 +211,17 @@ const SECTIONS: FormSection[] = [
         hint: "Resting voltage lost per minute of hard driving"
       },
       { kind: "number", path: "drivetrain.length", label: "Robot length", unit: "m", step: 0.01, min: 0.15, max: 0.6 },
-      { kind: "number", path: "drivetrain.width", label: "Robot width", unit: "m", step: 0.01, min: 0.15, max: 0.6 }
+      { kind: "number", path: "drivetrain.width", label: "Robot width", unit: "m", step: 0.01, min: 0.15, max: 0.6 },
+      {
+        kind: "number",
+        path: "drivetrain.frameOffset",
+        label: "Frame ahead of center",
+        unit: "m",
+        step: 0.005,
+        min: -0.2,
+        max: 0.2,
+        hint: "How far the frame's middle sits ahead of the robot's pose point (the drive axles' midpoint)"
+      }
     ]
   },
   {
@@ -459,7 +490,7 @@ export default class DriveSimController implements TabController {
     });
     this.newMatchButton = this.form.addAction(
       "New match",
-      "Restock the field (FLOWERs, GARDENs, NECTAR), level the HIVEs and reload the robot with 4 (C)",
+      "Restock the field (FLOWERs, GARDENs, NECTAR), level the HIVEs and put the robot back on its start with 4 (C)",
       false,
       () => {
         this.newMatch();
@@ -539,8 +570,10 @@ export default class DriveSimController implements TabController {
   /** New match (button, C, Start). Solo: restock the field. Multiplayer: the session's New match (Play again after a
    *  match, or back to the lobby wait when it's only you and bots). */
   private newMatch() {
-    if (this.session === null) this.clearShots();
-    else {
+    if (this.session === null) {
+      this.clearShots();
+      this.resetRobot();
+    } else {
       this.session.newMatch();
       this.updatePlayPanel();
     }
@@ -1613,6 +1646,7 @@ export default class DriveSimController implements TabController {
         heading: s.heading,
         length: d.length,
         width: d.width,
+        frameOffset: d.frameOffset ?? 0,
         vx: s.vx,
         vy: s.vy,
         drivetrain: d.type,
@@ -1629,7 +1663,8 @@ export default class DriveSimController implements TabController {
         bot: r.bot,
         held: r.held,
         length: r.drivetrain.length,
-        width: r.drivetrain.width
+        width: r.drivetrain.width,
+        frameOffset: r.drivetrain.frameOffset ?? 0
       })),
       match: {
         status: view.status,
@@ -1792,6 +1827,7 @@ export default class DriveSimController implements TabController {
         heading: s.heading,
         length: d.length,
         width: d.width,
+        frameOffset: d.frameOffset ?? 0,
         vx: s.vx,
         vy: s.vy,
         drivetrain: d.type,

@@ -35,6 +35,12 @@ export interface DrivetrainConfig {
   maxSpeed: number;
   /** Traction-limited acceleration (m/s^2). ~mu * g for the wheels; mecanum is lower. */
   maxAccel: number;
+  /**
+   * Hardest slow-down (m/s^2): sticks released (BRAKE mode) or eased off, or bounced off a wall. Used whenever the
+   * robot is slowing down (speeding up uses maxAccel), except while another robot shoves it (see DriveState.pushed).
+   * Optional for old saved settings.
+   */
+  brakeDecel?: number;
   /** Top turn rate (deg/s); also limited by wheel speed. */
   maxTurnRateDeg: number;
   /** Turn acceleration limit (deg/s^2). */
@@ -44,6 +50,8 @@ export interface DrivetrainConfig {
   /** Robot frame size (m). FTC robots must fit an 18 in cube at the start. */
   length: number;
   width: number;
+  /** How far the frame's middle is ahead of the pose point (m); 0 = the pose point is the middle. */
+  frameOffset?: number;
   /** Track width / wheelbase for kinematics (m), wheel-center to wheel-center. */
   trackWidth: number;
   wheelBase: number;
@@ -61,11 +69,13 @@ export const DEFAULT_DRIVETRAIN: DrivetrainConfig = {
   type: DRIVETRAIN.type,
   maxSpeed: DRIVETRAIN.maxSpeedMps,
   maxAccel: DRIVETRAIN.maxAccelMps2,
+  brakeDecel: DRIVETRAIN.brakeDecelMps2,
   maxTurnRateDeg: DRIVETRAIN.maxTurnRateDegPerSec,
   maxTurnAccelDeg: DRIVETRAIN.maxTurnAccelDegPerSec2,
   strafeEfficiency: DRIVETRAIN.strafeEfficiency,
   length: DRIVETRAIN.lengthIn * INCH,
   width: DRIVETRAIN.widthIn * INCH,
+  frameOffset: DRIVETRAIN.frameCenterAheadIn * INCH,
   trackWidth: DRIVETRAIN.trackWidthIn * INCH,
   wheelBase: DRIVETRAIN.wheelBaseIn * INCH,
   batteryVolts: BATTERY.restingVolts,
@@ -95,6 +105,11 @@ export interface DriveState {
   time: number;
   /** True if the robot touched a wall this step. */
   wallContact: boolean;
+  /**
+   * Set by robot-robot contact: another robot is pushing this one. A shoved robot's wheels resist only at the traction
+   * limit (maxAccel), not the brake: locked mecanum wheels still slide on their rollers, so robots can be shoved.
+   */
+  pushed?: boolean;
   /** Fraction of wheel top speed in use by the busiest wheel (0-1), for the HUD. */
   wheelLoad: number;
   /** Total distance driven (m). */
@@ -191,12 +206,24 @@ export function robotCorners(
   const s = Math.sin(state.heading);
   const hl = config.length / 2;
   const hw = config.width / 2;
+  const off = config.frameOffset ?? 0;
   return [
-    [hl, hw],
-    [hl, -hw],
-    [-hl, -hw],
-    [-hl, hw]
+    [off + hl, hw],
+    [off + hl, -hw],
+    [off - hl, -hw],
+    [off - hl, hw]
   ].map(([lx, ly]) => [state.x + lx * c - ly * s, state.y + lx * s + ly * c]);
+}
+
+/** Pose point to the back face (m): how far a robot backed against a wall sits from it. */
+export function backToPose(config: DrivetrainConfig): number {
+  return config.length / 2 - (config.frameOffset ?? 0);
+}
+
+/** Farthest the footprint reaches from the pose point (m), for quick rejects. */
+export function footprintRadius(config: DrivetrainConfig): number {
+  const off = Math.abs(config.frameOffset ?? 0);
+  return Math.hypot(config.length / 2 + off, config.width / 2);
 }
 
 /**
@@ -244,8 +271,13 @@ export function stepDrive(
   const targetVx = sat.vx * c - sat.vy * s;
   const targetVy = sat.vx * s + sat.vy * c;
 
-  // 3. Traction limits
-  const [dvx, dvy] = clampMagnitude(targetVx - state.vx, targetVy - state.vy, config.maxAccel * dt);
+  // 3. Traction limits: speeding up is limited by maxAccel, slowing down (sticks released or eased off) by the brake, so
+  // it stops short like a robot in BRAKE mode instead of coasting. A robot being shoved resists at maxAccel only.
+  const speed = Math.hypot(state.vx, state.vy);
+  const slowing = Math.hypot(targetVx, targetVy) < speed - 1e-9;
+  const brake = state.pushed ? config.maxAccel : Math.max(config.maxAccel, config.brakeDecel ?? config.maxAccel);
+  const accel = slowing ? brake : config.maxAccel;
+  const [dvx, dvy] = clampMagnitude(targetVx - state.vx, targetVy - state.vy, accel * dt);
   let vx = state.vx + dvx;
   let vy = state.vy + dvy;
   if (config.type === "tank") {
@@ -254,12 +286,14 @@ export function stepDrive(
     vx = forward * c;
     vy = forward * s;
   }
-  const maxDOmega = config.maxTurnAccelDeg * DEG * dt;
+  // Turning slows down faster than it speeds up, by the same brake / accel ratio
+  const turnSlowing = Math.abs(sat.omega) < Math.abs(state.omega);
+  const maxDOmega = config.maxTurnAccelDeg * DEG * dt * (turnSlowing ? brake / Math.max(1e-6, config.maxAccel) : 1);
   const omega = state.omega + Math.max(-maxDOmega, Math.min(maxDOmega, sat.omega - state.omega));
 
   // Battery sag: current draw grows with how hard the wheels push (traction used) and how fast
   // they spin; the pack voltage follows with a short time constant and the rest voltage drains.
-  const tractionUse = Math.min(1, Math.hypot(dvx, dvy) / Math.max(1e-9, config.maxAccel * dt));
+  const tractionUse = Math.min(1, Math.hypot(dvx, dvy) / Math.max(1e-9, accel * dt));
   const speedUse = Math.min(1, Math.hypot(vx, vy) / Math.max(1e-9, config.maxSpeed));
   const demand = Math.min(1, 0.65 * tractionUse + 0.35 * Math.max(speedUse, sat.load * 0.5));
   const nextRest = Math.max(0, rest - (config.batteryDrainVoltsPerMin * demand * dt) / 60);
@@ -276,6 +310,7 @@ export function stepDrive(
     omega,
     time: state.time + dt,
     wallContact: false,
+    pushed: false,
     wheelLoad: sat.load,
     distance: state.distance + Math.hypot(vx, vy) * dt,
     batteryRest: nextRest,

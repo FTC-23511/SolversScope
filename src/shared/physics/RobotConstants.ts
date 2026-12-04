@@ -48,18 +48,31 @@ export const DRIVETRAIN = {
    * smaller of the two.
    */
   maxAccelMps2: 4.0,
+  /**
+   * Hardest stop when you let go of the sticks or get shoved (m/s^2): BRAKE zero-power mode on the drive motors plus
+   * tire grip on the tiles (about mu * g). Measure: film a full-speed stop; top speed divided by the time to stop.
+   */
+  brakeDecelMps2: 9.0,
   /** Top spin rate at full turn stick (deg/s). Measure: time 5 full spins in place, 1800 / seconds. */
   maxTurnRateDegPerSec: 300,
   /** Turn acceleration limit (deg/s^2). From video like maxAccel, or leave. */
   maxTurnAccelDegPerSec2: 1200,
   /** Mecanum only: strafe top speed / forward top speed. Measure: time a full-stick strafe over the same 48 in. */
   strafeEfficiency: 0.8,
-  /** Frame outside size (in). Tape measure; must fit the 18 in sizing cube at the start. */
-  lengthIn: 18,
-  widthIn: 18,
-  /** Wheel center to wheel center: left-right (track width) and front-back (wheelbase), in. */
-  trackWidthIn: 15,
-  wheelBaseIn: 13
+  /**
+   * Frame outside size (in), between the faces that touch a wall: back plate to the intake's beater bar, and side plate
+   * to side plate. From the robot repo's RobotGeometry (v1.5 CAD, 2026-11-28: ROBOT_LENGTH / ROBOT_WIDTH).
+   */
+  lengthIn: 17.27,
+  widthIn: 14.66,
+  /**
+   * How far the frame's middle sits ahead of the pose point (the midpoint of the drive axles), in: half the length
+   * minus RobotGeometry.ROBOT_BACK_TO_CENTER (6.986 in). The back is 6.99 in behind the pose point, the front 10.28 in ahead.
+   */
+  frameCenterAheadIn: 17.27 / 2 - 6.986,
+  /** Wheel center to wheel center: left-right (track width, estimate) and front-back (wheelbase: v1.5 CAD axles 228.9 mm apart), in. */
+  trackWidthIn: 13.5,
+  wheelBaseIn: 9.01
 };
 
 // ------------------------------------------------------------------------------------------------ Battery

@@ -215,7 +215,7 @@ view.)
 | **Shift / X** | intake (hold)                                  |
 | **F**       | field-centric on/off                             |
 | **R**       | reset the robot                                  |
-| **C**       | new match (restock the field)                    |
+| **C**       | new match (restock the field, robot back to its start) |
 
 **Gamepad** (the same buttons as the team's TeleOp): left stick drives, right stick turns, **RB** shoots (hold to keep
 firing), **X / □** intake (there is no reverse: balls only leave the robot when you shoot them; you always drive at full speed), **LB** precise clear (fires
@@ -266,7 +266,7 @@ are online in SolversScope** right now.
 - The bots play like people, and no two the same: each match every bot gets its own style (fast or careful, shoots from
   far or up close, shoots each pair or waits for four, some play defense, some chase your missed shots). They spread out
   around the field, team up with their teammate, and park at the end.
-- Every player drives **their own robot**: the Drive Sim's drivetrain settings (speed, acceleration, size, ...) and the robot CAD picked under **Robot & online** (also used in Solo). Others see your CAD if they have the same robot installed, otherwise the team CAD.
+- Every player drives **their own robot**: the Drive Sim's drivetrain settings (speed, acceleration, braking, size, ...) and the robot CAD picked under **Robot & online** (also used in Solo). Others see your CAD if they have the same robot installed, otherwise the team CAD.
 - Robots **bump and shove each other** like on a real field.
 - When the match ends the results stay up. Press **Play again** (or **Enter**, or **Start** on a gamepad) for another
   round. Once every player in the lobby has pressed it, you're back in the lobby: the bots leave, new players can join
@@ -286,7 +286,9 @@ SolversScope from counting you as online, untick **Count me as online** under **
 
 ### Leaderboard
 
-Every multiplayer match you play from start to finish (matches against bots too) is added to your stats. Open the
+Every multiplayer match you play from start to finish is added to your stats. There are two separate leaderboards:
+**🤖 Solo** for matches with only you and bots, and **👥 Multiplayer** for matches where at least one other person
+played. Pick one with the buttons under your account. Your stats and ranks there are for that board only. Open the
 **🏆 Leaderboard** tab with the button in the Play panel, from New Tab, or with **Alt+R**.
 
 - **Account:** type a username and press **Create account**. That's all it asks for. Nobody else can have the exact

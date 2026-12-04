@@ -2127,6 +2127,18 @@ div.leaderboard div.lb-chips {
   margin-bottom: 10px;
 }
 
+div.leaderboard div.lb-modes {
+  display: flex;
+  gap: 0;
+  margin: 4px 0 12px;
+}
+
+div.leaderboard div.lb-modes button {
+  font-weight: 700;
+  padding: 6px 16px;
+}
+
+div.leaderboard div.lb-modes button.active,
 div.leaderboard div.lb-chips button.active {
   background-color: var(--ss-accent);
   border-color: var(--ss-accent);

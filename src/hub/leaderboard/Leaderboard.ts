@@ -6,14 +6,15 @@
 
 /**
  * The Drive Sim leaderboard: every multiplayer match a player finishes is added to their stats on the team's Supabase
- * server 0 (tables + functions in supabase/leaderboard.sql; the app only calls those functions).
+ * server 0 (tables + functions in supabase/leaderboard.sql; the app only calls those functions). Solo (only you and
+ * bots) and multiplayer (another person played) matches are kept apart: separate stats, ranks and boards.
  *
  * A player is this computer: a random id + secret made on first use and kept in localStorage (no email, no password).
  * Until they pick a username they show as "Unknown user". Matches wait in a queue here until they upload (offline
  * matches against bots upload the next time the server can be reached). Only match numbers are sent, never log data.
  */
 
-import type { MatchResult } from "../../shared/physics/MatchStats";
+import type { LeaderboardMode, MatchResult } from "../../shared/physics/MatchStats";
 import { OnlineService } from "../multiplayer/Online";
 
 export const UNKNOWN_USER = "Unknown user";
@@ -221,8 +222,8 @@ export class Leaderboard {
     return status === "taken" ? "taken" : "invalid";
   }
 
-  async top(stat: StatKey, limit = 50): Promise<BoardRow[]> {
-    const rows = await this.rpc<any[]>("lb_top", { p_stat: stat, p_limit: limit, p_id: this.id });
+  async top(stat: StatKey, limit = 50, mode: LeaderboardMode = "multi"): Promise<BoardRow[]> {
+    const rows = await this.rpc<any[]>("lb_top", { p_stat: stat, p_limit: limit, p_id: this.id, p_mode: mode });
     return (rows ?? []).map((r) => ({
       rank: Number(r.rank),
       name: typeof r.name === "string" ? r.name : null,
@@ -232,9 +233,9 @@ export class Leaderboard {
     }));
   }
 
-  /** This player's stats and ranks, or null before their first match reaches the server. */
-  async me(): Promise<MyStats | null> {
-    const data = await this.rpc<MyStats | null>("lb_me", { p_id: this.id });
+  /** This player's stats and ranks on one board (solo or multiplayer), or null before their first match there. */
+  async me(mode: LeaderboardMode = "multi"): Promise<MyStats | null> {
+    const data = await this.rpc<MyStats | null>("lb_me", { p_id: this.id, p_mode: mode });
     if (data !== null && typeof data === "object") {
       // Keep the cached name in step with the server (e.g. registered in another window)
       if (data.name !== this.name) write(STORAGE.name, data.name);

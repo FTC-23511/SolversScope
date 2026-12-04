@@ -40,6 +40,7 @@ import {
   makeDriveState,
   resolveObstacles,
   resolveWalls,
+  backToPose,
   robotCorners,
   stepDrive
 } from "./DriveSim";
@@ -227,9 +228,14 @@ const CLEAR_CODES: ClearMode[] = ["none", "precise", "fast"];
 const triBool = (v: boolean | null) => (v === null ? -1 : v ? 1 : 0);
 const fromTri = (v: number) => (v < 0 ? null : v > 0);
 
+/** Two match start times are the same match (snapshots round it to 1 ms). */
+export function sameMatchStart(a: unknown, b: number): boolean {
+  return typeof a === "number" && Math.abs(a - b) < 0.01;
+}
+
 /** Starting spots, two per alliance: touching the alliance wall, out of the LOADING ZONE and clear of the FLOWER (G304). */
 export function startPose(alliance: Alliance, index: number, config: DrivetrainConfig = DEFAULT_DRIVETRAIN) {
-  const half = FTC_FIELD.halfX - config.length / 2 - 0.004;
+  const half = FTC_FIELD.halfX - backToPose(config) - 0.004;
   const y = (index === 0 ? 10 : -50) * IN;
   return alliance === "red" ? { x: -half, y, headingDeg: 0 } : { x: half, y: -y, headingDeg: 180 };
 }
@@ -960,6 +966,9 @@ export class MatchWorld {
    * (pieces, HIVEs, other robots, held counts, score, clock) becomes the host's.
    */
   applySnapshot(snap: MatchSnapshot) {
+    // In the lobby wait and when a new match has started, our own robot takes the host's pose too: the host put every
+    // robot on its start spot (and robots can't move in the lobby anyway)
+    const hostPose = !sameMatchStart(snap.ms, this.matchStart) || snap.phase === "pregame";
     this.time = snap.t;
     this.phase = snap.phase;
     this.matchStart = snap.ms;
@@ -997,6 +1006,9 @@ export class MatchWorld {
       if (!this.controlled.has(rs.s)) {
         this.setRobotState(robot, rs.st);
         robot.input = decodeInput(rs.in);
+      } else if (hostPose) {
+        this.setRobotState(robot, rs.st);
+        robot.state = { ...robot.state, vx: 0, vy: 0, omega: 0 };
       }
     }
     this.relabel();
@@ -1056,7 +1068,9 @@ export function encodeDrivetrain(d: DrivetrainConfig): number[] {
     d.batteryVolts,
     d.nominalVolts,
     d.batterySagVolts,
-    d.batteryDrainVoltsPerMin
+    d.batteryDrainVoltsPerMin,
+    d.brakeDecel ?? d.maxAccel,
+    d.frameOffset ?? 0
   ].map(r3);
 }
 
@@ -1087,7 +1101,9 @@ export function decodeDrivetrain(a: unknown): DrivetrainConfig {
     batteryVolts: num(10, d.batteryVolts, 9, 14),
     nominalVolts: num(11, d.nominalVolts, 9, 14),
     batterySagVolts: num(12, d.batterySagVolts, 0, 4),
-    batteryDrainVoltsPerMin: num(13, d.batteryDrainVoltsPerMin, 0, 3)
+    batteryDrainVoltsPerMin: num(13, d.batteryDrainVoltsPerMin, 0, 3),
+    brakeDecel: num(14, d.brakeDecel ?? d.maxAccel, 0.5, 20),
+    frameOffset: num(15, d.frameOffset ?? 0, -length / 2 + 0.05, length / 2 - 0.05)
   };
 }
 

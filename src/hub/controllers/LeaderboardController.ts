@@ -6,11 +6,13 @@
 
 /**
  * Leaderboard tab (SolversScope): your account (username only), your stats with your global rank in each, then the
- * leaderboards for each stat. Every Drive Sim multiplayer match you finish counts (src/hub/leaderboard/Leaderboard.ts).
+ * leaderboards for each stat. Every Drive Sim multiplayer match you finish counts (src/hub/leaderboard/Leaderboard.ts):
+ * on the Solo board when it was only you and bots, on the Multiplayer board when another person played.
  * Builds everything in its renderer element; the tab's renderer is a no-op.
  */
 
 import { createUUID } from "../../shared/util";
+import type { LeaderboardMode } from "../../shared/physics/MatchStats";
 import { BoardRow, Leaderboard, MyStats, STATS, StatKey, UNKNOWN_USER, validName } from "../leaderboard/Leaderboard";
 import TabController from "./TabController";
 
@@ -37,7 +39,12 @@ function rankText(rank: number | null, of: number): string {
   return (of > 1 ? "Top " + top + "% · " : "") + "#" + rank + " of " + of;
 }
 
-type State = { stat: StatKey };
+type State = { stat: StatKey; mode?: LeaderboardMode };
+
+const MODES: { key: LeaderboardMode; label: string; title: string }[] = [
+  { key: "multi", label: "👥 Multiplayer", title: "Matches with at least one other person on the field" },
+  { key: "solo", label: "🤖 Solo", title: "Matches with only you and bots" }
+];
 
 export default class LeaderboardController implements TabController {
   UUID = createUUID();
@@ -46,10 +53,12 @@ export default class LeaderboardController implements TabController {
   private ACCOUNT: HTMLElement;
   private ME: HTMLElement;
   private CHIPS: HTMLElement;
+  private MODES: HTMLElement;
   private BOARD: HTMLElement;
   private STATUS: HTMLElement;
 
   private stat: StatKey = "wins";
+  private mode: LeaderboardMode = "multi";
   private lastFetch = 0;
   private fetching = false;
   private me: MyStats | null = null;
@@ -67,15 +76,34 @@ export default class LeaderboardController implements TabController {
       '<span class="lb-status"></span>' +
       '<button type="button" class="lb-refresh" title="Load the latest stats">↻ Refresh</button></div>' +
       '<section class="lb-account"></section>' +
+      '<div class="lb-modes" role="tablist"></div>' +
       '<h3>Your stats</h3><section class="lb-me"></section>' +
       '<h3>Leaderboards</h3><div class="lb-chips" role="tablist"></div><section class="lb-board"></section>' +
-      '<p class="lb-foot">Every Drive Sim multiplayer match you play from start to finish counts (matches against bots too). ' +
+      '<p class="lb-foot">Every Drive Sim multiplayer match you play from start to finish counts: on the Solo boards when ' +
+      "it was only you and bots, on the Multiplayer boards when another person played. " +
       "Points contributed = your own park points, your share of your alliance's HIVE points (by your CELL hits) and an " +
       "even share of its GARDEN points. Your account lives on this computer.</p>";
     const q = (s: string) => this.ROOT.querySelector(s) as HTMLElement;
     this.ACCOUNT = q(".lb-account");
     this.ME = q(".lb-me");
     this.CHIPS = q(".lb-chips");
+    this.MODES = q(".lb-modes");
+    for (const m of MODES) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.mode = m.key;
+      button.innerText = m.label;
+      button.title = m.title;
+      button.addEventListener("click", () => {
+        if (this.mode === m.key) return;
+        this.mode = m.key;
+        this.me = null;
+        this.rows = [];
+        this.renderChips();
+        void this.load(true);
+      });
+      this.MODES.appendChild(button);
+    }
     this.BOARD = q(".lb-board");
     this.STATUS = q(".lb-status");
 
@@ -115,9 +143,12 @@ export default class LeaderboardController implements TabController {
     try {
       await lb.flush();
       const stat = this.stat;
-      const [me, rows] = await Promise.all([lb.me(), lb.top(stat, 50)]);
-      this.me = me;
-      if (stat === this.stat) this.rows = rows;
+      const mode = this.mode;
+      const [me, rows] = await Promise.all([lb.me(mode), lb.top(stat, 50, mode)]);
+      if (mode === this.mode) {
+        this.me = me;
+        if (stat === this.stat) this.rows = rows;
+      }
       this.error = null;
     } catch (error) {
       console.warn("SolversScope leaderboard:", error);
@@ -139,6 +170,11 @@ export default class LeaderboardController implements TabController {
   // -------------------------------------------------------------------------------------------
 
   private renderChips() {
+    this.MODES.querySelectorAll<HTMLButtonElement>("button").forEach((b) => {
+      const on = b.dataset.mode === this.mode;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", String(on));
+    });
     this.CHIPS.querySelectorAll<HTMLButtonElement>("button").forEach((b) => {
       const on = b.dataset.stat === this.stat;
       b.classList.toggle("active", on);
@@ -229,7 +265,9 @@ export default class LeaderboardController implements TabController {
         '<div class="lb-empty">' +
         (this.error !== null && me === null
           ? esc(this.error)
-          : "No matches yet. Play a match in Drive Sim → Multiplayer and it shows up here.") +
+          : this.mode === "solo"
+          ? "No solo matches yet. Play a match against bots in Drive Sim → Multiplayer and it shows up here."
+          : "No multiplayer matches yet. Play a match with other people in Drive Sim → Multiplayer and it shows up here.") +
         "</div>";
       return;
     }
@@ -320,16 +358,16 @@ export default class LeaderboardController implements TabController {
   // -------------------------------------------------------------------------------------------
 
   saveState(): State {
-    return { stat: this.stat };
+    return { stat: this.stat, mode: this.mode };
   }
 
   restoreState(state: unknown): void {
-    const stat = (state as Partial<State> | null)?.stat;
-    if (STATS.some((s) => s.key === stat)) {
-      this.stat = stat as StatKey;
-      this.renderChips();
-      void this.load(true);
-    }
+    const saved = state as Partial<State> | null;
+    const stat = saved?.stat;
+    if (STATS.some((s) => s.key === stat)) this.stat = stat as StatKey;
+    if (saved?.mode === "solo" || saved?.mode === "multi") this.mode = saved.mode;
+    this.renderChips();
+    void this.load(true);
   }
 
   refresh(): void {}

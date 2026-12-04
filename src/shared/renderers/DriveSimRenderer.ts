@@ -45,6 +45,8 @@ export type DriveSimRendererCommand = {
     heading: number;
     length: number;
     width: number;
+    /** How far the frame's middle is ahead of the pose point (m). */
+    frameOffset?: number;
     vx: number;
     vy: number;
     drivetrain: "mecanum" | "swerve" | "tank";
@@ -67,6 +69,7 @@ export type DriveSimRendererCommand = {
     /** Frame size (m): each player's own drivetrain settings. */
     length: number;
     width: number;
+    frameOffset?: number;
   }[];
   /** A multiplayer match in progress (null solo). */
   match: {
@@ -583,6 +586,7 @@ export default class DriveSimRenderer implements TabRenderer {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(screenAngle(other.heading));
+      ctx.translate((other.frameOffset ?? 0) * scale, 0);
       ctx.fillStyle = colors.shadow;
       roundRect(ctx, -L / 2 + 3, -W / 2 + 4, L, W, 6);
       ctx.fill();
@@ -1003,6 +1007,9 @@ export default class DriveSimRenderer implements TabRenderer {
     ctx.translate(x, y);
     ctx.rotate(screenAngle(r.heading));
     // In this frame: +x = robot forward, +y = robot right
+    // The body is drawn around the frame's middle, which may sit ahead of the pose point; the turret stays on the pose
+    ctx.save();
+    ctx.translate((r.frameOffset ?? 0) * scale, 0);
 
     // Shadow
     ctx.fillStyle = colors.shadow;
@@ -1063,6 +1070,7 @@ export default class DriveSimRenderer implements TabRenderer {
     ctx.lineTo(L * 0.08, W * 0.14);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
 
     // Turret
     const tx = r.shooterOffset * scale;

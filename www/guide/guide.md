@@ -30,13 +30,20 @@ and then **exactly what to click**.
 
 ## Get it running
 
-You only do this once per computer.
+**Easiest: the installer.** Everything is inside it, nothing to set up.
+
+- **Mac (Apple Silicon):** open the `.dmg`, drag SolversScope to **Applications**, then the first time right-click it and
+  choose **Open**.
+- **Windows:** run `SolversScope Setup <version>.exe`. If SmartScreen warns, click **More info**, then **Run anyway**.
+
+**To change the code, run from source** (once per computer):
 
 1. Install **Node.js** (the LTS version from nodejs.org) and **Git**.
 2. Get the code (ask a mentor for the repository), then in a terminal run
    `cd SolversScope` and `git checkout solversscope-sim`.
-3. In a terminal in that folder, run these three commands, one at a time:
-   - `npm install` (downloads what it needs, including the official field models)
+3. Make sure `lite/static/bundledAssets` (the official fields, not in git) is in the folder; ask a teammate for a copy.
+4. In a terminal in that folder, run these three commands, one at a time:
+   - `npm install` (installs what it needs)
    - `npm run compile` (builds the app)
    - `npm start` (opens SolversScope)
 

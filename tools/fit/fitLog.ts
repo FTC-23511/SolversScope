@@ -23,7 +23,7 @@
  *   --no-friction          fit without the sliding-friction term
  *   --out <file.md>        report path (default next to the log)
  *
- * Keys: RLOG keys as AdvantageScope shows them ("RealOutputs/Shooter/velocity"); a unique ending also works
+ * Keys: RLOG keys as SolversScope shows them ("RealOutputs/Shooter/velocity"); a unique ending also works
  * ("Shooter/velocity"). CSV: first row is column names, a "time"/"timestamp" column in seconds.
  */
 

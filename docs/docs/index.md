@@ -5,15 +5,6 @@ slug: /
 ---
 
 import DocCardList from "@theme/DocCardList";
-import BannerLight from "./img/banner-ltr-light.png";
-import BannerDark from "./img/banner-ltr-dark.png";
-import ScreenshotLight from "./img/screenshot-light.png";
-import ScreenshotDark from "./img/screenshot-dark.png";
-
-#
-
-<img src={BannerLight} className="light-only" />
-<img src={BannerDark} className="dark-only" />
 
 SolversScope is a robot diagnostics, log review/analysis, and data visualization application for FIRST teams developed by FTC Team 23511 Seattle Solvers. It reads logs in WPILOG, Hoot (CTRE), REVLOG (REV Robotics), Road Runner, CSV, NI DS log, and RLOG file formats, plus live robot data viewing using NT4, Phoenix, RLOG, or FTC Dashboard streaming. SolversScope can be used with any WPILib project, but is also optimized for use with our [AdvantageKit](https://docs.advantagekit.org) log replay framework. Note that **AdvantageKit is not required to use SolversScope**.
 
@@ -51,5 +42,3 @@ SolversScope includes the following tools:
 
 For feedback, feature requests, or bug reports, send a message to software@seattlesolvers.com.
 
-<img src={ScreenshotLight} className="light-only" />
-<img src={ScreenshotDark} className="dark-only" />

@@ -7,7 +7,7 @@
 /**
  * The moving parts of the team robot model ("BioBuzz CAD"): turret, hood, intake and pollinator, as the robot repo's sim
  * places them (BioBuzzSim.robotComponents(), pivots from BioBuzzSimConfig.MODEL_*; the model's own pivots must match).
- * Poses are in the robot frame (m, +X forward, +Z up), in the model's component order, for AdvantageScope's
+ * Poses are in the robot frame (m, +X forward, +Z up), in the model's component order, for the 3D field's
  * "Component" sources. Pure: no DOM, no log.
  */
 

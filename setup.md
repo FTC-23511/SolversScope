@@ -21,11 +21,10 @@ SolversScope**, or **F1**).
 
 | You need                  | Why                                                                      |
 | ------------------------- | ------------------------------------------------------------------------ |
-| **Node.js** (LTS)         | Builds and runs SolversScope. Get it from nodejs.org.                    |
-| **Git**                   | Downloads the SolversScope code.                                         |
+| **Node.js** (LTS)         | Only to run from source. The installer needs nothing.                    |
+| **Git**                   | Only to run from source: downloads the SolversScope code.                |
 | Your **robot code**       | The thing that makes the data SolversScope shows.                        |
 | Your **robot's CAD**      | So you see _your_ robot, not a gray box. Optional, but worth doing.      |
-| Internet, **once**        | `npm install` downloads the official field models.                       |
 
 You do **not** need a robot to use SolversScope. You can use a log file or our robot-code simulator.
 
@@ -33,16 +32,26 @@ You do **not** need a robot to use SolversScope. You can use a log file or our r
 
 ## 2. Install and start SolversScope
 
-Do this once per computer. Run the commands in a terminal, one at a time.
+**Easiest: use the installer.** Every field, robot model and layout is already inside it.
+
+- **Mac (Apple Silicon):** open `SolversScope-<version>-arm64.dmg` and drag SolversScope to **Applications**. The first
+  time, **right-click it and choose Open**.
+- **Windows:** run `SolversScope Setup <version>.exe`. If SmartScreen warns, click **More info**, then **Run anyway**.
+
+**To change the code, run from source instead.** Do this once per computer, one command at a time. It also needs
+**Node.js** and **Git** from the table above.
 
 ```bash
 git clone <ask a mentor for the SolversScope repository link>
 cd SolversScope
 git checkout solversscope-sim
-npm install        # downloads everything, including the official FTC field models (takes a few minutes)
+npm install        # installs dependencies and copies the committed assets (takes a few minutes)
 npm run compile    # builds the app
 npm start          # opens SolversScope
 ```
+
+The official FTC field and the tipping-HIVE sim field are FIRST CAD and are not in git. Copy the
+`lite/static/bundledAssets` folder from a teammate's computer into yours before `npm start`.
 
 After the first time, you only need `npm start`. If someone pushed an update, run `git pull`, then `npm run compile`,
 then `npm start`.
@@ -54,7 +63,9 @@ then `npm start`.
 export PATH="$HOME/.nvm/versions/node/<your version>/bin:$PATH"
 ```
 
-**Mac only:** if macOS says SolversScope "quit unexpectedly" when you open a packaged copy, run this once:
+**Build your own installer:** see the README ("Build the installers").
+
+**Mac only:** if macOS says SolversScope "quit unexpectedly" when you open a copy you built yourself, run this once:
 
 ```bash
 codesign --force --deep --sign - /Applications/SolversScope.app && xattr -cr /Applications/SolversScope.app
@@ -258,26 +269,18 @@ CAD is then just a `git pull`.
 
 ## 4. The field
 
-You do nothing for the standard field. `npm install` already downloaded the official 2026-2027 FTC field models, and
-SolversScope uses them automatically. They come from FIRST's CAD and are **not** stored in git, so never commit them.
+You do nothing for the fields. The official 2026-2027 FTC field and the tipping-HIVE sim field are inside the installer
+and SolversScope uses them automatically. They come from FIRST's CAD and are **not** stored in git, so never commit them
+(in a source checkout they live in `lite/static/bundledAssets/`).
 
 Check **App → Asset Download Status...** if a field is missing. The 3D Field tab's field dropdown lists every field it
 found.
 
-**Tipping HIVEs (Seattle Solvers sim only):** the standard field has the HIVE bars fixed in place. To see them tip in a
-robot-code sim run, make the tipping field once per computer from the robot-code repository:
-
-```bash
-cd <robot repo>/TeamCode/src/test/java/org/firstinspires/ftc/teamcode/sim/advantagescope
-python3 make_field_model.py
-```
-
-Then restart SolversScope. Without this the sim still works, the HIVEs just do not tip.
-
-> **Heads up:** that script writes to an `AdvantageScope` folder, and SolversScope reads a `SolversScope` folder. If
-> your HIVEs do not tip after restarting, copy the three folders it made (`BioBuzz Sim Field` and the two
-> `BioBuzz HIVE` models; their folder names start with `Field3d_` and `Robot_`) from the `AdvantageScope\userAssets`
-> folder into SolversScope's `userAssets` folder (see 3c for where that is), then restart.
+**Tipping HIVEs (Seattle Solvers sim only):** the sim field with HIVE bars that tip is also built in, so robot-code
+sim runs show the HIVEs tipping with nothing to set up. (To rebuild that field after the robot repo changes, run
+`python3 make_field_model.py` in `<robot repo>/TeamCode/src/test/java/org/firstinspires/ftc/teamcode/sim/advantagescope`.
+It writes an `AdvantageScope\userAssets` folder: copy the three `Field3d_` / `Robot_` folders it made into SolversScope's
+`userAssets` folder or `lite/static/bundledAssets/`, then restart.)
 
 ---
 
@@ -377,7 +380,7 @@ Solvers sim (5A), this is already set up for you. For your own code or logs:
 | What you see                                | What to do                                                                                                   |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `npm: command not found`                    | Install Node.js, or add it to your path (see part 2).                                                        |
-| `npm install` fails or the field is missing | Check your internet, run `npm install` again, then **App → Asset Download Status...**.                      |
+| `npm install` fails, or a field is missing  | Installer: reinstall it. Source: check `lite/static/bundledAssets`, then **App → Asset Download Status...**.                   |
 | Robot is a plain gray model                 | Add your CAD (part 3b). **Use Default Robot** is fine if you do not have a `.glb`.                           |
 | Robot is sideways, tilted, or floating      | Edit `rotations` and `position` in `config.json` (part 3c), then restart.                                    |
 | Robot is huge or tiny                       | The model is in the wrong units. Export in meters, or scale it in your CAD program before exporting.         |

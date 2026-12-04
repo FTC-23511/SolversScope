@@ -113,12 +113,14 @@
     "electronLanguages": [
       "en-US"
     ],
+    "beforePack": "tools/checkShippedAssets.cjs",
     "files": [
       "www/**/*",
       "bundles/**/*",
       "icons/**/*.png",
       "!icons/**/*.iconset",
       "bundledAssets/**/*",
+      "lite/static/bundledAssets/**/*",
       "docs/build/**/*",
       {
         "filter": [
@@ -200,6 +202,7 @@
     ],
     "mac": {
       "target": "dmg",
+      "identity": "-",
       "icon": "icons/app/app-icon.icns",
       "entitlements": "entitlements.mac.plist",
       "entitlementsInherit": "entitlements.mac.plist",

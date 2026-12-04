@@ -38,7 +38,7 @@ export const STATE_FILENAME = stateFilename();
 export const TYPE_MEMORY_FILENAME = path.join(app.getPath("userData"), "type-memory.json");
 export const RECENT_UNITS_FILENAME = path.join(app.getPath("userData"), "recent-units.json");
 export const BUNDLED_ASSETS = path.join(__dirname, "..", "bundledAssets");
-/** Official assets fetched by `npm install` for the Lite build (present in a dev checkout, not in installers). */
+/** Official assets fetched by `npm install` for the Lite build (gitignored; packaged into installers via package.json build.files). */
 export const DOWNLOADED_LITE_ASSETS = path.join(__dirname, "..", "lite", "static", "bundledAssets");
 export const AUTO_ASSETS = path.join(app.getPath("userData"), "autoAssets");
 export const DEFAULT_USER_ASSETS = path.join(app.getPath("userData"), "userAssets");

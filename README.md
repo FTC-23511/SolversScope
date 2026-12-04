@@ -1,35 +1,71 @@
-<h1>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/docs/img/banner-ltr-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/docs/img/banner-ltr-light.png">
-    <img alt="SolversScope" src="docs/docs/img/banner-ltr-light.png">
-  </picture>
-</h1>
+# SolversScope
 
-**SolversScope** is an advanced robot diagnostics, log review/analysis, and simulation/teleop data visualization application custom-developed and maintained by **FTC Team 23511 Seattle Solvers**. It reads logs in WPILOG, Hoot (CTRE), REVLOG (REV Robotics), Road Runner, CSV, NI DS log, and RLOG file formats, plus live robot data viewing using NT4, Phoenix, RLOG, or FTC Dashboard streaming. 
+**SolversScope** is a robot diagnostics, log review/analysis, and simulation data visualization application
+custom-developed and maintained by **FTC Team 23511 Seattle Solvers**. It reads logs in WPILOG, Hoot (CTRE), REVLOG
+(REV Robotics), Road Runner, CSV, NI DS log, and RLOG file formats, plus live robot data using NT4, Phoenix, RLOG, or
+FTC Dashboard streaming.
 
-SolversScope includes the following features & tools:
-- High-accuracy 6-DoF rigid body physics engine with stochastic randomness tolerance and non-linear impulse bouncing
-- Interactive Teleop SIM test driving with **WASD**, **QE** (turning), **Spacebar** (launching), **Enter** (intake), and **P** (Pollinator arm toggle)
-- A wide selection of flexible graphs and charts
-- 2D and 3D field visualizations of pose data, with custom FTC Team 23511 Seattle Solvers CAD robots
-- Synchronized video playback from a separately loaded match video
-- Joystick visualization, showing driver actions on customizable controller representations
-- Swerve drive module vector displays
-- Console message review
-- Log statistics analysis
-- Flexible export options, with support for CSV and WPILOG
+Features:
+- 6-DoF rigid body physics engine with stochastic error models and non-linear impulse bouncing
+- Interactive Drive Sim test driving: **WASD** (move), **QE** (turn), **Space** (shoot), **Shift** or **X** (intake)
+- Shot Lab, Auto Check, Telemetry reports, Multi Field run comparison, Camera POV
+- Flexible graphs and charts, 2D and 3D field views with the Seattle Solvers CAD robot
+- Synchronized match video, joystick views, swerve vectors, console review, log statistics
+- Export to CSV and WPILOG
 
 ---
 
-## 🛠️ Building & Running on macOS
+## Install (nothing else to set up)
 
-If you build the app from source on macOS and encounter a "quit unexpectedly" security prompt when launching, run the following command in your terminal to sign the app locally and clear the macOS quarantine attribute:
+Every field, robot model, layout and texture is inside the installer. Open it and go.
+
+| Computer | File | First launch |
+| -------- | ---- | ------------ |
+| **Mac** (Apple Silicon) | `SolversScope-<version>-arm64.dmg` | Drag SolversScope to **Applications**. The first time, **right-click it and choose Open** (it is not notarized). |
+| **Windows** (64-bit) | `SolversScope Setup <version>.exe` | Run it. If SmartScreen warns, click **More info**, then **Run anyway** (it is not code-signed). It installs for your user only; no admin rights needed. |
+
+You do not need a robot. Open a log file, or use Drive Sim.
+
+Needs more than the install:
+- **Drive Sim multiplayer and the leaderboard:** an internet connection.
+- **Multisim and running autos from the app:** the team's robot-code repository checked out on that computer.
+
+---
+
+## Build and run from source
+
+Needs **Node.js** (LTS) and **Git**.
+
+```bash
+npm install          # also copies the committed assets into lite/static/bundledAssets
+npm run compile      # builds the app (Rolldown)
+npm start            # opens SolversScope in development mode
+```
+
+The official FTC field, the tipping-HIVE sim field and the HIVE models are FIRST CAD. They are **not in git**: keep
+them in `lite/static/bundledAssets/` (gitignored). `npm start` and the installers both read that folder.
+
+### Build the installers
+
+Build on a computer where `lite/static/bundledAssets/` is full. The build stops with a list of anything missing
+(`tools/checkShippedAssets.cjs`), so an installer can never ship without its fields.
+
+```bash
+npx electron-builder build --mac dmg --arm64      # Mac DMG (Apple Silicon); signed ad hoc so it launches
+npx electron-builder build --win nsis --x64       # Windows installer; on a Mac this needs Rosetta
+```
+
+Installers are written to `dist/`. Do not publish them publicly: they contain FIRST's field CAD.
+
+If a locally built Mac copy says it "quit unexpectedly", run:
 
 ```bash
 codesign --force --deep --sign - /Applications/SolversScope.app && xattr -cr /Applications/SolversScope.app
 ```
 
-For questions, feedback, or support regarding SolversScope, contact FTC Team 23511 Seattle Solvers at **software@seattlesolvers.com**.
+### More
 
-![Example screenshot](/docs/docs/img/screenshot-light.png)
+- [`setup.md`](setup.md): add your robot's CAD, run your code's sim, fix common problems
+- [`www/guide/guide.md`](www/guide/guide.md): the user guide (in the app: **Help, How to Use SolversScope**, or **F1**)
+
+For questions, feedback, or support, contact FTC Team 23511 Seattle Solvers at **software@seattlesolvers.com**.

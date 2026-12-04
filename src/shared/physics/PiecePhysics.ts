@@ -13,6 +13,7 @@
  * Everything is in the sim frame, metres. A piece is a sphere (POLLEN 2.8 in, NECTAR 3.6 in). Pure functions: no DOM, no log.
  */
 
+import { FieldSolid, solidContact } from "./FieldSolids";
 import { GAME_PIECES, LOOSE_BALLS } from "./RobotConstants";
 
 const IN = 0.0254;
@@ -33,6 +34,13 @@ const REST_SPEED = LOOSE_BALLS.restSpeedInPerSec * IN;
 /** Below this landing speed a ball stops bouncing and rolls. */
 const MIN_BOUNCE_SPEED = 0.3;
 const MAX_SUBSTEP = 0.005;
+/**
+ * Most a ball moves in one substep (m). The HIVE trays are 0.25 in thick: a ball moving further than its radius in one step
+ * could land on the far side of a wall and be pushed out there (through it). The auto sim limits this to 1 in near its
+ * bodies (maxContactTravelInches); half an inch everywhere is cheap.
+ */
+const MAX_TRAVEL = 0.5 * IN;
+const MAX_STEPS = 400;
 const CONTACT_ITERATIONS = 3;
 
 export const POLLEN_RADIUS = (GAME_PIECES.pollen.diameterIn / 2) * IN;
@@ -206,6 +214,25 @@ function collideSolid(piece: FieldPiece, box: SolidBox) {
   }
 }
 
+/** A HIVE tray, bar or frame part (any angle): pushes the piece out along the contact normal and bounces it. */
+function collideElement(piece: FieldPiece, solid: FieldSolid) {
+  const r = pieceRadius(piece);
+  const contact = solidContact(solid, [piece.x, piece.y, piece.z], r);
+  if (contact === null) return;
+  const [nx, ny, nz] = contact.normal;
+  const push = r - contact.distance;
+  piece.x += nx * push;
+  piece.y += ny * push;
+  piece.z += nz * push;
+  const vn = piece.vx * nx + piece.vy * ny + piece.vz * nz;
+  if (vn < 0) {
+    const k = -(1 + solid.restitution) * vn;
+    piece.vx += k * nx;
+    piece.vy += k * ny;
+    piece.vz += k * nz;
+  }
+}
+
 function collidePieces(a: FieldPiece, b: FieldPiece) {
   const ra = pieceRadius(a);
   const rb = pieceRadius(b);
@@ -273,18 +300,24 @@ function collidePieces(a: FieldPiece, b: FieldPiece) {
 
 /**
  * Advances every free piece by `dt`: gravity and bounces, rolling to a stop, collisions with each other, the walls, the fixed
- * solids and the robot(s). Substeps of at most 5 ms like the auto sim.
+ * solids, the HIVE trays / bars / frame (`elements`) and the robot(s). Substeps of at most 5 ms like the auto sim, shorter
+ * while anything moves fast enough to cross a thin tray wall in one.
  */
 export function stepPieces(
   pieces: FieldPiece[],
   dt: number,
   half: { x: number; y: number },
   solids: SolidBox[],
-  robot: PhysicsRobot | PhysicsRobot[] | null
+  robot: PhysicsRobot | PhysicsRobot[] | null,
+  elements: FieldSolid[] = []
 ) {
   const robots = robot === null ? [] : Array.isArray(robot) ? robot : [robot];
   if (pieces.length === 0 || dt <= 0) return;
-  const steps = Math.max(1, Math.ceil(dt / MAX_SUBSTEP));
+  let fastest = 0;
+  for (const p of pieces) fastest = Math.max(fastest, Math.hypot(p.vx, p.vy, p.vz));
+  // Gravity adds speed during the step too
+  fastest += GRAVITY * dt;
+  const steps = Math.min(MAX_STEPS, Math.max(1, Math.ceil(dt / MAX_SUBSTEP), Math.ceil((fastest * dt) / MAX_TRAVEL)));
   const h = dt / steps;
   for (let step = 0; step < steps; step++) {
     for (const p of pieces) {
@@ -320,6 +353,7 @@ export function stepPieces(
       }
       for (const p of pieces) {
         for (const box of solids) collideSolid(p, box);
+        for (const solid of elements) collideElement(p, solid);
         for (const body of robots) collideRobot(p, body);
         const r = pieceRadius(p);
         if (Math.abs(p.x) > half.x - r) {

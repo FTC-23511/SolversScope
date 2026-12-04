@@ -35,6 +35,7 @@ import ScrollSensor, { ScrollSensorMouseControl } from "./ScrollSensor";
 import Timeline from "./Timeline";
 import AutoCheckController from "./controllers/AutoCheckController";
 import CameraPovController from "./controllers/CameraPovController";
+import LeaderboardController from "./controllers/LeaderboardController";
 import ConsoleController from "./controllers/ConsoleController";
 import DriveSimController from "./controllers/DriveSimController";
 import Field2dController from "./controllers/Field2dController";
@@ -111,6 +112,7 @@ export default class Tabs {
     this.FIXED_CONTROL_HEIGHTS.set(TabType.DriveSim, 0);
     this.FIXED_CONTROL_HEIGHTS.set(TabType.Telemetry, 0);
     this.FIXED_CONTROL_HEIGHTS.set(TabType.AutoCheck, 0);
+    this.FIXED_CONTROL_HEIGHTS.set(TabType.Leaderboard, 0);
 
     // Hover and click handling
     let mouseDownInfo: [number, number] | null = null;
@@ -610,6 +612,10 @@ export default class Tabs {
         controller = new CameraPovController(controlsElement);
         renderer = new CameraPovRenderer(rendererElement);
         break;
+      case TabType.Leaderboard:
+        controller = new LeaderboardController(rendererElement);
+        renderer = new NoopRenderer();
+        break;
       default:
         controller = new NoopController();
         renderer = new NoopRenderer();
@@ -670,6 +676,13 @@ export default class Tabs {
     this.tabList[this.selectedTab].controller.restoreState(controllerState);
     this.newSatellite();
     if (previous >= 0) this.setSelected(previous);
+  }
+
+  /** Selects the first tab of this type, or adds one (e.g. Drive Sim's Leaderboard button). */
+  openOrSelect(type: TabType) {
+    const index = this.tabList.findIndex((tab) => tab.type === type);
+    if (index >= 0) this.setSelected(index);
+    else this.addTab(type);
   }
 
   /** Create new sallite for current tab. */

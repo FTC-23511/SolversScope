@@ -18,8 +18,9 @@
  * - one "uplink" channel per player in a lobby (`solversscope-up-<lobby>-<player>`): that player's inputs and Play again
  *   presses. Only the host listens to them, so an input is delivered once instead of to every player (the others see that
  *   robot in the host's snapshots, which carry its sticks too).
- * Only Realtime broadcast + presence on public channels are used, so the Supabase project needs no tables or SQL.
- * Messages carry robot state only (no names, accounts, email or file data): players are shown by alliance.
+ * Matches use only Realtime broadcast + presence on public channels (no tables). Their messages carry robot state only
+ * (no names, accounts, email or file data): players are shown by alliance. The one exception is the leaderboard
+ * (src/hub/leaderboard/Leaderboard.ts): server 0 has its tables + functions from supabase/leaderboard.sql.
  *
  * supabase-js is loaded on first use (dynamic import), so the app's startup bundle doesn't grow.
  */

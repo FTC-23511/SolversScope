@@ -47,6 +47,7 @@ import { DriveSimRendererCommand, DriveSimView, GamepadStatus } from "../../shar
 import TabType from "../../shared/TabType";
 import { createUUID } from "../../shared/util";
 import type { LiveScore, MatchBoard } from "../liveScore";
+import { Leaderboard } from "../leaderboard/Leaderboard";
 import { MultiplayerSession } from "../multiplayer/MultiplayerSession";
 import { PoseSmoother, SmoothPose } from "../multiplayer/PoseSmoother";
 import {
@@ -320,8 +321,6 @@ const HANDLED_KEYS = new Set([
 const DEADBAND = 0.08;
 /** Trigger pull that counts as pressed (the team's INTAKE_TRIGGER_THRESHOLD is in the same range). */
 const TRIGGER_THRESHOLD = 0.3;
-/** Drive speed fraction without the right bumper (Constants.MIN_DRIVE_SPEED in the robot code). */
-const MIN_DRIVE_SPEED = 0.35;
 /** POLLEN per second while clearing: a precise clear leaves a ball about every 0.4 s; a fast clear as fast as it can. */
 const PRECISE_CLEAR_RATE = 2.5;
 const FAST_CLEAR_RATE = 6;
@@ -419,6 +418,7 @@ export default class DriveSimController implements TabController {
   /** Which extra robots (and their CAD) the 3D view has sources for (rebuilt when the roster changes). */
   private multiSourcesKey = "";
   private playPanel!: HTMLElement;
+  private newMatchButton: HTMLButtonElement | null = null;
   private lastPanelHtml = "";
   private lastPanelUpdate = 0;
 
@@ -460,12 +460,12 @@ export default class DriveSimController implements TabController {
       this.resetRobot();
       this.STAGE.focus();
     });
-    this.form.addAction(
+    this.newMatchButton = this.form.addAction(
       "New match",
       "Restock the field (FLOWERs, GARDENs, NECTAR), level the HIVEs and reload the robot with 4 (C)",
       false,
       () => {
-        this.clearShots();
+        this.newMatch();
         this.STAGE.focus();
       }
     );
@@ -499,7 +499,7 @@ export default class DriveSimController implements TabController {
       this.keys.add(event.code);
       if (event.code === "KeyF") this.toggleFieldCentric();
       if (event.code === "KeyR" && this.session === null) this.resetRobot();
-      if (event.code === "KeyC" && this.session === null) this.clearShots();
+      if (event.code === "KeyC") this.newMatch();
       if (event.code === "Enter" && this.session !== null) this.session.playAgain();
     });
     this.STAGE.addEventListener("keyup", (event) => {
@@ -537,6 +537,16 @@ export default class DriveSimController implements TabController {
       time: this.state?.time ?? 0
     };
     this.trail = [];
+  }
+
+  /** New match (button, C, Start). Solo: restock the field. Multiplayer: the session's New match (Play again after a
+   *  match, or back to the lobby wait when it's only you and bots). */
+  private newMatch() {
+    if (this.session === null) this.clearShots();
+    else {
+      this.session.newMatch();
+      this.updatePlayPanel();
+    }
   }
 
   /** New match: restocks the field, levels the HIVEs, reloads the robot. */
@@ -766,7 +776,7 @@ export default class DriveSimController implements TabController {
   /**
    * Stick input in screen terms (up/left) + turn, intake, reverse and shooting, from the keyboard or the first active
    * gamepad. The gamepad follows the team's FullTeleOp (driver gamepad): left stick drives, right stick X turns, RB =
-   * full speed (otherwise MIN_DRIVE_SPEED), left trigger = intake, right trigger = reverse intake, LB = precise clear,
+   * shoot, X = intake, always full speed, right trigger = reverse intake, LB = precise clear,
    * Y / triangle = fast clear, PS / touchpad = cancel.
    */
   private readInput(): {
@@ -812,11 +822,10 @@ export default class DriveSimController implements TabController {
         up: -deadband(axis(1)),
         left: -deadband(axis(0)),
         turn: -deadband(axis(2)),
-        shoot: false,
-        intake: value(6) > TRIGGER_THRESHOLD,
+        shoot: pressed(5), // RB / right bumper
+        intake: pressed(2), // X / square
         reverse: value(7) > TRIGGER_THRESHOLD,
-        // The real TeleOp drives at MIN_DRIVE_SPEED unless the right bumper is held
-        speed: pressed(5) ? 1 : MIN_DRIVE_SPEED
+        speed: 1
       };
       // Edge-triggered buttons
       const buttons = pad.buttons.map((b) => b.pressed);
@@ -825,10 +834,9 @@ export default class DriveSimController implements TabController {
       if (edge(3)) this.clearMode = "fast"; // Y / triangle
       if (edge(16) || edge(17)) this.clearMode = "none"; // PS / touchpad cancel
       if (edge(8) && this.session === null) this.resetRobot(); // Back / share
-      if (edge(9) && this.session === null) this.clearShots(); // Start / options
-      if (edge(9) && this.session !== null) this.session.playAgain(); // Start: another round after a match
+      if (edge(9)) this.newMatch(); // Start / options: new match (in multiplayer: another round, see newMatch)
       this.gamepadButtons = buttons;
-      const gamepadActive = gp.up !== 0 || gp.left !== 0 || gp.turn !== 0 || gp.intake || gp.reverse;
+      const gamepadActive = gp.up !== 0 || gp.left !== 0 || gp.turn !== 0 || gp.shoot || gp.intake || gp.reverse;
       if (gamepadActive && !keyboardActive) {
         this.inputSource = "gamepad";
         return gp;
@@ -925,7 +933,8 @@ export default class DriveSimController implements TabController {
     const alliance = this.shotConfig.game.alliance;
     const cell = this.world.upCell(alliance);
     const shot = fireShot(
-      this.shotConfig,
+      // The ball flies against the HIVE bars where they are now
+      { ...this.shotConfig, game: { ...this.shotConfig.game, hiveAngles: this.world.hiveAngles() } },
       this.state,
       this.shootingOptions(),
       // The ball leaves where the turret really points
@@ -1184,6 +1193,7 @@ export default class DriveSimController implements TabController {
       '<button type="button" class="play-again primary" title="Play another round (it starts once every player has pressed it) · Enter / Start">Play again</button>' +
       '<button type="button" class="play-start" title="Fill the empty spots with bots and start now">Start now with bots</button>' +
       '<button type="button" class="play-leave" title="Leave the lobby and go back to solo practice">Leave</button>' +
+      '<button type="button" class="play-leaderboard" title="Your stats and the leaderboards (every multiplayer match you finish counts) · Alt+R">🏆 Leaderboard</button>' +
       "</div>" +
       '<details class="play-server"><summary>Robot &amp; online</summary>' +
       '<label title="Your robot in Solo and in matches. Others see it if they have the same robot installed (else the team CAD).">Your robot CAD <select class="play-cad"></select></label>' +
@@ -1203,6 +1213,7 @@ export default class DriveSimController implements TabController {
       this.STAGE.focus();
     });
     q<HTMLButtonElement>(".play-leave").addEventListener("click", () => this.setPlayMode("solo"));
+    q<HTMLButtonElement>(".play-leaderboard").addEventListener("click", () => window.tabs.openOrSelect(TabType.Leaderboard));
     q<HTMLButtonElement>(".play-again").addEventListener("click", () => {
       this.session?.playAgain();
       this.updatePlayPanel();
@@ -1308,6 +1319,20 @@ export default class DriveSimController implements TabController {
     (panel.querySelector(".play-start") as HTMLElement).hidden = !(view?.canStartNow ?? false);
     (panel.querySelector(".play-again") as HTMLElement).hidden = !(view?.canPlayAgain ?? false);
     (panel.querySelector(".play-leave") as HTMLElement).hidden = session === null;
+    // New match in multiplayer: only when it can do something (it can't restart other people's match)
+    if (this.newMatchButton !== null) {
+      this.newMatchButton.disabled = view !== undefined && !view.canNewMatch;
+      this.newMatchButton.title =
+        view === undefined
+          ? "Restock the field (FLOWERs, GARDENs, NECTAR), level the HIVEs and reload the robot with 4 (C)"
+          : view.canNewMatch
+          ? this.session?.match.phase === "post"
+            ? "Play again: back to the lobby for the next match (C / Start)"
+            : "End this match and go back to the lobby for a new one (C / Start)"
+          : this.session?.match.phase === "pregame"
+          ? "Waiting for the match to start"
+          : "Others are playing this match: New match works when it ends";
+    }
   }
 
   private setPlayMode(mode: "solo" | "multi") {
@@ -1321,6 +1346,8 @@ export default class DriveSimController implements TabController {
         // A "Fixed" shooter aim counts as no turret
         () => (this.config.shooting.aim === "turret" ? this.config.turret : { rangeDeg: 0, speedDegPerSec: 0 })
       );
+      // Every match played start to finish goes to the leaderboard (Leaderboard tab)
+      this.session.onMatchResult = (result) => Leaderboard.get().recordMatch(result);
       this.lastEventSeen = -Infinity;
       this.lastFrameMs = null;
       this.smoother.clear();

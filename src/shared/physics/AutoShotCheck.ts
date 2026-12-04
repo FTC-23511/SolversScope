@@ -20,7 +20,7 @@
  * (GamePresets.ts): center origin, +X toward the blue wall, +Y away from the audience.
  */
 
-import { Alliance, HiveCell, getGamePreset, upwardCell } from "./GamePresets";
+import { Alliance, HiveCell, getGamePreset, hiveAnglesForShot, hiveSolids, upwardCell } from "./GamePresets";
 import { DEFAULT_ENVIRONMENT, FTC_FIELD, PhysicsEngine, TargetZone } from "./PhysicsEngine";
 import { ShotScenario, runMonteCarlo, sampleShot, simulateSampledShot, targetPlaneHeight } from "./ShotErrorModel";
 import { ShotLabConfig, buildErrorModel, buildGamePiece, measureMiss } from "./ShotLab";
@@ -172,7 +172,10 @@ export function scenarioForShot(
     },
     piece: buildGamePiece(config),
     environment: DEFAULT_ENVIRONMENT,
-    field: FTC_FIELD,
+    field:
+      shot.cell === null
+        ? FTC_FIELD
+        : { ...FTC_FIELD, solids: hiveSolids(hiveAnglesForShot(shot.cell.alliance, shot.cell.hiveCell)) },
     target
   };
 }

@@ -218,8 +218,8 @@ view.)
 | **R**       | reset the robot                                  |
 | **C**       | new match (restock the field)                    |
 
-**Gamepad** (the same buttons as the team's TeleOp): left stick drives, right stick turns, **hold RB** for full speed
-(without it you drive at the TeleOp's slow minimum speed), **LT** intake, **RT** reverse, **LB** precise clear (fires
+**Gamepad** (the same buttons as the team's TeleOp): left stick drives, right stick turns, **RB** shoots (hold to keep
+firing), **X / □** intake, **RT** reverse (you always drive at full speed), **LB** precise clear (fires
 what you hold, each ball when it will score), **Y / △** fast clear, **PS / touchpad** cancel, **Back** reset the robot,
 **Start** new match. Squeezing a trigger stops a clear.
 
@@ -236,7 +236,7 @@ from the robot repo's numbers). Set either to 0 if your turret isn't calibrated 
 you aim with the robot, like a fixed shooter.
 
 Loose POLLEN and NECTAR **behave like balls**: your robot shoves them ahead of it, they roll to a stop, bounce off the
-walls, the frame bars and the FLOWER feet, and collide with each other. Turn the intake on (**Shift** / **LT**) and the
+walls, the frame bars and the FLOWER feet, and collide with each other. Turn the intake on (**Shift** / **X**) and the
 balls go in the mouth instead of being pushed (when you have room).
 
 **Controller light** (top right of the field): grey = no controller found, **amber = connected**, **green and glowing =
@@ -262,7 +262,7 @@ are online in SolversScope** right now.
   team's robot CAD. If you're the host you can press **Start now with bots** instead of waiting.
 - A match is **1:30 of driving**: you drive your robot the whole time (there's no AUTO, so nothing takes over your
   robot). The scoreboard is the same one as for an auto run, now with both alliances: PARK (in your LOADING ZONE at the
-  end), HIVE (20 per TIP, 2 per ball left in an up CELL at the end), GARDEN, FOUL. Holding an opponent against a wall or
+  end), HIVE (20 per TIP, 1 per ball left in an up CELL at the end), GARDEN, FOUL. Holding an opponent against a wall or
   the frame for 3 seconds is a PIN foul.
 - The bots play like people, and no two the same: each match every bot gets its own style (fast or careful, shoots from
   far or up close, shoots each pair or waits for four, some play defense, some chase your missed shots). They spread out
@@ -270,14 +270,38 @@ are online in SolversScope** right now.
 - Every player drives **their own robot**: the Drive Sim's drivetrain settings (speed, acceleration, size, ...) and the robot CAD picked under **Robot & online** (also used in Solo). Others see your CAD if they have the same robot installed, otherwise the team CAD.
 - Robots **bump and shove each other** like on a real field.
 - When the match ends the results stay up. Press **Play again** (or **Enter**, or **Start** on a gamepad) for another
-  round: it starts once every player in the lobby has pressed it. Not playing again? Press **Leave**.
+  round. Once every player in the lobby has pressed it, you're back in the lobby: the bots leave, new players can join
+  the empty spots, and the next match starts after the same wait as the first one (or right away with **Start now with
+  bots**). Not playing again? Press **Leave**.
 - If someone leaves during a match, a bot takes over their robot. If the host leaves, the match keeps going.
-- **Leave** (or switching back to **Solo**) takes you out of the lobby. Reset robot and New match don't work during a
-  match.
+- **Leave** (or switching back to **Solo**) takes you out of the lobby. **Reset robot** doesn't work in a match.
+- **New match** (or **C**, or **Start** on a gamepad): after a match it's the same as **Play again**. If it's only you
+  and bots, it also ends a match early and takes you back to the lobby to wait for a new one. When other people are
+  playing it's greyed out until the match ends (it can't restart their match).
 
 **Server:** multiplayer only uses the Seattle Solvers server, which is built in, so it works right away (there's no
 setting to change it). If the server can't be reached, Multiplayer still works: it's you and three bots. To stop
 SolversScope from counting you as online, untick **Count me as online** under **Robot & online**.
+
+<a id="leaderboard"></a>
+
+### Leaderboard
+
+Every multiplayer match you play from start to finish (matches against bots too) is added to your stats. Open the
+**🏆 Leaderboard** tab with the button in the Play panel, from New Tab, or with **Alt+R**.
+
+- **Account:** type a username and press **Create account**. That's all it asks for. Nobody else can have the exact
+  same name. Until you make one, your matches still count and you show as **Unknown user**. Your account lives on this
+  computer, so you can't sign in to it from another one. **Change name** renames it.
+- **Your stats** (top of the tab): your totals, averages and bests, each with where you rank among all players
+  ("Top 12% · #3 of 25"). Click a card to see that leaderboard.
+- **Leaderboards:** pick a stat (wins, points contributed, best match, win rate, CELL hits, accuracy, HIVE TIPs, ...).
+  Your row is highlighted, even if you're outside the top 50. Win rate, averages and accuracy only rank you after a few
+  matches or shots.
+- **Points contributed** = your own park points + your share of your alliance's HIVE points (by your CELL hits) + an
+  even share of its GARDEN points.
+- A match doesn't count if you joined partway through, left early, or ended it with **New match**. Matches played
+  offline wait on your computer and upload the next time the server can be reached.
 
 <a id="report"></a>
 

@@ -19,6 +19,7 @@
  */
 
 import { Rotation3d } from "../geometry";
+import { FieldSolid, solidContact } from "./FieldSolids";
 import { Random, Vector3, add, addScaled, cross, distanceToBox, dot, length, normalize, scale, sub } from "./vector";
 
 export type { Vector3 } from "./vector";
@@ -88,6 +89,8 @@ export interface FieldGeometry {
   halfY: number;
   /** Height of the perimeter wall, m. Pieces above this fly out of the field. */
   wallHeight: number;
+  /** Field structures the piece bounces off (the HIVE trays, bar and frame: GamePresets.hiveSolids). None by default. */
+  solids?: FieldSolid[];
 }
 
 /**
@@ -233,7 +236,7 @@ export interface BallSample {
   magnusForce: number;
 }
 
-export type ContactSurface = "floor" | "wall+x" | "wall-x" | "wall+y" | "wall-y";
+export type ContactSurface = "floor" | "wall+x" | "wall-x" | "wall+y" | "wall-y" | "element";
 
 export interface ContactEvent {
   time: number;
@@ -406,6 +409,13 @@ export class PhysicsEngine {
       );
     }
 
+    // Field structures (HIVE trays, bar, frame): the touching face of each acts as one more plane
+    for (const solid of this.field.solids ?? []) {
+      const contact = solidContact(solid, state.position, r);
+      if (contact === null) continue;
+      planes.push({ surface: "element", normal: contact.normal, distance: contact.distance, restitution: solid.restitution });
+    }
+
     const betaT = this.piece.tangentialRestitution ?? 0.2;
     const softening = this.piece.restitutionSoftening ?? 0.03;
     const staticRatio = this.piece.staticFrictionRatio ?? 1.2;
@@ -415,7 +425,7 @@ export class PhysicsEngine {
       const penetration = r - plane.distance;
       if (penetration <= 0) continue;
       // Ignore walls the piece is already fully past (it left the field over the top)
-      if (plane.surface !== "floor" && plane.distance < -r) continue;
+      if (plane.surface !== "floor" && plane.surface !== "element" && plane.distance < -r) continue;
 
       const n = plane.normal;
       state.position = addScaled(state.position, n, penetration);

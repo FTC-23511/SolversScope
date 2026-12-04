@@ -37,6 +37,7 @@ import {
   FlyingShot,
   IDLE_INPUT,
   MatchInput,
+  MatchPhase,
   MatchSnapshot,
   MatchWorld,
   cleanModelName,
@@ -46,6 +47,7 @@ import {
   encodeDrivetrain,
   encodeInput
 } from "../../shared/physics/MatchWorld";
+import { MatchResult, computeMatchResult } from "../../shared/physics/MatchStats";
 import { FTC_FIELD } from "../../shared/physics/PhysicsEngine";
 import { ShotLabConfig } from "../../shared/physics/ShotLab";
 import { LobbyChannel, MAX_PLAYERS, OnlineService } from "./Online";
@@ -93,6 +95,8 @@ export interface SessionView {
   canStartNow: boolean;
   /** The match is over and this player hasn't asked for another round yet. */
   canPlayAgain: boolean;
+  /** New match would do something now (see newMatch). */
+  canNewMatch: boolean;
 }
 
 /** `again` = players who pressed Play again after the match (a new round starts when every player has).
@@ -160,6 +164,13 @@ export class MultiplayerSession {
   private knownMembers = new Set<string>();
   /** Players (client ids) who pressed Play again after the match. */
   private again = new Set<string>();
+  /** Leaderboard: the phase last tick, and the start time of the match our robot was in from its start. */
+  private lastPhase: MatchPhase | null = null;
+  private playedFrom: number | null = null;
+  /** Our robot was waiting on the field before the match started. */
+  private readyInPregame = false;
+  /** Called once per match this player played start to finish (the Drive Sim adds it to the leaderboard). */
+  onMatchResult: ((result: MatchResult) => void) | null = null;
 
   /** `getDrivetrain` = this player's Drive Sim drivetrain settings, read every frame (so edits apply mid-match). */
   constructor(
@@ -417,11 +428,40 @@ export class MultiplayerSession {
   }
 
   /** Host button: don't wait the full 30 s. */
-  /** After a match: this player wants another round. It starts once every player in the lobby has pressed it. */
+  /** After a match: this player wants another round. Once every player in the lobby has pressed it, the lobby waits
+   *  for the next match like it did for the first. */
   playAgain() {
     if (this.match.phase !== "post") return;
     this.again.add(this.myId);
     if (!this.isHost) this.lobby?.sendToHost("again", { id: this.myId });
+  }
+
+  /** Only you (and bots) on the field: New match may end a running match. */
+  private aloneWithBots(): boolean {
+    return this.isHost && this.match.robots.every((r) => r.bot || r.id === this.myId);
+  }
+
+  canNewMatch(): boolean {
+    const phase = this.match.phase;
+    if (phase === "post") return !this.again.has(this.myId);
+    return phase !== "pregame" && this.aloneWithBots();
+  }
+
+  /**
+   * The New match button (C, Start): after a match it is Play again; during a match with only you and bots it ends the
+   * match and goes back to the lobby wait. It can't restart a match other people are playing.
+   */
+  newMatch() {
+    const m = this.match;
+    if (m.phase === "post") {
+      this.playAgain();
+      return;
+    }
+    if (m.phase === "pregame" || !this.aloneWithBots()) return;
+    m.backToLobby();
+    this.waitEnds = m.time + (this.mode === "local" ? LOCAL_WAIT_SECONDS : LOBBY_WAIT_SECONDS);
+    this.again.clear();
+    this.syncRoster();
   }
 
   startNow() {
@@ -508,12 +548,14 @@ export class MultiplayerSession {
         m.startMatch();
         this.waitEnds = null;
       } else if (m.phase === "post") {
-        // No automatic rematch: a new round only once every player still here has pressed Play again
+        // No automatic rematch: once every player still here has pressed Play again, the lobby opens for the next
+        // match and waits like the first one (new players can join, bots fill the empty spots when the wait ends)
         const players = m.robots.filter((r) => !r.bot).map((r) => r.id);
         if (players.length > 0 && players.every((id) => this.again.has(id))) {
-          this.fillBots();
-          m.startMatch();
+          m.backToLobby();
+          this.waitEnds = m.time + (this.mode === "local" ? LOCAL_WAIT_SECONDS : LOBBY_WAIT_SECONDS);
           this.again.clear();
+          this.syncRoster();
         }
       }
       this.waitLeft = m.phase === "pregame" && this.waitEnds !== null ? Math.max(0, this.waitEnds - m.time) : null;
@@ -539,6 +581,7 @@ export class MultiplayerSession {
       mine.turret = decodeTurret([turret.rangeDeg, turret.speedDegPerSec]);
     }
     m.step(dt, local);
+    this.watchMatchEnd();
 
     if (this.lobby !== null && this.mode === "lobby") {
       if (this.isHost) {
@@ -582,6 +625,28 @@ export class MultiplayerSession {
         this.lobby.listenTo(this.isHost ? this.lobby.members.map((member) => member.id) : []);
       }
     }
+  }
+
+  /**
+   * Leaderboard: a match counts for this player only if their robot was in it when it started (not a bot's robot taken
+   * over partway, whose hits would be the bot's) and it ran to the end ("New match" or leaving early doesn't count).
+   */
+  private watchMatchEnd() {
+    const m = this.match;
+    const mine = m.robot(this.mySlot);
+    const mineHere = mine !== undefined && !mine.bot && mine.id === this.myId;
+    if (m.phase === "pregame") {
+      this.playedFrom = null;
+      this.readyInPregame = mineHere;
+    } else if (this.lastPhase === "pregame" && m.phase !== "post" && mineHere && this.readyInPregame) {
+      this.playedFrom = m.matchStart;
+    }
+    if (m.phase === "post" && this.lastPhase !== "post" && mineHere && this.playedFrom === m.matchStart) {
+      const result = computeMatchResult(m, this.mySlot);
+      if (result !== null) this.onMatchResult?.(result);
+      this.playedFrom = null;
+    }
+    this.lastPhase = m.phase;
   }
 
   /** Sends our robot to the host when the host's picture of it would be off (see INPUT_* above). */
@@ -728,7 +793,8 @@ export class MultiplayerSession {
       roster,
       waitLeft: m.phase === "pregame" ? this.waitLeft : null,
       canStartNow: this.isHost && m.phase === "pregame",
-      canPlayAgain: m.phase === "post" && !this.again.has(this.myId)
+      canPlayAgain: m.phase === "post" && !this.again.has(this.myId),
+      canNewMatch: this.canNewMatch()
     };
   }
 

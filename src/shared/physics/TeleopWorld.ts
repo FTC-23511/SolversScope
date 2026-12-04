@@ -18,7 +18,7 @@
  * the bar's own physics runs in inches and pounds like the Java it comes from.
  */
 
-import { Alliance, BIOBUZZ, HiveCell, simToLogTranslation } from "./GamePresets";
+import { Alliance, BIOBUZZ, HiveCell, hiveSolids, simToLogTranslation } from "./GamePresets";
 import { FieldPiece, NECTAR_RADIUS, POLLEN_RADIUS, PhysicsRobot, SolidBox, stepPieces } from "./PiecePhysics";
 import { GAME_PIECES } from "./RobotConstants";
 
@@ -300,6 +300,11 @@ export class TeleopWorld {
     return hive.angle > 0 ? "rear" : "audience";
   }
 
+  /** Both bars' angles right now (rad, + raises the rear CELL): a shot flies against the HIVEs where they really are. */
+  hiveAngles(): { red: number; blue: number } {
+    return { red: this.hive("red").angle, blue: this.hive("blue").angle };
+  }
+
   /** The CELL of an alliance's HIVE that faces up (the one to shoot at). */
   upCell(alliance: Alliance): HiveCell {
     return this.upCellOf(this.hive(alliance));
@@ -361,7 +366,14 @@ export class TeleopWorld {
       this.updateHive(hive, dt);
       this.rollPieces(hive, dt);
     }
-    stepPieces(this.free, dt, { x: FIELD_HALF_IN * IN, y: FIELD_HALF_IN * IN }, SOLIDS, bodies);
+    stepPieces(
+      this.free,
+      dt,
+      { x: FIELD_HALF_IN * IN, y: FIELD_HALF_IN * IN },
+      SOLIDS,
+      bodies,
+      hiveSolids(this.hiveAngles())
+    );
   }
 
   /**

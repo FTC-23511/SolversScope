@@ -18,6 +18,8 @@ import {
   GAME_PRESETS,
   HiveCell,
   getGamePreset,
+  hiveAnglesForShot,
+  hiveSolids,
   simToLogHeading,
   simToLogTranslation,
   upwardCell
@@ -26,6 +28,7 @@ import {
   DEFAULT_ENVIRONMENT,
   DEFAULT_GAME_PIECE,
   FTC_FIELD,
+  FieldGeometry,
   GamePieceProperties,
   PhysicsEngine,
   TargetZone,
@@ -91,7 +94,14 @@ export interface ShotLabConfig {
    * Season preset. When not "custom", the target is the alliance's upward-facing scoring location
    * and the piece is the chosen game piece (see GamePresets.ts).
    */
-  game: { preset: string; alliance: Alliance; upCell: HiveCell; piece: string };
+  game: {
+    preset: string;
+    alliance: Alliance;
+    upCell: HiveCell;
+    piece: string;
+    /** Live HIVE bar angles (rad, + raises the rear CELL), set by the Drive Sim; else the target HIVE is fully tipped. */
+    hiveAngles?: { red: number; blue: number };
+  };
   /** Measured overrides per game piece id (from the calibration tools or hand edits). */
   calibration: Record<string, Partial<ShotLabConfig["piece"]>>;
   /** Raw measurements the calibration tools fit from. */
@@ -278,9 +288,16 @@ export function buildScenario(config: ShotLabConfig): ShotScenario {
     },
     piece: buildGamePiece(config),
     environment: DEFAULT_ENVIRONMENT,
-    field: FTC_FIELD,
+    field: shotField(config),
     target: buildTargetZone(config)
   };
+}
+
+/** The field a shot flies in: for BIOBUZZ, with the HIVE trays, bars and frame solid (GamePresets.hiveSolids). */
+export function shotField(config: ShotLabConfig): FieldGeometry {
+  if (getGamePreset(config.game.preset)?.id !== "biobuzz") return FTC_FIELD;
+  const angles = hiveAnglesForShot(config.game.alliance, config.game.upCell, config.game.hiveAngles);
+  return { ...FTC_FIELD, solids: hiveSolids(angles) };
 }
 
 export function buildErrorModel(config: ShotLabConfig): ShotErrorModel {
@@ -326,7 +343,9 @@ export function aimPlaneHeight(target: TargetZone): number {
 
 /** Where an error-free shot crosses the aim plane, relative to the target center. */
 export function measureMiss(scenario: ShotScenario): ShotMiss {
-  const engine = new PhysicsEngine(scenario.piece, scenario.environment, scenario.field);
+  // Aiming is about the free flight: without the HIVE solids, so a shot that clips the roof still reads as long, not as
+  // wherever its bounce crosses the plane (that made the solver's miss jump back and forth). Real shots still hit them.
+  const engine = new PhysicsEngine(scenario.piece, scenario.environment, { ...scenario.field, solids: undefined });
   const mouth = scenario.target.mouth;
   if (mouth !== undefined) {
     // Tilted mouth: where the shot crosses the mouth plane inward. "range" is the height on the mouth

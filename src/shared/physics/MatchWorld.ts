@@ -66,7 +66,7 @@ export const POST_SECONDS = 12;
 const ENDGAME_SECONDS = 20;
 
 /** Table 10-2. MINOR_FOUL is not in game.md: 5 is the usual FTC minor foul, check the manual before trusting it. */
-export const MATCH_POINTS = { leave: 3, park: 5, tip: 20, cellBall: 2, garden: 1, minorFoul: 5 };
+export const MATCH_POINTS = { leave: 3, park: 5, tip: 20, cellBall: 1, garden: 1, minorFoul: 5 };
 /** G421: an opponent held against the field for this long is a PIN. */
 const PIN_SECONDS = 3;
 const MAX_ROBOTS = 4;
@@ -428,6 +428,33 @@ export class MatchWorld {
   // -------------------------------------------------------------------------------------------
 
   /** Restocks the field, puts every robot on its start with 4 POLLEN, and starts AUTO. */
+  /**
+   * After a match: back to the waiting lobby for the next one. The bots leave (the empty spots are open to new players
+   * again and bots fill them when the wait ends), the field is restocked and the players wait at their start spots.
+   */
+  backToLobby() {
+    for (const robot of this.robots.filter((r) => r.bot)) this.removeRobot(robot.slot);
+    this.world.reset();
+    this.shots = [];
+    this.fouls = [0, 0];
+    this.finals = null;
+    this.pinTimers.clear();
+    this.tipsSeen = [0, 0];
+    for (const robot of this.robots) {
+      this.placeAtStart(robot);
+      robot.held = HOLD_LIMIT;
+      robot.clearMode = "none";
+      robot.shots = 0;
+      robot.hits = 0;
+      robot.lastShotTrail = [];
+      robot.leave = null;
+      robot.autoPark = null;
+      robot.endPark = null;
+    }
+    this.phase = "pregame";
+    this.events.push({ slot: -1, text: "Next match · waiting for players", good: true, time: this.time });
+  }
+
   startMatch() {
     this.world.reset();
     this.shots = [];
@@ -722,7 +749,9 @@ export class MatchWorld {
     const solution = turretCalibrated(robot.turret) ? { ...solved, turretYawDeg: robot.turretYaw } : solved;
     robot.solution = solution;
     const state = { ...robot.state, time: this.time };
-    const shot = fireShot(config, state, options, solution, this.rng, this.nextShotId++, robot.burstIndex);
+    // The ball flies against the HIVE bars where they are now
+    const flyConfig = { ...config, game: { ...config.game, hiveAngles: this.world.hiveAngles() } };
+    const shot = fireShot(flyConfig, state, options, solution, this.rng, this.nextShotId++, robot.burstIndex);
     const samples = shot.trajectory.samples;
     const t0 = samples.length > 0 ? samples[0].time : 0;
     // Every other sample (1/60 s) is plenty for drawing and small to send

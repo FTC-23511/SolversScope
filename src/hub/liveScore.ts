@@ -79,7 +79,7 @@ export type LiveScore = {
   final: boolean;
   /** Points banked (tips) + LEAVE and PARK if true right now. */
   total: number;
-  /** Balls scored through a CELL mouth so far (worth 2 each only at the end of TELEOP). */
+  /** Balls scored through a CELL mouth so far (worth 1 each only at the end of TELEOP). */
   cellBalls: number;
   shots: number;
   alliance: "red" | "blue";

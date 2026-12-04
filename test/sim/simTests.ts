@@ -16,7 +16,7 @@ import { planPath } from "../../src/shared/physics/BotBrain";
 import { aimYawDeg, computeSolution, fireShot, stepTurret } from "../../src/shared/physics/DriveShooting";
 import { DEFAULT_DRIVETRAIN, advanceDrive, makeDriveState, robotCorners } from "../../src/shared/physics/DriveSim";
 import { simulateFlywheel } from "../../src/shared/physics/FlywheelModel";
-import { BIOBUZZ, cellMouth } from "../../src/shared/physics/GamePresets";
+import { BIOBUZZ, cellMouth, hiveAngleFor, hiveSolids } from "../../src/shared/physics/GamePresets";
 import { HOLD_CAPACITY, collectPieces } from "../../src/shared/physics/Intake";
 import {
   MatchWorld,
@@ -26,6 +26,7 @@ import {
   encodeDrivetrain,
   encodeInput
 } from "../../src/shared/physics/MatchWorld";
+import { computeMatchResult } from "../../src/shared/physics/MatchStats";
 import { fitFirstOrder, outputErrorRms, signOutsideRestBand } from "../../src/shared/physics/mechanism/FirstOrderFit";
 import { renderGapReport } from "../../src/shared/physics/mechanism/GapReport";
 import { solveLeastSquares } from "../../src/shared/physics/mechanism/LeastSquares";
@@ -1166,6 +1167,30 @@ function check(name: string, ok: boolean, info = "") {
         );
   }
   const score = match.score();
+  {
+    // Leaderboard: each robot's points contributed add up to its alliance's score minus fouls (rounding aside)
+    const results = match.robots.map((r) => computeMatchResult(match, r.slot)!);
+    const sumFor = (alliance: "red" | "blue") =>
+      results.filter((_, k) => match.robots[k].alliance === alliance).reduce((sum, r) => sum + r.points, 0);
+    const winner = score.red.total > score.blue.total ? "red" : score.blue.total > score.red.total ? "blue" : null;
+    check(
+      "leaderboard: points contributed add up to the alliance score",
+      Math.abs(sumFor("red") - (score.red.total - score.red.foul)) <= 2 &&
+        Math.abs(sumFor("blue") - (score.blue.total - score.blue.foul)) <= 2,
+      `red ${sumFor("red")}/${score.red.total} blue ${sumFor("blue")}/${score.blue.total}`
+    );
+    check(
+      "leaderboard: outcomes and per-robot numbers are sane",
+      results.every(
+        (r, k) =>
+          r.outcome === (winner === null ? "T" : match.robots[k].alliance === winner ? "W" : "L") &&
+          r.points <= r.alliance &&
+          r.hits <= r.shots
+      ),
+      results.map((r) => r.outcome + r.points).join(" ")
+    );
+    check("leaderboard: no result before the match ends", computeMatchResult(new MatchWorld(defaultShotLabConfig(), 1), 0) === null);
+  }
   check(
     "bot match: both alliances score",
     score.red.total >= 60 && score.blue.total >= 60,
@@ -1178,7 +1203,8 @@ function check(name: string, ok: boolean, info = "") {
   );
   check(
     "bot match: every bot shoots and mostly hits",
-    match.robots.every((r) => r.shots >= 8 && r.hits >= r.shots * 0.5),
+    // 40%: the CELL's lip, walls and roof are solid, so a ball that enters with its edge over the lip can bounce out
+    match.robots.every((r) => r.shots >= 8 && r.hits >= r.shots * 0.4),
     match.robots.map((r) => r.hits + "/" + r.shots).join(" ")
   );
   check(
@@ -1336,6 +1362,12 @@ function check(name: string, ok: boolean, info = "") {
   done.startMatch();
   for (let i = 0; i < 95 * 20 + 400; i++) done.step(0.05);
   check("a finished match stays over (no automatic rematch)", done.phase === "post");
+  done.addRobot("bot-1", true);
+  done.backToLobby();
+  check(
+    "after a match the lobby waits again: bots gone, players kept, field restocked",
+    done.phase === "pregame" && done.robots.length === 1 && !done.robots[0].bot && done.shots.length === 0
+  );
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1370,6 +1402,59 @@ function check(name: string, ok: boolean, info = "") {
   s3.update(new Map([["r", still]]), dt);
   const jumped = s3.update(new Map([["r", { ...still, x: 3 }]]), dt).get("r")!;
   check("a teleport (reset, new match) is drawn at once", jumped.x === 3);
+}
+
+// ---------------------------------------------------------------- HIVE solids (balls must not fly through the trays)
+{
+  const IN = 0.0254;
+  // Red HIVE with its audience CELL up (where the match starts it). Under the middle of that tray its floor is ~50 in up.
+  const solids = hiveSolids({ red: hiveAngleFor("audience"), blue: hiveAngleFor("rear") });
+  const engine = new PhysicsEngine(DEFAULT_GAME_PIECE, DEFAULT_ENVIRONMENT, { ...FTC_FIELD, solids });
+  const under = engine.simulate(makeBallState([-12.75 * IN, -14.2 * IN, 30 * IN], [0, 0, 5], [0, 0, 0]), {
+    duration: 2,
+    timeStep: 0.001,
+    sampleInterval: 0.002
+  });
+  const top = Math.max(...under.samples.map((p) => p.position[2]));
+  check(
+    "a ball shot up into the bottom of a CELL bounces off it (doesn't go through)",
+    top < 50.3 * IN && under.contacts.some((c) => c.surface === "element"),
+    "highest " + (top / IN).toFixed(1) + " in"
+  );
+  const back = engine.simulate(makeBallState([-12.75 * IN, 4 * IN, 54 * IN], [0, -3, 0], [0, 0, 0]), {
+    duration: 0.4,
+    timeStep: 0.001,
+    sampleInterval: 0.002
+  });
+  const deepest = Math.min(...back.samples.map((p) => p.position[1]));
+  check(
+    "a ball thrown at the back of a CELL bounces off its closed end (doesn't go in from behind)",
+    deepest > -8 * IN && back.samples.some((p) => p.velocity[1] > 0.3),
+    "reached y " + (deepest / IN).toFixed(1) + " in"
+  );
+  const fast = engine.simulate(makeBallState([-12.75 * IN, -14.2 * IN, 30 * IN], [0, 0, 12], [0, 0, 0]), {
+    duration: 0.5,
+    timeStep: 0.002,
+    sampleInterval: 0.002
+  });
+  check(
+    "a fast ball (12 m/s, 2 ms steps) doesn't tunnel through the 1/4 in tray floor",
+    Math.max(...fast.samples.map((p) => p.position[2])) < 50.3 * IN
+  );
+
+  // Loose balls (Drive Sim): one tossed up under the up CELL, one rolled at the HIVE frame's leg
+  const world = new TeleopWorld();
+  world.free = [{ x: -12.75 * IN, y: -14.2 * IN, z: 30 * IN, vx: 0, vy: 0, vz: 5 }];
+  let looseTop = 0;
+  for (let i = 0; i < 120; i++) {
+    world.update(1 / 60);
+    looseTop = Math.max(looseTop, world.free[0].z);
+  }
+  check(
+    "a loose ball tossed up under a CELL bounces off its bottom",
+    looseTop < 50.3 * IN,
+    "highest " + (looseTop / IN).toFixed(1) + " in"
+  );
 }
 
 console.log("\n" + passes + " passed, " + failures + " failed");

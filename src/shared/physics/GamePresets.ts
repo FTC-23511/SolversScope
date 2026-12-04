@@ -14,8 +14,10 @@
  * frame, rotate its poses into this one before comparing.
  */
 
-import { TargetMouth } from "./PhysicsEngine";
-import { GAME_PIECES } from "./RobotConstants";
+import { FieldSolid, makeBox, makePrism } from "./FieldSolids";
+import type { TargetMouth } from "./PhysicsEngine";
+import { GAME_PIECES, LOOSE_BALLS } from "./RobotConstants";
+import type { Vector3 } from "./vector";
 
 const IN = 0.0254;
 
@@ -192,6 +194,176 @@ function cell(alliance: Alliance, hiveCell: HiveCell): PresetTarget & { hiveCell
     requireDescending: false,
     mouth
   };
+}
+
+// The HIVE as solids balls bounce off (FieldSolids.ts): the robot repo's BioBuzzField.hive() / addTray() / frame(), with its
+// Constants CELL_* numbers. Each CELL is a thin tray (floor, side walls, two sloping roof panels with the slot between them,
+// the closed inner end, two brace rods) open only at its mouth; a beam joins the two trays under the pivot. The frame is
+// four sloped legs (from the base bars up to the apex) and a crossbar overhead. Without these a ball flew through the trays.
+const CELL_NEAR = 9.644 * IN;
+const CELL_RIDGE_HALF_WIDTH = 0.57 * IN;
+const CELL_ROOF_SLOPE = 0.6396;
+const CELL_ROD_X = 9.655 * IN;
+const CELL_ROD_ACROSS = 6.22 * IN;
+const CELL_ROD_RADIUS = 0.185 * IN;
+const TRAY_THICKNESS = 0.25 * IN;
+/** Where the frame's legs meet the crossbar (robot repo: ESTIMATED just above the pivot). */
+const FRAME_APEX_Z = 46 * IN;
+const FRAME_LEG_HALF_THICKNESS = 0.5 * IN;
+
+/** One HIVE bar's solids, tipped `angle` rad (+ raises the rear / +y CELL). Sim frame, metres. */
+export function hiveBarSolids(alliance: Alliance, angle: number): FieldSolid[] {
+  const origin: Vector3 = [(alliance === "red" ? -1 : 1) * HIVE_X, 0, HIVE_PIVOT_HEIGHT];
+  const e = LOOSE_BALLS.trayRestitution;
+  const w = CELL_HALF_WIDTH;
+  const floor = CELL_FLOOR_OFFSET;
+  const ridge = CELL_RIDGE_HEIGHT;
+  const rh = CELL_RIDGE_HALF_WIDTH;
+  const wallTop = ridge - CELL_ROOF_SLOPE * (w - rh);
+  const t = TRAY_THICKNESS;
+  const name = alliance + "-hive";
+  const solids: FieldSolid[] = [makeBox(name + "-beam", -w, w, -CELL_NEAR, CELL_NEAR, floor - t, floor, angle, origin, e)];
+  for (const side of [1, -1]) {
+    const cell = name + (side > 0 ? "-rear" : "-audience");
+    const near = side > 0 ? CELL_NEAR : -CELL_MOUTH_DISTANCE;
+    const far = side > 0 ? CELL_MOUTH_DISTANCE : -CELL_NEAR;
+    const endLo = side > 0 ? near - t : far;
+    const endHi = side > 0 ? near : far + t;
+    solids.push(
+      makeBox(cell + "-floor", -w - t, w + t, near, far, floor - t, floor, angle, origin, e),
+      makeBox(cell + "-wall-left", -w - t, -w, near, far, floor, wallTop, angle, origin, e),
+      makeBox(cell + "-wall-right", w, w + t, near, far, floor, wallTop, angle, origin, e),
+      makePrism(
+        cell + "-roof-left",
+        "y",
+        [
+          [-w, wallTop],
+          [-rh, ridge],
+          [-rh, ridge + t],
+          [-w, wallTop + t]
+        ],
+        near,
+        far,
+        angle,
+        origin,
+        e
+      ),
+      makePrism(
+        cell + "-roof-right",
+        "y",
+        [
+          [rh, ridge],
+          [w, wallTop],
+          [w, wallTop + t],
+          [rh, ridge + t]
+        ],
+        near,
+        far,
+        angle,
+        origin,
+        e
+      ),
+      makePrism(
+        cell + "-end",
+        "y",
+        [
+          [-w, floor],
+          [w, floor],
+          [w, wallTop],
+          [rh, ridge],
+          [-rh, ridge],
+          [-w, wallTop]
+        ],
+        endLo,
+        endHi,
+        angle,
+        origin,
+        e
+      )
+    );
+    for (const x of [-CELL_ROD_X, CELL_ROD_X]) {
+      solids.push(
+        makeBox(
+          cell + "-rod",
+          x - CELL_ROD_RADIUS,
+          x + CELL_ROD_RADIUS,
+          near,
+          far,
+          CELL_ROD_ACROSS - CELL_ROD_RADIUS,
+          CELL_ROD_ACROSS + CELL_ROD_RADIUS,
+          angle,
+          origin,
+          e
+        )
+      );
+    }
+  }
+  return solids;
+}
+
+/** The HIVE frame above its base bars (the bars themselves are `obstacles`): four sloped legs and the crossbar. */
+export function hiveFrameSolids(): FieldSolid[] {
+  const e = LOOSE_BALLS.trayRestitution;
+  const legX = (FRAME_BAR_IN + FRAME_BAR_OUT) / 2;
+  const h = FRAME_LEG_HALF_THICKNESS;
+  const origin: Vector3 = [0, 0, 0];
+  const solids: FieldSolid[] = [];
+  for (const side of [-1, 1]) {
+    for (const end of [-1, 1]) {
+      solids.push(
+        makePrism(
+          "frame-leg",
+          "x",
+          [
+            [end * FRAME_FOOT_Y - h, 1 * IN],
+            [end * FRAME_FOOT_Y + h, 1 * IN],
+            [h, FRAME_APEX_Z],
+            [-h, FRAME_APEX_Z]
+          ],
+          side * legX - h,
+          side * legX + h,
+          0,
+          origin,
+          e
+        )
+      );
+    }
+  }
+  solids.push(makeBox("frame-crossbar", -legX, legX, -h, h, FRAME_APEX_Z - h, FRAME_APEX_Z + h, 0, origin, e));
+  return solids;
+}
+
+/** Bar angle (rad, + raises the rear CELL) with this CELL facing up, fully tipped. */
+export function hiveAngleFor(upCell: HiveCell): number {
+  return upCell === "rear" ? HIVE_TILT : -HIVE_TILT;
+}
+
+const solidsCache = new Map<string, FieldSolid[]>();
+
+/** Both HIVEs and the frame at these bar angles (rad, + raises the rear CELL). Shared: don't change the result. */
+export function hiveSolids(angles: { red: number; blue: number }): FieldSolid[] {
+  const key = angles.red.toFixed(4) + "," + angles.blue.toFixed(4);
+  let solids = solidsCache.get(key);
+  if (solids === undefined) {
+    solids = [...hiveBarSolids("red", angles.red), ...hiveBarSolids("blue", angles.blue), ...hiveFrameSolids()];
+    if (solidsCache.size > 200) solidsCache.clear();
+    solidsCache.set(key, solids);
+  }
+  return solids;
+}
+
+/**
+ * Bar angles for a shot at `alliance`'s `upCell`: that HIVE fully tipped that way, the other at `angles` when given (the
+ * Drive Sim's live bars) or else where the match starts it (red audience CELL up, blue rear CELL up).
+ */
+export function hiveAnglesForShot(
+  alliance: Alliance,
+  upCell: HiveCell,
+  angles?: { red: number; blue: number }
+): { red: number; blue: number } {
+  const out = angles !== undefined ? { ...angles } : { red: -HIVE_TILT, blue: HIVE_TILT };
+  if (angles === undefined) out[alliance] = hiveAngleFor(upCell);
+  return out;
 }
 
 function flower(id: string, x: number, y: number): PresetTarget {

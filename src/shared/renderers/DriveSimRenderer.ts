@@ -28,8 +28,8 @@ export const DRIVE_KEY_HINTS: { keyboard: [string, string][]; gamepad: [string, 
   gamepad: [
     ["L stick", "drive"],
     ["R stick", "turn"],
-    ["RB", "full speed"],
-    ["LT", "intake"],
+    ["RB", "shoot"],
+    ["X / □", "intake"],
     ["RT", "reverse"],
     ["LB", "precise clear"],
     ["Y / △", "fast clear"],
@@ -180,9 +180,7 @@ export function padMessage(g: GamepadStatus): string {
   if (!g.windowFocused) return name + " · click this window to give it the controller";
   if (!g.standard) return name + " · unusual button layout (some buttons may be off)";
   if (!g.active) return name + " · connected (move a stick)";
-  // The real TeleOp drives at its slow minimum speed until the right bumper is held
-  const stick = Math.max(Math.hypot(g.sticks[0], g.sticks[1]), Math.abs(g.sticks[2]));
-  return name + " · receiving input" + (stick > 0.3 && g.buttons[5] !== true ? " · hold RB for full speed" : "");
+  return name + " · receiving input";
 }
 
 /** The controller-shaped light as inline SVG (the 3D HUD). Grey = none, amber = connected, green + glow = input arriving. */

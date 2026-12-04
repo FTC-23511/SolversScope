@@ -198,6 +198,8 @@ export const LOOSE_BALLS = {
   wallRestitution: 0.55,
   obstacleRestitution: 0.55,
   robotRestitution: 0.3,
+  /** Off the HIVE's CELL trays, bar and frame (robot repo BioBuzzField TRAY_RESTITUTION, ESTIMATED). */
+  trayRestitution: 0.3,
   /** Ball-ball bounce and grip. */
   ballBallRestitution: 0.68,
   ballBallFriction: 0.6,

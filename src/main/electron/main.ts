@@ -88,6 +88,7 @@ import {
 } from "./betaUtil";
 import { CinematicMain } from "./cinematicMain";
 import { CinematicServer } from "./cinematicServer";
+import { countInstallOnce } from "./installCount";
 import { getOwletDownloadStatus, startOwletDownloadLoop } from "./owletDownloadLoop";
 import { checkHootIsPro, convertHoot, CTRE_LICENSE_URL } from "./owletInterface";
 import { importRobotCad, promptRobotCad } from "./robotCad";
@@ -4127,6 +4128,9 @@ app.whenReady().then(async () => {
     jsonfile.writeFileSync(PREFS_FILENAME, prefs);
     nativeTheme.themeSource = solversThemeSource(prefs.theme);
   }
+
+  // Count this computer as a user, once (installCount.ts)
+  countInstallOnce();
 
   // Load assets
   createAssetFolders();

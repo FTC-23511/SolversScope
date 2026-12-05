@@ -67,9 +67,16 @@ If a locally built Mac copy says it "quit unexpectedly", run:
 codesign --force --deep --sign - /Applications/SolversScope.app && xattr -cr /Applications/SolversScope.app
 ```
 
-### More
+---
 
+## Documentation
+
+- [`CAPABILITIES.md`](CAPABILITIES.md): a plain list of everything SolversScope can do
+- [`www/guide/guide.md`](www/guide/guide.md): the user guide for new members (in the app: **Help, How to Use SolversScope**, or **F1**)
 - [`setup.md`](setup.md): add your robot's CAD, run your code's sim, fix common problems
-- [`www/guide/guide.md`](www/guide/guide.md): the user guide (in the app: **Help, How to Use SolversScope**, or **F1**)
+- [`MCP_CINEMATIC_SHOTS.md`](MCP_CINEMATIC_SHOTS.md) and [`tools/solverscope-mcp/README.md`](tools/solverscope-mcp/README.md): render cinematic clips of replays with the SolversScope MCP server
+- [`PRIVACY.md`](PRIVACY.md): what is (and isn't) sent online
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): how to contribute
+- [`CLAUDE.md`](CLAUDE.md): developer guide to the code layout and conventions
 
 For questions, feedback, or support, contact FTC Team 23511 Seattle Solvers at **software@seattlesolvers.com**.

@@ -6,13 +6,17 @@ _This policy was last modified on December 4th, 2026._
 
 ## Information We Collect
 
-Seattle Solvers does not collect data from users of the SolversScope application or SolversScope Lite software.
+Seattle Solvers collects only an anonymous user count (below) and what you choose to send through the Drive Sim features. SolversScope never sends your log files.
 
 Users of SolversScope may be asked to complete optional online feedback surveys. Responses to these surveys may be retained by Seattle Solvers for the purpose of improving future releases. Personally identifying information will never be shared outside of Seattle Solvers without the user's consent.
 
+## User Count
+
+To count how many people use SolversScope, the first time an installed copy opens it sends the team's own [Supabase](https://supabase.com/privacy) project one message: a random ID made on your computer, your operating system (Mac, Windows or Linux) and the SolversScope version. Nothing else is sent: no name, no files, no log data. Once it is received, it is never sent again from that computer. If you are offline, it is sent the next time SolversScope opens while you are online.
+
 ## Drive Sim Multiplayer and Leaderboard
 
-SolversScope runs offline by default. Two optional Drive Sim features connect to the team's own [Supabase](https://supabase.com/privacy) projects (the addresses are built into the app; there is no setting to change them). Neither sends log files.
+Apart from the user count, SolversScope runs offline by default. Two optional Drive Sim features connect to the team's own [Supabase](https://supabase.com/privacy) projects (the addresses are built into the app; there is no setting to change them). Neither sends log files.
 
 **Multiplayer and the "online" count.** While you are connected, SolversScope sends a random install ID and your simulated robot's position, controls, drivetrain settings and robot model name to the other players in your lobby. Other players see you only as RED or BLUE. Turn off "Count me as online" to stop appearing in the online count when you're not playing.
 
@@ -24,7 +28,7 @@ The SolversScope repository and documentation site are hosted by GitHub, which p
 
 The search feature of the online SolversScope documentation uses Algolia, which publishes a [privacy policy](https://www.algolia.com/policies/privacy/) that applies when interacting with this service.
 
-SolversScope does not check for updates or phone home. The first time you open a video file it may offer to download the FFmpeg video tool from GitHub, which is covered by the GitHub privacy policy.
+SolversScope does not check for updates. The first time you open a video file it may offer to download the FFmpeg video tool from GitHub, which is covered by the GitHub privacy policy.
 
 Some SolversScope features integrate with [The Blue Alliance](https://www.thebluealliance.com/privacy) to provide additional functionality (as indicated by the text "Powered by The Blue Alliance"). These interactions are covered by The Blue Alliance's [privacy policy](https://www.thebluealliance.com/privacy).
 

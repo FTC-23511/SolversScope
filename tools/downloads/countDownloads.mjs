@@ -51,6 +51,59 @@ for (const r of releases) {
     byPlatform[p] = (byPlatform[p] ?? 0) + a.download_count;
   }
 }
-console.log(`\nBy platform: ${Object.entries(byPlatform).map(([k, v]) => `${k} ${v}`).join(", ") || "none"}`);
+console.log(
+  `\nBy platform: ${
+    Object.entries(byPlatform)
+      .map(([k, v]) => `${k} ${v}`)
+      .join(", ") || "none"
+  }`
+);
 console.log(`Total installer downloads: ${total}`);
 if (releases.length === 0) console.log("(No releases published yet, so there is nothing to count.)");
+
+// All-time totals saved in Supabase (server 0) by supabase/downloads.sql. GitHub's numbers above only cover files that
+// are still on a release; a replaced installer starts again at 0 there, but its downloads stay in these totals.
+const SUPABASE_URL = "https://hottufjhotvydzzfhqdg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_QdWXwM2Niu8bLBu9J6gHNQ_XZDa6zyp"; // publishable (public) key, same as the app's
+try {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/dl_totals`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
+    body: "{}"
+  });
+  if (res.status === 404) {
+    console.log("\nSaved totals: not set up yet (run supabase/downloads.sql in server 0's SQL editor).");
+  } else if (!res.ok) {
+    console.log(`\nSaved totals: Supabase returned ${res.status} ${res.statusText}`);
+  } else {
+    const saved = await res.json();
+    const users =
+      Object.entries(saved.users_by_platform ?? {})
+        .map(([k, v]) => `${k} ${v}`)
+        .join(", ") || "none";
+    console.log(`\nUSERS (each computer that opened SolversScope, counted once): ${saved.users ?? 0}  (${users})`);
+    const newDays = (saved.users_daily ?? []).slice(-7);
+    if (newDays.length > 0) console.log("  New users by day: " + newDays.map((d) => `${d.day} +${d.new}`).join(", "));
+    const platforms =
+      Object.entries(saved.by_platform ?? {})
+        .map(([k, v]) => `${k} ${v}`)
+        .join(", ") || "none";
+    console.log(
+      `\nRaw downloads saved in Supabase (all time, includes replaced files): ${saved.total}  (${platforms})`
+    );
+    console.log(`  Last fetch from GitHub: ${saved.last_ok ?? "not yet (runs every hour at :07)"}`);
+    if (saved.last_error) console.log(`  Last error (${saved.last_error_at}): ${saved.last_error}`);
+    const daily = saved.daily ?? [];
+    if (daily.length > 1) {
+      console.log(
+        "  Recent days: " +
+          daily
+            .slice(-7)
+            .map((d) => `${d.day} ${d.total}`)
+            .join(", ")
+      );
+    }
+  }
+} catch (e) {
+  console.log(`\nSaved totals: could not reach Supabase (${e.message ?? e})`);
+}

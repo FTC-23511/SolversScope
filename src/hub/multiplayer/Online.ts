@@ -26,6 +26,7 @@
  */
 
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
+import { SUPABASE_SERVERS } from "../../shared/supabaseServers";
 
 /**
  * The Seattle Solvers Supabase projects, the only servers SolversScope connects to (publishable keys are public by
@@ -33,10 +34,7 @@ import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
  * count and the lobby list (very few messages), and each new field goes on the server with the fewest fields.
  * Add a project here (same team account, Realtime public access on, no tables) for more room.
  */
-const SERVERS: readonly OnlineConfig[] = [
-  { url: "https://hottufjhotvydzzfhqdg.supabase.co", anonKey: "sb_publishable_QdWXwM2Niu8bLBu9J6gHNQ_XZDa6zyp" },
-  { url: "https://zaspwoqqecwajlgisqgb.supabase.co", anonKey: "sb_publishable_aw95qArEbsnvcFFet3w2mQ_vobQjRLG" }
-];
+const SERVERS: readonly OnlineConfig[] = SUPABASE_SERVERS;
 export const SERVER_COUNT = SERVERS.length;
 /** A server that couldn't be reached is skipped for new fields for this long. */
 const BAD_SERVER_MS = 5 * 60 * 1000;
@@ -76,7 +74,9 @@ export function getOnlineConfig(server = 0): OnlineConfig {
 
 /** A server index from a message, or 0 if it isn't one this build knows. */
 export function cleanServer(value: unknown): number {
-  return Number.isInteger(value) && (value as number) >= 0 && (value as number) < SERVERS.length ? (value as number) : 0;
+  return Number.isInteger(value) && (value as number) >= 0 && (value as number) < SERVERS.length
+    ? (value as number)
+    : 0;
 }
 
 /** A random id per install (not tied to anything about the person), so two windows count once. */
@@ -522,7 +522,11 @@ export class LobbyChannel {
           if (this.listening.has(id)) continue;
           const channel = client.channel(this.uplinkTopic(id), { config: { broadcast: { self: false } } });
           for (const event of ["in", "again"]) {
-            channel.on("broadcast", { event }, (message: { payload: any }) => this.handlers.get(event)?.(message.payload));
+            channel.on(
+              "broadcast",
+              { event },
+              (message: { payload: any }) => this.handlers.get(event)?.(message.payload)
+            );
           }
           this.listening.set(id, channel);
           channel.subscribe();

@@ -51,7 +51,7 @@ import {
 import { MatchResult, computeMatchResult } from "../../shared/physics/MatchStats";
 import { FTC_FIELD } from "../../shared/physics/PhysicsEngine";
 import { ShotLabConfig } from "../../shared/physics/ShotLab";
-import { LobbyChannel, MAX_PLAYERS, OnlineService } from "./Online";
+import { LobbyChannel, MAX_PLAYERS, OnlineService, getPlayerId } from "./Online";
 
 /** Lobbies that couldn't be opened in a row before giving up and playing locally with bots. */
 const MAX_JOIN_FAILURES = 3;
@@ -141,7 +141,7 @@ export class MultiplayerSession {
   note: string | null = null;
 
   private online = OnlineService.get();
-  private myId = this.online.clientId;
+  private myId = getPlayerId();
   private lobby: LobbyChannel | null = null;
   private lobbyCreated = 0;
   /** Which server this lobby's game runs on. */

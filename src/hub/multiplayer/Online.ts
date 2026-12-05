@@ -79,7 +79,27 @@ export function cleanServer(value: unknown): number {
     : 0;
 }
 
-/** A random id per install (not tied to anything about the person), so two windows count once. */
+/** A random id per app window, for lobbies: two windows (or app copies) on one computer are two players, so they must
+ *  not share the per-install id below (they would count as one member and end up on the same robot). Kept in
+ *  sessionStorage so a reload keeps the seat; falls back to a fresh id each launch. */
+export function getPlayerId(): string {
+  const make = () =>
+    Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(36).padStart(2, "0"))
+      .join("")
+      .slice(0, 12);
+  try {
+    let id = sessionStorage.getItem("solversPlayerId");
+    if (id === null || !/^[a-z0-9]{8,32}$/.test(id)) {
+      id = make();
+      sessionStorage.setItem("solversPlayerId", id);
+    }
+    return id;
+  } catch {
+    return make();
+  }
+}
+
+/** A random id per install (not tied to anything about the person), so two windows count once online. */
 export function getClientId(): string {
   let id = read(STORAGE.id);
   if (id === null || !/^[a-z0-9]{8,32}$/.test(id)) {

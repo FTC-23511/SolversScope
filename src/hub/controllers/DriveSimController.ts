@@ -46,16 +46,12 @@ import { Random } from "../../shared/physics/vector";
 import { DriveSimRendererCommand, DriveSimView, GamepadStatus } from "../../shared/renderers/DriveSimRenderer";
 import TabType from "../../shared/TabType";
 import { createUUID } from "../../shared/util";
-import type { LiveScore, MatchBoard } from "../liveScore";
 import { Leaderboard } from "../leaderboard/Leaderboard";
+import type { LiveScore, MatchBoard } from "../liveScore";
 import { MultiplayerSession } from "../multiplayer/MultiplayerSession";
+import { OnlineService, isCountedOnline, setCountedOnline } from "../multiplayer/Online";
 import { PoseSmoother, SmoothPose } from "../multiplayer/PoseSmoother";
-import {
-  OnlineService,
-  isCountedOnline,
-  setCountedOnline
-} from "../multiplayer/Online";
-import { SIM_LAYOUT_URL, TIPPING_FIELD_ID } from "../simLayout";
+import { SIM_LAYOUT_URL, TIPPING_FIELD_ID, isHiveModel } from "../simLayout";
 import Field3dController from "./Field3dController";
 import { FormSection, SimForm, getSharedShotLabConfig } from "./SimForm";
 import TabController from "./TabController";
@@ -119,7 +115,7 @@ function mergeConfig(saved: unknown): DriveSimConfig {
     shooting: { ...base.shooting, ...s.shooting },
     startMode: s.startMode === "custom" ? "custom" : "alliance",
     start: { ...base.start, ...s.start },
-    robotModel: typeof s.robotModel === "string" ? s.robotModel : "",
+    robotModel: typeof s.robotModel === "string" && !isHiveModel(s.robotModel) ? s.robotModel : "",
     turret: { ...base.turret, ...s.turret }
   };
 }
@@ -334,8 +330,6 @@ const HANDLED_KEYS = new Set([
   "KeyA",
   "KeyS",
   "KeyD",
-  "KeyQ",
-  "KeyE",
   "KeyF",
   "KeyX",
   "KeyR",
@@ -655,7 +649,8 @@ export default class DriveSimController implements TabController {
     if (!tipping) sources = sources.filter((source) => !hiveKeys.includes(source.logKey));
     // Your robot in the CAD you picked (if it's installed); otherwise the layout's team CAD
     const layoutRobot = sources.find((source) => source.logKey === P + "/Pose");
-    const installed = (name: string) => name !== "" && robots.some((robot) => robot.name === name);
+    const installed = (name: string) =>
+      name !== "" && !isHiveModel(name) && robots.some((robot) => robot.name === name);
     const teamOptions = { ...(layoutRobot?.options ?? {}) };
     if (layoutRobot !== undefined && installed(this.config.robotModel)) {
       layoutRobot.options = { ...layoutRobot.options, model: this.config.robotModel };
@@ -690,8 +685,15 @@ export default class DriveSimController implements TabController {
       }
     }
     sources = withParts;
-    // The layout names the team CAD; if that isn't installed use any FTC robot so something is drawn
-    const fallback = robots.find((robot) => robot.isFTC)?.name;
+    // The layout names the team CAD; if that isn't installed use an FTC robot so something is drawn.
+    // Never a HIVE model (they are robot assets too, and "BioBuzz HIVE Blue" sorts first): prefer a CAD the
+    // user imported, then the stock FTC drive base.
+    const robotChoices = robots.filter((robot) => robot.isFTC && !isHiveModel(robot.name));
+    const fallback = (
+      robotChoices.find((robot) => !/[\\/]lite[\\/]static[\\/]bundledAssets[\\/]/.test(robot.path)) ??
+      robotChoices.find((robot) => robot.name === "Drive Base") ??
+      robotChoices[0]
+    )?.name;
     for (const robotSource of sources.filter(
       (source) => source.logKey === P + "/Pose" || /\/Robots\/\d+\/Pose$/.test(source.logKey)
     )) {
@@ -814,8 +816,8 @@ export default class DriveSimController implements TabController {
     const k = (code: string) => (this.keys.has(code) ? 1 : 0);
     const keyboard = {
       up: k("KeyW") + k("ArrowUp") - k("KeyS") - k("ArrowDown"),
-      left: k("KeyA") + k("ArrowLeft") - k("KeyD") - k("ArrowRight"),
-      turn: k("KeyQ") - k("KeyE"),
+      left: k("KeyA") - k("KeyD"),
+      turn: k("ArrowLeft") - k("ArrowRight"),
       shoot: this.keys.has("Space"),
       intake: this.keys.has("ShiftLeft") || this.keys.has("ShiftRight") || this.keys.has("KeyX"),
       reverse: false,
@@ -1236,7 +1238,9 @@ export default class DriveSimController implements TabController {
       this.STAGE.focus();
     });
     q<HTMLButtonElement>(".play-leave").addEventListener("click", () => this.setPlayMode("solo"));
-    q<HTMLButtonElement>(".play-leaderboard").addEventListener("click", () => window.tabs.openOrSelect(TabType.Leaderboard));
+    q<HTMLButtonElement>(".play-leaderboard").addEventListener("click", () =>
+      window.tabs.openOrSelect(TabType.Leaderboard)
+    );
     q<HTMLButtonElement>(".play-again").addEventListener("click", () => {
       this.session?.playAgain();
       this.updatePlayPanel();
@@ -1260,7 +1264,9 @@ export default class DriveSimController implements TabController {
   private fillCadSelect() {
     const select = this.playPanel?.querySelector(".play-cad") as HTMLSelectElement | null;
     if (select === null || select === undefined) return;
-    const robots = [...(window.assets?.robots ?? [])].sort((a, b) => Number(b.isFTC) - Number(a.isFTC));
+    const robots = [...(window.assets?.robots ?? [])]
+      .filter((r) => !isHiveModel(r.name))
+      .sort((a, b) => Number(b.isFTC) - Number(a.isFTC));
     const key = robots.map((r) => r.name).join("|") + "#" + this.config.robotModel;
     if (select.dataset.key === key) return;
     select.dataset.key = key;
@@ -1579,7 +1585,9 @@ export default class DriveSimController implements TabController {
     log.putTranslation3dArray(
       F + "HeldPollen",
       t,
-      match.robots.flatMap((robot) => world.heldLog(robot.slot === session.mySlot ? s : this.drawState(robot), robot.held))
+      match.robots.flatMap((robot) =>
+        world.heldLog(robot.slot === session.mySlot ? s : this.drawState(robot), robot.held)
+      )
     );
     log.putTranslation3dArray(F + "NectarRed", t, world.nectarLog("red"));
     log.putTranslation3dArray(F + "NectarBlue", t, world.nectarLog("blue"));

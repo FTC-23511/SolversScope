@@ -23,9 +23,16 @@ npm start
 
 ### Packaging & Distribution
 ```bash
-# Build standalone installers (Mac DMG, Windows EXE, Linux AppImage):
-npx electron-builder build --mac dmg
+# Build the installers. Build on a computer whose lite/static/bundledAssets/ is full: tools/checkShippedAssets.cjs
+# (the beforePack hook) stops the build if a field, the HIVE models or the sign artwork is missing.
+# The Mac build is signed ad hoc (build.mac.identity "-"): without it macOS kills the app at launch.
+# On Apple Silicon the Windows installer needs Rosetta.
+npx electron-builder build --mac dmg --arm64
 npx electron-builder build --win nsis --x64
+
+# Publish: GitHub Releases page of theBestJavaDev/SolversScope (public repo; renamed from AdvantageScope, the old URL redirects).
+# Attach the two files as SolversScope-Mac.dmg and SolversScope-Windows.exe (no version in the name) and the README's
+# releases/latest/download/<name> links keep working for every later release. Files over 100 MB can't be committed, so never put installers in git.
 
 # Count installer downloads (reads GitHub Releases' per-asset download_count; run on a dev machine, not in the app):
 npm run downloads            # or: npm run downloads -- owner/repo   (GITHUB_TOKEN optional)
@@ -83,7 +90,7 @@ The robot repo's sim runs the real OpModes on a simulated field and writes RLOGs
 
 With SolversScope open, the log opens in it automatically (the runner writes `%TEMP%/ascope-log-path.txt`, which
 SolversScope watches). Per-computer setup:
-- The team robot model `Robot_BioBuzzCad` (team CAD) is bundled in `bundledAssets/`.
+- The team robot CAD (`Robot_BioBuzzCad`, "BioBuzz CAD") is bundled in `bundledAssets/` (committed) and required by the build check. `www/layouts/biobuzz-sim.json` names it. Users can still pick another robot with File → Import Robot CAD…; if it is missing, a sim log asks once per session for a robot CAD (see **Robot CAD** below).
 - The tipping-HIVE field (`Field3d_BioBuzzSim`, `Robot_BioBuzzHiveRed/Blue`) comes from the robot repo's
   `sim/solversscope/make_field_model.py` and lives only in `%APPDATA%/SolversScope/userAssets` (FIRST CAD: never commit it).
 - No layout import needed: when a BioBuzz sim log opens and the field tabs are empty, `src/hub/simLayout.ts` adds
@@ -152,7 +159,7 @@ SolversScope watches). Per-computer setup:
   floor/wall/obstacle restitution 0.55, ball-ball 0.68 with friction 0.6, robot 0.3, rolling decel 28 in/s^2, rest 2 in/s, 5 ms substeps, 3 contact
   iterations): the robot's CAD chassis + floor wedges push balls (wedges are not solid while the intake is on and has room), balls collide with
   each other, the walls, `BIOBUZZ.obstacles` and the HIVE solids (below). The HUD's controller light is `padIconSvg`/`padMessage` (DriveSimRenderer) fed by
-  `DriveSimController.updatePadStatus`. `BIOBUZZ.obstacles` are the robot's solids (both frame bars, the four FLOWER feet), from the robot repo's `BioBuzzField.world()`. `Log.putPose3d` writes the HIVE poses. Controls: keyboard (WASD, QE, Space shoot, Shift or X intake) or the gamepad
+  `DriveSimController.updatePadStatus`. `BIOBUZZ.obstacles` are the robot's solids (both frame bars, the four FLOWER feet), from the robot repo's `BioBuzzField.world()`. `Log.putPose3d` writes the HIVE poses. Controls: keyboard (WASD or up/down arrows to drive, left/right arrows to turn, Space shoot, Shift or X intake) or the gamepad
   (RB shoot, X intake, LB precise clear, Y fast clear, always full speed). No reverse/eject: POLLEN never leave a robot except
   by being shot (the `reverse` input flag stays in the protocol and is ignored). Not ported:
   flywheel spin-up, turret park/goal lock, the operator gamepad, FLOWER roll animation, loose-piece bumping. `Intake.ts` is the old

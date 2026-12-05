@@ -28,8 +28,6 @@ jobs:
           cache: "npm"
       - name: Install Node.js dependencies
         run: npm ci
-        env:
-          YOUTUBE_DL_SKIP_DOWNLOAD: "true"
       - name: Check formatting
         run: npm run check-format
 
@@ -47,8 +45,6 @@ jobs:
           cache: "npm"
       - name: Install Node.js dependencies
         run: npm ci
-        env:
-          YOUTUBE_DL_SKIP_DOWNLOAD: "true"
       - name: Build docs
         run: npm run docs:build
       - name: Upload artifact
@@ -75,8 +71,6 @@ jobs:
           version: 4.0.12
       - name: Install Node.js dependencies
         run: npm ci
-        env:
-          YOUTUBE_DL_SKIP_DOWNLOAD: "true"
       - name: Compile WebAssembly
         run: npm run wasm:compile
       - name: Compile bundles
@@ -107,8 +101,6 @@ jobs:
           version: 4.0.12
       - name: Install Node.js dependencies
         run: npm ci
-        env:
-          YOUTUBE_DL_SKIP_DOWNLOAD: "true"
       - name: Compile WebAssembly
         run: npm run wasm:compile
       - name: Compile bundles
@@ -141,8 +133,6 @@ jobs:
           version: 4.0.12
       - name: Install Node.js dependencies
         run: npm ci
-        env:
-          YOUTUBE_DL_SKIP_DOWNLOAD: "true"
       - name: Compile WebAssembly
         run: npm run wasm:compile
       - name: Compile bundles
@@ -210,7 +200,6 @@ jobs:
       - name: Install Node.js dependencies
         run: npm ci
         env:
-          YOUTUBE_DL_SKIP_DOWNLOAD: "true"
           ASCOPE_DISTRIBUTION: LITEDS
       - name: Compile WebAssembly
         run: npm run wasm:compile

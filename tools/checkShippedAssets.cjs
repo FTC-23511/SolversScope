@@ -13,18 +13,12 @@ const REQUIRED = [
   "www/textures/biobuzz-sign.webp"
 ];
 
-const YT_DLP = { win32: "yt-dlp.exe", darwin: "yt-dlp_macos", linux: "yt-dlp_linux" };
-
-exports.default = async function (context) {
+exports.default = async function () {
   const root = path.join(__dirname, "..");
   const missing = REQUIRED.filter((name) => {
     const p = name.includes("/") ? path.join(root, name) : path.join(root, "lite", "static", "bundledAssets", name);
     return !fs.existsSync(p) && !fs.existsSync(path.join(root, "bundledAssets", name));
   });
-  const ytDlp = YT_DLP[context && context.electronPlatformName];
-  if (ytDlp && !fs.existsSync(path.join(root, "node_modules", "youtube-dl-exec", "bin", ytDlp))) {
-    missing.push("node_modules/youtube-dl-exec/bin/" + ytDlp + " (video download; download it from the yt-dlp releases)");
-  }
   if (missing.length > 0) {
     throw new Error(
       "Installer would be missing assets: " + missing.join(", ") +

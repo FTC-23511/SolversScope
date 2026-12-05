@@ -6,12 +6,11 @@
 
 import { ChildProcess, spawn } from "child_process";
 import download from "download";
-import { BrowserWindow, app, clipboard, dialog } from "electron";
+import { BrowserWindow, app, dialog } from "electron";
 import fs from "fs";
 import crypto from "node:crypto";
 import path from "path";
 import Tesseract, { createWorker } from "tesseract.js";
-import youtubedl, { Exec, Payload } from "youtube-dl-exec";
 import MatchInfo from "../../shared/MatchInfo";
 import VideoSource from "../../shared/VideoSource";
 import { createUUID, zfill } from "../../shared/util";
@@ -106,7 +105,6 @@ export class VideoProcessor {
 
   private static processes: { [id: string]: ChildProcess } = {}; // Key is tab UUID
   private static tesseractScheduler = Tesseract.createScheduler();
-  private static ytInst: (...args: Parameters<Exec>) => Promise<Payload | string>;
 
   static {
     // Initialize Tesseract
@@ -125,67 +123,6 @@ export class VideoProcessor {
         this.tesseractScheduler.addWorker(worker);
       });
     }
-
-    // Initialize youtube-dl-exec
-    if (app.isPackaged) {
-      const fullBinaryPath = path.join(
-        __dirname,
-        "..",
-        "..",
-        "app.asar.unpacked",
-        "node_modules",
-        "youtube-dl-exec",
-        "bin",
-        process.platform === "win32" ? "yt-dlp.exe" : process.platform === "darwin" ? "yt-dlp_macos" : "yt-dlp"
-      );
-      const binaryDir = path.dirname(fullBinaryPath);
-      const binaryName = `.${path.sep}${path.basename(fullBinaryPath)}`;
-      const rawYt = youtubedl.create(binaryName);
-      this.ytInst = (url, flags, options) => {
-        return rawYt(url, flags, { cwd: binaryDir, ...options });
-      };
-    } else {
-      this.ytInst = youtubedl;
-    }
-  }
-
-  /**
-   * Helper to run youtube-dl-exec.
-   * Catches errors regarding missing Python and displays a dialog to the user.
-   */
-  private static async runYoutubeDl(url: string, flags: any, window?: BrowserWindow): Promise<any> {
-    try {
-      return await VideoProcessor.ytInst(url, flags);
-    } catch (e: any) {
-      const errorStr = String(e);
-      // Check for common error indicators that Python is missing or invalid
-      if (
-        errorStr.includes("python3") ||
-        errorStr.includes("Python") ||
-        errorStr.includes("ENOENT") ||
-        (e.code && e.code === "ENOENT")
-      ) {
-        console.error(e);
-        if (window && !window.isDestroyed()) {
-          dialog.showMessageBox(window, {
-            type: "error",
-            title: "Error",
-            message: "Python Installation Required",
-            detail:
-              "This feature requires Python 3.10 or above available in your system. Please install Python and try again.",
-            icon: WINDOW_ICON
-          });
-        }
-        throw new Error("Python missing");
-      }
-      throw e;
-    }
-  }
-
-  private static getVideoId(url: string): string | null {
-    const regex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
-    const match = url.match(regex);
-    return match ? match[1] : null;
   }
 
   private static async getFFmpegPath(window: BrowserWindow): Promise<string> {
@@ -512,34 +449,6 @@ export class VideoProcessor {
           .then((path) => loadPath(path, VIDEO_CACHE))
           .catch(() => {});
         break;
-      case VideoSource.YouTube:
-        let clipboardText = clipboard.readText();
-        if (!clipboardText.includes("youtube.com") && !clipboardText.includes("youtu.be")) {
-          dataCallback({ uuid: uuid, error: true });
-          dialog.showMessageBox(window, {
-            type: "error",
-            title: "Error",
-            message: "Copy URL to clipboard",
-            detail: "Please copy a YouTube URL to the clipboard, then try again.",
-            icon: WINDOW_ICON
-          });
-        } else {
-          this.getDirectUrlFromYouTubeUrl(clipboardText, window)
-            .then((result) => loadPath(result.url, VIDEO_CACHE, result.httpHeaders))
-            .catch((silent) => {
-              dataCallback({ uuid: uuid, error: true });
-              if (silent === true) return;
-              dialog.showMessageBox(window, {
-                type: "error",
-                title: "Error",
-                message: "YouTube download failed",
-                detail:
-                  "There was an error while trying to open the YouTube video. Note that this feature may fail unexpectedly due to changes on YouTube's servers. Please check for updates or choose a local video file instead.",
-                icon: WINDOW_ICON
-              });
-            });
-        }
-        break;
     }
   }
 
@@ -577,57 +486,6 @@ export class VideoProcessor {
         }
         return result.filePaths[0];
       });
-  }
-
-  /** Gets the direct download URL and User Agent based on a YouTube URL using youtube-dl-exec */
-  private static getDirectUrlFromYouTubeUrl(
-    youTubeUrl: string,
-    window: BrowserWindow
-  ): Promise<{ url: string; httpHeaders: any }> {
-    return new Promise(async (resolve, reject) => {
-      try {
-        const videoId = VideoProcessor.getVideoId(youTubeUrl);
-        if (!videoId) {
-          reject();
-          return;
-        }
-        const cleanUrl = "https://youtube.com/watch?v=" + videoId;
-
-        // Get video info
-        const output = await this.runYoutubeDl(
-          cleanUrl,
-          {
-            dumpSingleJson: true,
-            noWarnings: true,
-            noCheckCertificates: true,
-            forceIpv4: true,
-            format: "best",
-            extractorArgs: "youtube:player_client=android"
-          },
-          window
-        );
-
-        // Filter formats
-        let formats = output.formats || [];
-        // Filter for formats that have a video codec and are not too large
-        formats = formats.filter((f: any) => f.vcodec && f.vcodec !== "none" && f.height <= 1080);
-        // Sort by quality (height/resolution) descending
-        formats.sort((a: any, b: any) => (b.height || 0) - (a.height || 0));
-
-        // Find best url and User Agent
-        if (formats.length > 0) {
-          resolve({ url: formats[0].url, httpHeaders: output.http_headers });
-        } else {
-          reject();
-        }
-      } catch (e) {
-        // If it's not the "Python missing" error (which already showed a dialog), log it
-        if (String(e) !== "Error: Python missing") {
-          console.error(e);
-        }
-        reject(true); // Silent reject to avoid double dialogs if the caller also has a catch block
-      }
-    });
   }
 
   /** Cleans up remaining ffmpeg processes and caches */

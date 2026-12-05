@@ -8,18 +8,11 @@ The video tab allows for the log data to be compared side-by-side with a match v
 
 ## Loading the Video
 
-SolversScope provides two options for loading a video:
-
-1. **Local File:** Click the gray file icon, then choose the video file to load. Most common video formats are support.
-2. **YouTube:** Copy a YouTube link to the clipboard, then click the red clipboard icon. After a few seconds, the video will begin to download.
+Click the gray file icon, then choose the video file to load. Most common video formats are supported.
 
 ![Source chooser](./img/video-1.png)
 
 After choosing a video, the timeline on the bottom right begins turning blue to indicate the frames that have been cached (this step is necessary for smooth playback). This feature is intended for match-length videos only due to the frame conversion required.
-
-:::warning
-YouTube and TBA video download may failed unexpectedly due to changes on YouTube's servers. In case of issues, trying updating SolversScope or using a local video file instead.
-:::
 
 :::info
 SolversScope requires [FFmpeg](https://ffmpeg.org) to process video files. If a valid copy of FFmpeg is not found on your system's PATH, SolversScope will prompt to download FFmpeg from the internet when loading a video for the first time. Automatic FFmpeg installation is only supported on Windows and macOS; Linux users may need to manually install FFmpeg and add it to the system PATH.

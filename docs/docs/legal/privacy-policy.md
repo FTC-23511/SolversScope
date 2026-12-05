@@ -6,7 +6,7 @@ sidebar_position: 2
 
 SolversScope is a volunteer-run project that is owned and published by FTC Team 23511 Seattle Solvers.
 
-_This policy was last modified on August 15th, 2026._
+_This policy was last modified on December 4th, 2026._
 
 ## Information We Collect
 
@@ -14,19 +14,27 @@ Seattle Solvers does not collect data from users of the SolversScope application
 
 Users of SolversScope may be asked to complete optional online feedback surveys. Responses to these surveys may be retained by Seattle Solvers for the purpose of improving future releases. Personally identifying information will never be shared outside of Seattle Solvers without the user's consent.
 
+## Drive Sim Multiplayer and Leaderboard
+
+SolversScope runs offline by default. Two optional Drive Sim features connect to the team's own [Supabase](https://supabase.com/privacy) projects (the addresses are built into the app; there is no setting to change them). Neither sends log files.
+
+**Multiplayer and the "online" count.** While you are connected, SolversScope sends a random install ID and your simulated robot's position, controls, drivetrain settings and robot model name to the other players in your lobby. Other players see you only as RED or BLUE. Turn off "Count me as online" to stop appearing in the online count when you're not playing.
+
+**Leaderboard.** The Leaderboard tab can register a username of your choice (without one you appear as "Unknown user"). The account is tied to your computer by a random ID and secret stored on it, with no password or email. After a multiplayer or solo Drive Sim match, SolversScope uploads the result (outcome, points contributed, shots, hits and similar match statistics) with that username, and it is shown publicly on the leaderboard. Do not use your real name if you don't want it shown. Results wait on your computer and upload when you're online.
+
 ## Third-Party Data Collection
 
 The SolversScope repository and documentation site are hosted by GitHub, which publishes a [privacy policy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) that applies when interacting with these services.
 
 The search feature of the online SolversScope documentation uses Algolia, which publishes a [privacy policy](https://www.algolia.com/policies/privacy/) that applies when interacting with this service.
 
-The SolversScope application may connect to GitHub services to check for updates and download assets. These interactions are covered by the GitHub privacy policy.
+SolversScope does not check for updates or phone home. The first time you open a video file it may offer to download the FFmpeg video tool from GitHub, which is covered by the GitHub privacy policy.
+
+Some SolversScope features integrate with [The Blue Alliance](https://www.thebluealliance.com/privacy) to provide additional functionality (as indicated by the text "Powered by The Blue Alliance"). These interactions are covered by The Blue Alliance's [privacy policy](https://www.thebluealliance.com/privacy).
 
 When opening files in the Hoot (.hoot) log format, SolversScope may integrate with software published by Cross The Road Electronics LLC (CTRE). Use of your data is subject to CTRE's policies, terms and conditions. Contact CTRE at support@ctr-electronics.com for more information.
 
-Opening videos from YouTube requires that the SolversScope application interface with Google services, as covered by the Google [privacy policy](https://policies.google.com/privacy).
-
-Users of SolversScope alpha and beta releases who choose to fill out the feedback survey are interacting with Google Forms, which is also covered by Google's privacy policy.
+Users of SolversScope alpha and beta releases who choose to fill out the feedback survey are interacting with Google Forms, which is covered by the Google [privacy policy](https://policies.google.com/privacy).
 
 ## Contact
 

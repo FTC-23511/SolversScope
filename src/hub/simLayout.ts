@@ -60,6 +60,11 @@ const HIVE_MODELS: Record<string, string> = {
   "RealOutputs/Field/HiveBlue": "BioBuzz HIVE Blue"
 };
 
+/** The HIVE bars are installed as "robot" assets, but they must never be offered or used as a robot's model. */
+export function isHiveModel(name: string): boolean {
+  return Object.values(HIVE_MODELS).includes(name);
+}
+
 /**
  * Puts the HIVE model names back on the HIVE pose sources. Older builds swapped in the robot CAD when
  * the HIVE models were missing or loaded late (a robot drawn inside each HIVE), and that was saved.

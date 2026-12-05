@@ -47,7 +47,9 @@ function close() {
 
 function refreshInstalled() {
   if (installed === null) return;
-  const robots = (window.assets?.robots ?? []).filter((robot) => !/Robot_FTCSimpleDriveBase|Robot_FRCKitBot/.test(robot.path));
+  const robots = (window.assets?.robots ?? []).filter(
+    (robot) => !/Robot_FTCSimpleDriveBase|Robot_FRCKitBot|Robot_BioBuzzHive/.test(robot.path)
+  );
   installed.textContent = robots.length === 0 ? "" : "Robots you have: " + robots.map((robot) => robot.name).join(", ");
 }
 
@@ -63,7 +65,11 @@ export function openRobotCadImport() {
   const titles = el("div", "cadimport-titles");
   titles.append(
     el("div", "cadimport-title", "Import robot CAD"),
-    el("div", "cadimport-subtitle", "Drop your robot's .glb file here, or search for it. It is saved, so you only do this once.")
+    el(
+      "div",
+      "cadimport-subtitle",
+      "Drop your robot's .glb file here, or search for it. It is saved, so you only do this once."
+    )
   );
   const closeButton = el("button", "cadimport-close", "✕");
   closeButton.title = "Close";
@@ -71,7 +77,10 @@ export function openRobotCadImport() {
   header.append(titles, closeButton);
 
   const zone = el("div", "cadimport-zone");
-  zone.append(el("div", "cadimport-zone-big", "Drag & drop your robot CAD"), el("div", "cadimport-zone-small", ".glb file"));
+  zone.append(
+    el("div", "cadimport-zone-big", "Drag & drop your robot CAD"),
+    el("div", "cadimport-zone-small", ".glb file")
+  );
   const browse = el("button", "cadimport-browse", "Search for file…");
   zone.append(browse);
   zone.addEventListener("dragover", (event) => {

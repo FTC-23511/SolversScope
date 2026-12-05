@@ -13,7 +13,7 @@ Please remember to behave with **Gracious Professionalism** in all interactions.
 
 ## Development Setup
 
-SolversScope is a Node.js application using Electron and TypeScript, featuring a 6-DoF physics engine and interactive WASD/QE teleop test simulation for FTC Team 23511 Seattle Solvers.
+SolversScope is a Node.js application using Electron and TypeScript, featuring a 6-DoF physics engine and interactive Drive Sim test driving (WASD to move, arrow keys to turn) for FTC Team 23511 Seattle Solvers.
 
 1. **Node.js Version:** Ensure you have Node.js installed (LTS version recommended).
 2. **Clone the Repository:**

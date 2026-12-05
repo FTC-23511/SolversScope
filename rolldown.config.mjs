@@ -108,7 +108,6 @@ export default (cliArgs) => {
             "path",
             "ssh2",
             "download",
-            "youtube-dl-exec",
             "tesseract.js",
             "lzma-native",
             "@rev-robotics/revlog-converter"

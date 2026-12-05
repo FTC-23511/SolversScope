@@ -1716,9 +1716,11 @@ div.video-synchronization {
 div.video-source > button {
   position: absolute;
   height: 70%;
-  width: calc(85% / 2);
+  width: 90%;
+  left: 5%;
   top: 15%;
   overflow: hidden;
+  background-color: #666666;
 }
 
 div.video-source > button > img {
@@ -1728,44 +1730,12 @@ div.video-source > button > img {
   filter: brightness(0%) saturate(0%) invert(100%);
 }
 
-div.video-source > button > svg > path {
-  fill: none;
-  stroke-width: 0px;
-  transition: stroke-width 0.3s;
-}
-
-div.video-source > button.animating > svg > path {
-  stroke-width: 8px;
-}
-
-div.video-source > button:nth-child(2) > svg > path {
-  stroke: #ffb8b8;
-}
-
-div.video-source > button:nth-child(1) {
-  left: 5%;
-  background-color: #666666;
-}
-
-div.video-source > button:nth-child(2) {
-  left: calc(5% + 85% / 2 + 5%);
-  background-color: #ff0000;
-}
-
-div.video-source > button:nth-child(1):hover {
+div.video-source > button:hover {
   background-color: #565656;
 }
 
-div.video-source > button:nth-child(2):hover {
-  background-color: #e00000;
-}
-
-div.video-source > button:nth-child(1):active {
+div.video-source > button:active {
   background-color: #464646;
-}
-
-div.video-source > button:nth-child(2):active {
-  background-color: #c00000;
 }
 
 div.video-timeline-section {

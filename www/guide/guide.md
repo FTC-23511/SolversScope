@@ -32,14 +32,14 @@ and then **exactly what to click**.
 
 **Easiest: the installer.** Everything is inside it, nothing to set up.
 
-- **Mac (Apple Silicon):** open the `.dmg`, drag SolversScope to **Applications**, then the first time right-click it and
+- **Mac (Apple Silicon):** open `SolversScope-Mac.dmg`, drag SolversScope to **Applications**, then the first time right-click it and
   choose **Open**.
-- **Windows:** run `SolversScope Setup <version>.exe`. If SmartScreen warns, click **More info**, then **Run anyway**.
+- **Windows:** run `SolversScope-Windows.exe`. If SmartScreen warns, click **More info**, then **Run anyway**.
 
 **To change the code, run from source** (once per computer):
 
 1. Install **Node.js** (the LTS version from nodejs.org) and **Git**.
-2. Get the code (ask a mentor for the repository), then in a terminal run
+2. Get the code (`git clone https://github.com/theBestJavaDev/SolversScope.git`), then in a terminal run
    `cd SolversScope` and `git checkout solversscope-sim`.
 3. Make sure `lite/static/bundledAssets` (the official fields, not in git) is in the folder; ask a teammate for a copy.
 4. In a terminal in that folder, run these three commands, one at a time:
@@ -82,7 +82,7 @@ Click the **3D Field** tab.
   - drag with the right mouse button to slide,
   - scroll to zoom in and out.
 
-What you're seeing: our robot (the CAD model), the POLLEN balls, the HIVEs tipping, and a **yellow arc** for the last
+What you're seeing: our robot (the team CAD model, or the one you imported), the POLLEN balls, the HIVEs tipping, and a **yellow arc** for the last
 shot.
 
 **Live score:** the top of the 3D Field has a small scoreboard laid out like the FTC match display (blue half on the left, red half on the right; the **Scoreboard** button at the bottom right hides it): Blue | Red totals, a
@@ -216,8 +216,8 @@ view.)
 
 | Key         | Does                                             |
 | ----------- | ------------------------------------------------ |
-| **W A S D** | drive (robot-centric: **W** = toward the intake) |
-| **Q E**     | turn                                             |
+| **W A S D** | drive (robot-centric: **W** = toward the intake; **↑ ↓** also drive forward and back) |
+| **← →**     | turn                                             |
 | **Space**   | shoot (hold to keep firing)                      |
 | **Shift / X** | intake (hold)                                  |
 | **F**       | field-centric on/off                             |
@@ -330,7 +330,7 @@ The report includes the Auto Check results when the log is a sim run.
 | What you see                               | What to do                                                                                                                               |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | A plain gray robot instead of ours         | SolversScope asks you to **choose your robot's CAD** (a `.glb` file). Pick it once and it's remembered. "Use Default Robot" is fine too. |
-| The HIVEs don't tip                        | The tipping HIVE models aren't on this computer. Run `sim/solversscope/make_field_model.py` from the robot code.                         |
+| The HIVEs don't tip                        | The installer has the tipping HIVE models built in. Running from source? Check that `lite/static/bundledAssets` has `Robot_BioBuzzHiveRed` and `Blue`, or rebuild them with `sim/solversscope/make_field_model.py`. |
 | A field shows "No run here yet"            | Press **Choose run…** under it and pick one or more logs.                                                                                |
 | I only want the plain app                  | View → **Plain Mode**. Untick it to get the SolversScope tabs back.                                                                      |
 | The app is light instead of black and gold | App → Preferences → Theme → **Black & Gold**.                                                                                            |

@@ -5,8 +5,7 @@
 // at the root directory of this project.
 
 enum VideoSource {
-  Local,
-  YouTube
+  Local
 }
 
 export default VideoSource;

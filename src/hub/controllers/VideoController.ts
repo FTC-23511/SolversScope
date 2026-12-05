@@ -12,9 +12,7 @@ import TabController from "./TabController";
 export default class VideoController implements TabController {
   UUID = createUUID();
 
-  private BUTTON_BORDER_RADIUS = 6;
   private LOCAL_SOURCE: HTMLButtonElement;
-  private YOUTUBE_SOURCE: HTMLButtonElement;
 
   private LOCK_BUTTON: HTMLButtonElement;
   private UNLOCK_BUTTON: HTMLButtonElement;
@@ -47,7 +45,6 @@ export default class VideoController implements TabController {
     let timelineControlsSection = root.getElementsByClassName("video-timeline-controls")[0] as HTMLElement;
 
     this.LOCAL_SOURCE = sourceSection.children[0] as HTMLButtonElement;
-    this.YOUTUBE_SOURCE = sourceSection.children[1] as HTMLButtonElement;
 
     this.LOCK_BUTTON = timelineSection.children[0] as HTMLButtonElement;
     this.UNLOCK_BUTTON = timelineSection.children[1] as HTMLButtonElement;
@@ -64,20 +61,9 @@ export default class VideoController implements TabController {
 
     // Source selection
     this.LOCAL_SOURCE.addEventListener("click", () => {
-      this.YOUTUBE_SOURCE.classList.remove("animating");
       window.sendMainMessage("select-video", {
         uuid: this.UUID,
         source: VideoSource.Local,
-        matchInfo: null,
-        menuCoordinates: null
-      });
-    });
-    this.createButtonAnimation(this.YOUTUBE_SOURCE);
-    this.YOUTUBE_SOURCE.addEventListener("click", () => {
-      this.YOUTUBE_SOURCE.classList.add("animating");
-      window.sendMainMessage("select-video", {
-        uuid: this.UUID,
-        source: VideoSource.YouTube,
         matchInfo: null,
         menuCoordinates: null
       });
@@ -195,78 +181,11 @@ export default class VideoController implements TabController {
     this.VIDEO_TIMELINE_INPUT.disabled = disableControls;
   }
 
-  private createButtonAnimation(button: HTMLElement) {
-    let animation: Animation | null = null;
-    new ResizeObserver(() => {
-      let svg = button.lastElementChild as SVGAElement;
-      let path = svg.firstElementChild as SVGPathElement;
-      let width = button.getBoundingClientRect().width;
-      let height = button.getBoundingClientRect().height;
-      svg.setAttribute("width", width.toString());
-      svg.setAttribute("height", height.toString());
-      path.setAttribute(
-        "d",
-        "M " +
-          (width - this.BUTTON_BORDER_RADIUS).toString() +
-          " 0 A " +
-          this.BUTTON_BORDER_RADIUS.toString() +
-          " " +
-          this.BUTTON_BORDER_RADIUS.toString() +
-          " 0 0 1 " +
-          width.toString() +
-          " " +
-          this.BUTTON_BORDER_RADIUS.toString() +
-          " L " +
-          width.toString() +
-          " " +
-          (height - this.BUTTON_BORDER_RADIUS).toString() +
-          " A " +
-          this.BUTTON_BORDER_RADIUS.toString() +
-          " " +
-          this.BUTTON_BORDER_RADIUS.toString() +
-          " 0 0 1 " +
-          (width - this.BUTTON_BORDER_RADIUS).toString() +
-          " " +
-          height.toString() +
-          " L " +
-          this.BUTTON_BORDER_RADIUS.toString() +
-          " " +
-          height.toString() +
-          " A " +
-          this.BUTTON_BORDER_RADIUS.toString() +
-          " " +
-          this.BUTTON_BORDER_RADIUS.toString() +
-          " 0 0 1 0 " +
-          (height - this.BUTTON_BORDER_RADIUS).toString() +
-          " L 0 " +
-          this.BUTTON_BORDER_RADIUS.toString() +
-          " A " +
-          this.BUTTON_BORDER_RADIUS.toString() +
-          " " +
-          this.BUTTON_BORDER_RADIUS.toString() +
-          " 0 0 1 " +
-          this.BUTTON_BORDER_RADIUS.toString() +
-          " 0 Z"
-      );
-      path.style.strokeDasharray = (path.getTotalLength() / 4).toString();
-      let lastAnimationTime = animation?.currentTime;
-      animation?.cancel();
-      animation = path.animate([{ strokeDashoffset: path.getTotalLength() }], {
-        duration: 1000,
-        iterations: Infinity,
-        direction: "reverse"
-      });
-      if (lastAnimationTime) {
-        animation.currentTime = lastAnimationTime;
-      }
-    }).observe(button);
-  }
-
   processVideoData(data: any) {
     if (data.uuid !== this.UUID) return;
 
     if ("error" in data) {
-      this.YOUTUBE_SOURCE.classList.remove("animating");
+      return;
     } else if ("fps" in data) {
       // Set progress
       this.imgFolder = data.imgFolder;
@@ -278,11 +197,9 @@ export default class VideoController implements TabController {
       this.VIDEO_TIMELINE_PROGRESS.style.width = ((this.completedFrames / this.totalFrames) * 100).toString() + "%";
       this.VIDEO_TIMELINE_INPUT.max = this.totalFrames.toString();
 
-      // Stop animation if loading new file
       if (this.imgFolder !== this.lastImgFolder) {
         this.lastImgFolder = this.imgFolder;
-        this.YOUTUBE_SOURCE.classList.remove("animating");
-        }
+      }
 
       // Lock time when match start frame received
       if (this.autoEndFrame <= 0 && data.autoEndFrame > 0 && !this.locked) {

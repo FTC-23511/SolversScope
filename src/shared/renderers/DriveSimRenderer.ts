@@ -17,7 +17,7 @@ export type DriveSimView = "x-up" | "x-down" | "x-right";
 export const DRIVE_KEY_HINTS: { keyboard: [string, string][]; gamepad: [string, string][] } = {
   keyboard: [
     ["W A S D", "drive"],
-    ["Q E", "turn"],
+    ["← →", "turn"],
     ["Space", "shoot"],
     ["Shift / X", "intake"],
     ["F", "field-centric"],

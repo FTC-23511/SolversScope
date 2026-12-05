@@ -34,15 +34,17 @@ You do **not** need a robot to use SolversScope. You can use a log file or our r
 
 **Easiest: use the installer.** Every field, robot model and layout is already inside it.
 
-- **Mac (Apple Silicon):** open `SolversScope-<version>-arm64.dmg` and drag SolversScope to **Applications**. The first
+Download them from the [Releases page](https://github.com/theBestJavaDev/SolversScope/releases/latest).
+
+- **Mac (Apple Silicon):** open `SolversScope-Mac.dmg` and drag SolversScope to **Applications**. The first
   time, **right-click it and choose Open**.
-- **Windows:** run `SolversScope Setup <version>.exe`. If SmartScreen warns, click **More info**, then **Run anyway**.
+- **Windows:** run `SolversScope-Windows.exe`. If SmartScreen warns, click **More info**, then **Run anyway**.
 
 **To change the code, run from source instead.** Do this once per computer, one command at a time. It also needs
 **Node.js** and **Git** from the table above.
 
 ```bash
-git clone <ask a mentor for the SolversScope repository link>
+git clone https://github.com/theBestJavaDev/SolversScope.git
 cd SolversScope
 git checkout solversscope-sim
 npm install        # installs dependencies and copies the committed assets (takes a few minutes)
@@ -167,7 +169,7 @@ should sit on the origin, its wheels on the floor, and the **front** of the robo
 intake and arms stay frozen where they were in your CAD, and the wheels do not spin. To make a part move, you turn it
 into a **component**. Do this **after** parts 3a to 3c work, because it takes real time.
 
-Our team robot (`Robot_BioBuzzCad`) is the working example. It has a body plus four components: the **turret** (with
+Our team robot (`Robot_BioBuzzCad`, included in the installer) is the working example. It has a body plus four components: the **turret** (with
 everything that rotates with it), the **hood**, the **intake arm**, and the **pollinator arm**. Copy its layout from
 `<robot repo>/TeamCode/src/test/java/org/firstinspires/ftc/teamcode/sim/advantagescope/Robot_BioBuzzCad/`.
 

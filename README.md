@@ -7,7 +7,7 @@ FTC Dashboard streaming.
 
 Features:
 - 6-DoF rigid body physics engine with stochastic error models and non-linear impulse bouncing
-- Interactive Drive Sim test driving: **WASD** (move), **QE** (turn), **Space** (shoot), **Shift** or **X** (intake)
+- Interactive Drive Sim test driving: **WASD** (move), **← →** (turn), **Space** (shoot), **Shift** or **X** (intake)
 - Shot Lab, Auto Check, Telemetry reports, Multi Field run comparison, Camera POV
 - Flexible graphs and charts, 2D and 3D field views with the Seattle Solvers CAD robot
 - Synchronized match video, joystick views, swerve vectors, console review, log statistics
@@ -21,10 +21,14 @@ Every field, robot model, layout and texture is inside the installer. Open it an
 
 | Computer | File | First launch |
 | -------- | ---- | ------------ |
-| **Mac** (Apple Silicon) | `SolversScope-<version>-arm64.dmg` | Drag SolversScope to **Applications**. The first time, **right-click it and choose Open** (it is not notarized). |
-| **Windows** (64-bit) | `SolversScope Setup <version>.exe` | Run it. If SmartScreen warns, click **More info**, then **Run anyway** (it is not code-signed). It installs for your user only; no admin rights needed. |
+| **Mac** (Apple Silicon) | [**Download SolversScope-Mac.dmg**](https://github.com/theBestJavaDev/SolversScope/releases/latest/download/SolversScope-Mac.dmg) | Drag SolversScope to **Applications**. The first time, **right-click it and choose Open** (it is not notarized). |
+| **Windows** (64-bit) | [**Download SolversScope-Windows.exe**](https://github.com/theBestJavaDev/SolversScope/releases/latest/download/SolversScope-Windows.exe) | Run it. If SmartScreen warns, click **More info**, then **Run anyway** (it is not code-signed). It installs for your user only; no admin rights needed. |
 
 You do not need a robot. Open a log file, or use Drive Sim.
+
+The installer includes the Seattle Solvers robot CAD. To use a different robot, choose **File → Import Robot CAD…** (see [`setup.md`](setup.md), part 3).
+
+All downloads, with release notes, are on the [Releases page](https://github.com/theBestJavaDev/SolversScope/releases). SolversScope does not check for updates by itself: download the newest installer from there. Linux installers are not published.
 
 Needs more than the install:
 - **Drive Sim multiplayer and the leaderboard:** an internet connection.

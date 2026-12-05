@@ -2,7 +2,7 @@
 
 SolversScope includes a built-in **Model Context Protocol (MCP)** server bridge in `tools/solverscope-mcp`. It lets an AI assistant such as **Claude Code** direct SolversScope's cinematic renderer: set up camera shots, look at preview frames, revise them, and render the final clip to an `.mp4`. It reads replays you already have (for example a robot-code sim log) and renders them offline; it does not run your robot code.
 
-The full reference (setup, security model, every tool, coordinate conventions, known limits) is in [`tools/solverscope-mcp/README.md`](https://github.com/theBestJavaDev/SolversScope/blob/main/tools/solverscope-mcp/README.md).
+The full reference (setup, security model, every tool, coordinate conventions, known limits) is in [`tools/solverscope-mcp/README.md`](https://github.com/FTC-23511/SolversScope/blob/main/tools/solverscope-mcp/README.md).
 
 ---
 

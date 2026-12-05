@@ -11,7 +11,7 @@
 --
 -- Raw downloads (extra): GitHub keeps a download_count for every file attached to a release, but a file's count is lost when
 -- that file is deleted or replaced. So once an hour the database itself (pg_cron + pg_net, nothing has to be left
--- running anywhere) asks GitHub for the releases of theBestJavaDev/SolversScope and saves each installer file's
+-- running anywhere) asks GitHub for the releases of FTC-23511/SolversScope and saves each installer file's
 -- count by its GitHub asset id. A replaced installer is a new asset id, so the old file's downloads stay in the
 -- total. One row per day in dl_daily keeps the history.
 --
@@ -30,7 +30,7 @@ create extension if not exists pg_cron;
 
 create table if not exists public.dl_config (
   id integer primary key default 1 check (id = 1),
-  repo text not null default 'theBestJavaDev/SolversScope',
+  repo text not null default 'FTC-23511/SolversScope',
   github_token text
 );
 insert into public.dl_config (id) values (1) on conflict (id) do nothing;

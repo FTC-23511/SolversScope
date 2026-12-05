@@ -4,11 +4,11 @@ sidebar_position: 1
 
 # 📦 Installation
 
-SolversScope is published by FTC Team 23511 Seattle Solvers on the project's [Releases page](https://github.com/theBestJavaDev/SolversScope/releases). Everything is inside the installer: the fields, the sim field with tipping HIVEs, the stock robots, joysticks, layouts and textures. Nothing else needs to be downloaded or set up.
+SolversScope is published by FTC Team 23511 Seattle Solvers on the project's [Releases page](https://github.com/FTC-23511/SolversScope/releases). Everything is inside the installer: the fields, the sim field with tipping HIVEs, the stock robots, joysticks, layouts and textures. Nothing else needs to be downloaded or set up.
 
 ## Mac (Apple Silicon)
 
-1. Download [`SolversScope-Mac.dmg`](https://github.com/theBestJavaDev/SolversScope/releases/latest/download/SolversScope-Mac.dmg).
+1. Download [`SolversScope-Mac.dmg`](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Mac.dmg).
 2. Open it and drag SolversScope to **Applications**.
 3. The first time, **right-click SolversScope and choose Open**. The app is not notarized, so a normal double-click is blocked.
 
@@ -16,7 +16,7 @@ Intel Macs are not supported by the published DMG.
 
 ## Windows (64-bit)
 
-1. Download [`SolversScope-Windows.exe`](https://github.com/theBestJavaDev/SolversScope/releases/latest/download/SolversScope-Windows.exe).
+1. Download [`SolversScope-Windows.exe`](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Windows.exe).
 2. Run it. If SmartScreen warns, click **More info**, then **Run anyway** (the installer is not code-signed).
 3. It installs for your user only and needs no administrator rights.
 

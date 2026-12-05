@@ -21,14 +21,14 @@ Every field, robot model, layout and texture is inside the installer. Open it an
 
 | Computer | File | First launch |
 | -------- | ---- | ------------ |
-| **Mac** (Apple Silicon) | [**Download SolversScope-Mac.dmg**](https://github.com/theBestJavaDev/SolversScope/releases/latest/download/SolversScope-Mac.dmg) | Drag SolversScope to **Applications**. The first time, **right-click it and choose Open** (it is not notarized). |
-| **Windows** (64-bit) | [**Download SolversScope-Windows.exe**](https://github.com/theBestJavaDev/SolversScope/releases/latest/download/SolversScope-Windows.exe) | Run it. If SmartScreen warns, click **More info**, then **Run anyway** (it is not code-signed). It installs for your user only; no admin rights needed. |
+| **Mac** (Apple Silicon) | [**Download SolversScope-Mac.dmg**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Mac.dmg) | Drag SolversScope to **Applications**. The first time, **right-click it and choose Open** (it is not notarized). |
+| **Windows** (64-bit) | [**Download SolversScope-Windows.exe**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Windows.exe) | Run it. If SmartScreen warns, click **More info**, then **Run anyway** (it is not code-signed). It installs for your user only; no admin rights needed. |
 
 You do not need a robot. Open a log file, or use Drive Sim.
 
 The installer includes the Seattle Solvers robot CAD. To use a different robot, choose **File → Import Robot CAD…** (see [`setup.md`](setup.md), part 3).
 
-All downloads, with release notes, are on the [Releases page](https://github.com/theBestJavaDev/SolversScope/releases). SolversScope does not check for updates by itself: download the newest installer from there. Linux installers are not published.
+All downloads, with release notes, are on the [Releases page](https://github.com/FTC-23511/SolversScope/releases). SolversScope does not check for updates by itself: download the newest installer from there. Linux installers are not published.
 
 Needs more than the install:
 - **Drive Sim multiplayer and the leaderboard:** an internet connection.

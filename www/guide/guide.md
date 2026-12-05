@@ -39,7 +39,7 @@ and then **exactly what to click**.
 **To change the code, run from source** (once per computer):
 
 1. Install **Node.js** (the LTS version from nodejs.org) and **Git**.
-2. Get the code (`git clone https://github.com/theBestJavaDev/SolversScope.git`), then in a terminal run
+2. Get the code (`git clone https://github.com/FTC-23511/SolversScope.git`), then in a terminal run
    `cd SolversScope` and `git checkout solversscope-sim`.
 3. Make sure `lite/static/bundledAssets` (the official fields, not in git) is in the folder; ask a teammate for a copy.
 4. In a terminal in that folder, run these three commands, one at a time:

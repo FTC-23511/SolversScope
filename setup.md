@@ -34,7 +34,7 @@ You do **not** need a robot to use SolversScope. You can use a log file or our r
 
 **Easiest: use the installer.** Every field, robot model and layout is already inside it.
 
-Download them from the [Releases page](https://github.com/theBestJavaDev/SolversScope/releases/latest).
+Download them from the [Releases page](https://github.com/FTC-23511/SolversScope/releases/latest).
 
 - **Mac (Apple Silicon):** open `SolversScope-Mac.dmg` and drag SolversScope to **Applications**. The first
   time, **right-click it and choose Open**.
@@ -44,7 +44,7 @@ Download them from the [Releases page](https://github.com/theBestJavaDev/Solvers
 **Node.js** and **Git** from the table above.
 
 ```bash
-git clone https://github.com/theBestJavaDev/SolversScope.git
+git clone https://github.com/FTC-23511/SolversScope.git
 cd SolversScope
 git checkout solversscope-sim
 npm install        # installs dependencies and copies the committed assets (takes a few minutes)

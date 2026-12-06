@@ -28,7 +28,7 @@ You do not need a robot. Open a log file, or use Drive Sim.
 
 The installer includes the Seattle Solvers robot CAD. To use a different robot, choose **File → Import Robot CAD…** (see [`setup.md`](setup.md), part 3).
 
-All downloads, with release notes, are on the [Releases page](https://github.com/FTC-23511/SolversScope/releases). SolversScope does not check for updates by itself: download the newest installer from there. Linux installers are not published.
+All downloads, with release notes, are on the [Releases page](https://github.com/FTC-23511/SolversScope/releases). SolversScope does not check for updates by itself: download the newest installer from there. Linux installers are now published, Vihaan ported SolversScope to Linux recently..
 
 Needs more than the install:
 - **Drive Sim multiplayer and the leaderboard:** an internet connection.

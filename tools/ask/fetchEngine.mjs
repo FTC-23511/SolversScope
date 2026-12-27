@@ -108,6 +108,8 @@ await Promise.all(
     const node = Buffer.from(await response.arrayBuffer());
     if (crypto.createHash("sha256").update(node).digest("hex") !== NODE.sha256) throw new Error("node.exe: wrong hash");
     fs.writeFileSync(path.join(folder, "node.exe"), node);
+    // Without one here, Node looks for it in the folders above, which the seal doesn't let it read, and stops
+    fs.writeFileSync(path.join(folder, "package.json"), '{ "type": "commonjs" }\n');
     console.log("askEngine/" + target + ": node " + NODE.version + " for the sealed process");
   })
 );

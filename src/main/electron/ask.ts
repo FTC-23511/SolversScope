@@ -136,8 +136,10 @@ function ensureProcess(): UtilityProcess {
   let args = [engineFolder(), modelPath()];
   if (process.platform === "win32") {
     // The model runs in a sealed Node outside the app, which this process starts. It can't read inside the app's archive,
-    // so the installer keeps a copy of askProcess.js next to the engine.
-    const sealedScript = app.isPackaged ? path.join(engineFolder(), "askProcess.js") : script;
+    // so the installer keeps a copy of askProcess.js next to the engine
+    // (from source, copy it there now: the installer already has it).
+    const sealedScript = path.join(engineFolder(), "askProcess.js");
+    if (!app.isPackaged) fs.copyFileSync(script, sealedScript);
     args = [engineFolder(), sealedScript, modelPath()];
     script = path.join(__dirname, "askSeal.js");
     for (const name of ["SystemRoot", "windir", "SystemDrive", "TEMP", "TMP", "LOCALAPPDATA"]) {

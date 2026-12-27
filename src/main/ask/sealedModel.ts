@@ -28,10 +28,10 @@ export function loadKoffi(engineFolder: string): any {
   return holder.exports;
 }
 
-function icacls(file: string, how: "/grant" | "/deny", who: string) {
+function icacls(file: string, ...how: string[]) {
   const program = path.join(process.env.SystemRoot ?? "C:\\Windows", "System32", "icacls.exe");
   try {
-    execFileSync(program, [file, how, who, "/q"], { windowsHide: true, stdio: "ignore" });
+    execFileSync(program, [file, ...how, "/q"], { windowsHide: true, stdio: "ignore" });
   } catch {
     // Under Program Files every container can read already; anywhere else the model's process fails to start
   }
@@ -42,8 +42,9 @@ export function prepareContainer(koffi: any, readable: [string, string][]): void
   registerContainer(koffi);
   const who = "*" + containerSid(koffi).text;
   for (const [file, rights] of readable) icacls(file, "/grant", who + ":" + rights);
-  // Its own folder, the one place it could have written to
-  icacls(containerFolder(), "/deny", who + ":(OI)(CI)(WD,AD,DC,DE)");
+  // Its own folder, the one place it could have written to: the permissions Windows gave it there are taken away
+  icacls(containerFolder(), "/inheritance:d", "/t");
+  icacls(containerFolder(), "/remove", who, "/t");
 }
 
 /**

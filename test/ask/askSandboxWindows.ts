@@ -302,10 +302,12 @@ async function main() {
 
   // Exactly as the app uses it: askSeal's relay around the built askProcess.js
   const messages: FromModel[] = [];
+  const shipped = path.join(engineFolder, "askProcess.js");
+  fs.copyFileSync("bundles/askProcess.js", shipped);
   const text = await new Promise<string>((resolve) => {
     const relay = startModel(
       engineFolder,
-      path.resolve("bundles/askProcess.js"),
+      shipped,
       model,
       (message) => {
         messages.push(message);

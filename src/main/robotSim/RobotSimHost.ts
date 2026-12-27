@@ -275,6 +275,8 @@ export class RobotSimHost {
       }
       this.classpath = gradle.out
         .split(/\r?\n/)
+        // Windows can put other text in front of the first line
+        .map((line) => line.slice(Math.max(0, line.indexOf("SSCP "))))
         .filter((line) => line.startsWith("SSCP ") && line !== "SSCP DONE")
         .map((line) => decodeURIComponent(line.slice(5).replace(/\+/g, " ")));
       this.runtime = await this.compileRuntime(java, run);

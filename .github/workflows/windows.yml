@@ -20,6 +20,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
+      - run: node getLicenses.mjs
       - run: node tools/ask/fetchEngine.mjs
       - name: Copy Microsoft's C++ runtime (shipped with the installer)
         shell: pwsh
@@ -43,10 +44,11 @@ jobs:
       - name: Get the model (Google's own file, the one SolversScope accepts)
         if: steps.model.outputs.cache-hit != 'true'
         shell: bash
+        timeout-minutes: 8
         run: |
-          mkdir -p model
-          curl -sSfL -o model/gemma-4-e2b.gguf \
-            https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf/resolve/675cff42a74c774d6cb76f76d8eacb49b48c9b93/gemma-4-E2B_q4_0-it.gguf
+          pip install -q "huggingface_hub>=0.32" hf_xet
+          python -c "from huggingface_hub import hf_hub_download; hf_hub_download('google/gemma-4-E2B-it-qat-q4_0-gguf', 'gemma-4-E2B_q4_0-it.gguf', revision='675cff42a74c774d6cb76f76d8eacb49b48c9b93', local_dir='model')"
+          mv model/gemma-4-E2B_q4_0-it.gguf model/gemma-4-e2b.gguf
           echo "fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634  model/gemma-4-e2b.gguf" | sha256sum -c
       - run: npm run compile
       - name: Seal, with the Windows firewall on
@@ -70,6 +72,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
+      - run: node getLicenses.mjs
       - run: npm run compile
       - run: npm run test:ask
       - if: always()
@@ -90,6 +93,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm ci --ignore-scripts
+      - run: node getLicenses.mjs
       - name: Get FIRST's robot project and turn on one of its sample OpModes
         shell: bash
         run: |
@@ -100,4 +104,4 @@ jobs:
       - name: Build and drive it
         shell: bash
         run: |
-          npm run test:robotsim -- "$GITHUB_WORKSPACE/../robot" "Basic: Omni Linear OpMode"
+          npm run test:robotsim -- "$GITHUB_WORKSPACE/../robot" BasicOmniOpMode_Linear

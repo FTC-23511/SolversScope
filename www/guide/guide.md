@@ -419,9 +419,6 @@ help with code, FTC rules ("How many points is a HIVE tip worth?"), the open log
   the rule up in the current manual before you rely on it.
 - **Add official manual…** lets Ask search FIRST's exact words too. Get the Competition Manual PDF from FIRST,
   press the button and choose the file. It stays on your computer. Do it again after a Team Update.
-- **General facts:** for questions about history, science, places, people and so on, Ask first looks in an offline Wikipedia
-  that comes with SolversScope: about half of each of Wikipedia's top articles, without the ones that aren't suitable for school.
-  **It read** lists the articles. It is a copy from December 2026, so it doesn't know anything newer.
 - **School-appropriate:** Ask turns down inappropriate questions and removes inappropriate answers. Homework is fine. The
   filter can make mistakes: if it stops a normal question, ask it another way. Nothing it stops is saved or reported.
 - **Click a time** in an answer to jump there on the timeline.

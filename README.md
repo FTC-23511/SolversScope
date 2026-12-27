@@ -22,10 +22,10 @@ Every field, robot model, layout and texture is inside the installer. Open it an
 
 | Computer | File | First launch |
 | -------- | ---- | ------------ |
-| **Mac** (Apple Silicon) | [**SolversScope-Mac.dmg**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Mac.dmg) and [**SolversScope-Mac.002.dmgpart**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Mac.002.dmgpart) | Put both in the same folder, open the `.dmg` and drag SolversScope to **Applications**. The first time, **right-click it and choose Open** (it is not notarized). |
-| **Windows** (64-bit) | [**SolversScope-Windows.exe**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Windows.exe), [**model part 1**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Windows-model.part1) and [**model part 2**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Windows-model.part2) | Put all three in the same folder and run the `.exe`. If SmartScreen warns, click **More info**, then **Run anyway** (it is not code-signed). It installs for your user only; no admin rights needed. |
+| **Mac** (Apple Silicon: M1 or newer, macOS 13 or newer; not Intel Macs) | [**SolversScope-Mac.dmg**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Mac.dmg) | Open the `.dmg` and drag SolversScope to **Applications**. The first time, macOS blocks it because it is not notarized: double-click it and close the warning, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. |
+| **Windows** (64-bit) | [**SolversScope-Windows.exe**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Windows.exe) | Run the `.exe`. If SmartScreen warns, click **More info**, then **Run anyway** (it is not code-signed). It installs for your user only; no admin rights needed. |
 
-The extra files carry the 3.3 GB model for the **Ask** tab (GitHub limits each file to 2 GB). After installing you can delete the downloads.
+The **Ask** tab also needs a 3.3 GB model file that is not in the current download, so Ask won't answer yet. Everything else works without it.
 
 You do not need a robot. Open a log file, or drive in Drive Competition.
 

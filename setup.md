@@ -36,9 +36,9 @@ You do **not** need a robot to use SolversScope. You can use a log file or our r
 
 Download them from the [Releases page](https://github.com/FTC-23511/SolversScope/releases/latest).
 
-- **Mac (Apple Silicon):** download `SolversScope-Mac.dmg` **and** `SolversScope-Mac.002.dmgpart` into one folder, open the `.dmg` and drag SolversScope to **Applications**. The first
-  time, **right-click it and choose Open**.
-- **Windows:** download `SolversScope-Windows.exe` and both `SolversScope-Windows-model` files into one folder, then run the `.exe`. If SmartScreen warns, click **More info**, then **Run anyway**.
+- **Mac (Apple Silicon: M1 or newer, not Intel):** download `SolversScope-Mac.dmg`, open it and drag SolversScope to **Applications**. The first
+  time, macOS blocks it: double-click it and close the warning, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+- **Windows:** download `SolversScope-Windows.exe` and run it. If SmartScreen warns, click **More info**, then **Run anyway**.
 
 **To change the code, run from source instead.** Do this once per computer, one command at a time. It also needs
 **Node.js** and **Git** from the table above.
@@ -46,7 +46,6 @@ Download them from the [Releases page](https://github.com/FTC-23511/SolversScope
 ```bash
 git clone https://github.com/FTC-23511/SolversScope.git
 cd SolversScope
-git checkout solversscope-sim
 npm install        # installs dependencies and copies the committed assets (takes a few minutes)
 npm run compile    # builds the app
 npm start          # opens SolversScope

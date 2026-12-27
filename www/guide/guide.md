@@ -32,15 +32,15 @@ and then **exactly what to click**.
 
 **Easiest: the installer.** Everything is inside it, nothing to set up.
 
-- **Mac (Apple Silicon):** download `SolversScope-Mac.dmg` **and** `SolversScope-Mac.002.dmgpart` into the same folder, open the `.dmg`, drag SolversScope to **Applications**, then the first time right-click it and
-  choose **Open**.
+- **Mac (Apple Silicon):** download `SolversScope-Mac.dmg` **and** `SolversScope-Mac.002.dmgpart` into the same folder, open the `.dmg`, drag SolversScope to **Applications**, then the first time macOS blocks it:
+  double-click it and close the warning, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
 - **Windows:** download `SolversScope-Windows.exe` and both `SolversScope-Windows-model` files into the same folder, then run the `.exe`. If SmartScreen warns, click **More info**, then **Run anyway**.
 
 **To change the code, run from source** (once per computer):
 
 1. Install **Node.js** (the LTS version from nodejs.org) and **Git**.
 2. Get the code (`git clone https://github.com/FTC-23511/SolversScope.git`), then in a terminal run
-   `cd SolversScope` and `git checkout solversscope-sim`.
+   `cd SolversScope`.
 3. Make sure `lite/static/bundledAssets` (the official fields, not in git) is in the folder; ask a teammate for a copy.
 4. In a terminal in that folder, run these three commands, one at a time:
    - `npm install` (installs what it needs)

@@ -22,6 +22,7 @@ import path from "path";
 import { PNG } from "pngjs";
 import { frameCount, frameTime, subframeTimes } from "../../shared/cinematic/Timing";
 import NamedMessage from "../../shared/NamedMessage";
+import { APP_VERSION } from "./ElectronConstants";
 
 export type Deps = {
   getHubWindow: () => BrowserWindow | null;
@@ -282,7 +283,7 @@ export namespace CinematicMain {
       chrome: process.versions.chrome,
       node: process.versions.node,
       platform: `${process.platform}-${process.arch}`,
-      appVersion: app.getVersion()
+      appVersion: APP_VERSION
     };
   }
 

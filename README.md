@@ -81,14 +81,15 @@ pieces (`hdiutil segment -segmentSize 1900m -o SolversScope-Mac <the dmg>`) and 
 `split -b 1900m` pieces named `SolversScope-Windows-model.part1` / `.part2`.
 
 Before publishing, upload the files to a draft release and run the **Installer check** action with the release's id. It installs
-SolversScope on a Windows machine, opens every tab and asks Ask a question.
+SolversScope on a Windows machine, opens every tab and asks Ask two questions. To also check that it updates itself, add both files of a test update
+(`UPDATE_VERSION=<higher version> npm run update:pack`) to the draft, and delete them again before publishing.
 
 ### Automatic updates
 
 Installed copies (Mac and Windows) update their own code. SolversScope looks for a newer version when it opens and every
 hour, downloads it in the background (a few MB), and runs it the next time it opens. Users can't turn this off; all they
 see is "SolversScope was updated to version …". If a version can't start on a computer, that computer goes back to the last one
-that worked. The first version with this is the one after 1.2.3, so everyone on 1.2.3 or older has to install once more by hand.
+that worked. This started with 1.3.0: anyone on 1.2.3 or older has to install once more by hand.
 
 To send an update to everyone:
 

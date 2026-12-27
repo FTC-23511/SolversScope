@@ -15,7 +15,7 @@ permissions:
 jobs:
   installer:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -27,7 +27,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ inputs.release_id }}
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE" --jq '.assets[] | select(.name | startswith("SolversScope-Windows")) | "\(.id) \(.name)"' | tr -d '\r' |
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE" --jq '.assets[] | select(.name | startswith("SolversScope-Windows") or startswith("SolversScope-Update")) | "\(.id) \(.name)"' | tr -d '\r' |
             while read -r id name; do
               curl -sSfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" \
                 -o "$name" "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/assets/$id"
@@ -42,7 +42,7 @@ jobs:
           if ($hash -ne "abae06748c66506e7fd11c45aeedc4874c1fcac85770bad472f7f63025c36e55") { throw "wrong model: $hash" }
           "model joined correctly"
           $app = "$env:LOCALAPPDATA\Programs\solversscope"
-          foreach ($file in "SolversScope.exe", "resources\askEngine\node.exe", "resources\askEngine\askProcess.js", "resources\askEngine\package.json", "resources\askEngine\msvcp140.dll") {
+          foreach ($file in "SolversScope.exe", "resources\askEngine\node.exe", "resources\askEngine\askProcess.js", "resources\askEngine\package.json", "resources\askEngine\msvcp140.dll", "resources\askEngine\wikipedia.db") {
             if (!(Test-Path "$app\$file")) { throw "missing $file in $(Get-ChildItem $env:LOCALAPPDATA\Programs)" }
           }
           # Already counted, so this machine doesn't add a user (installCount.ts)
@@ -52,11 +52,22 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "the installed app has a problem (see above)" }
           if (!(Get-Process SolversScope -ErrorAction SilentlyContinue)) { throw "the app did not stay open" }
           Stop-Process -Name SolversScope -Force
+          # With a packed test update in the draft: the app must download it, switch to it, and still work
+          if (Test-Path SolversScope-Update.json) {
+            Start-Sleep 3
+            node tools/checkUpdate.mjs "$app\SolversScope.exe" . "$env:APPDATA\SolversScope" 9382
+            if ($LASTEXITCODE -ne 0) { throw "the app did not update itself" }
+            node tools/checkInstalledApp.mjs 9382 updated.png
+            if ($LASTEXITCODE -ne 0) { throw "the updated app has a problem (see above)" }
+            Stop-Process -Name SolversScope -Force
+          }
       - name: Keep the screenshot
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: installed-app
-          path: installed.png
+          path: |
+            installed.png
+            updated.png
           if-no-files-found: ignore
           retention-days: 3

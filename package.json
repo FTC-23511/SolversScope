@@ -1,7 +1,7 @@
 {
   "name": "solversscope",
   "productName": "SolversScope",
-  "version": "1.0.1",
+  "version": "1.2.0",
   "description": "Robot telemetry application",
   "author": {
     "name": "FTC Team 23511 Seattle Solvers",
@@ -111,7 +111,7 @@
   },
   "build": {
     "appId": "org.seattlesolvers.solverscope",
-    "copyright": "Copyright \u00a9 2021-2026 FTC Team 23511 Seattle Solvers",
+    "copyright": "Copyright © 2021-2026 FTC Team 23511 Seattle Solvers",
     "npmRebuild": false,
     "publish": [],
     "electronFuses": {

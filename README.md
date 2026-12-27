@@ -29,7 +29,7 @@ You do not need a robot. Open a log file, or drive in Drive Competition.
 
 The installer includes the Seattle Solvers robot CAD. To use a different robot, choose **File → Import Robot CAD…** (see [`setup.md`](setup.md), part 3).
 
-All downloads, with release notes, are on the [Releases page](https://github.com/FTC-23511/SolversScope/releases). SolversScope does not check for updates by itself: download the newest installer from there. Linux installers are now published, Vihaan ported SolversScope to Linux recently..
+All downloads, with release notes, are on the [Releases page](https://github.com/FTC-23511/SolversScope/releases). SolversScope does not check for updates by itself: download the newest installer from there. For **Linux**, Vihaan ported SolversScope: get [the v1.1.0 AppImage](https://github.com/FTC-23511/SolversScope/releases/download/v1.1.0/SolversScope-Linux.AppImage) (it is older than the current Mac and Windows installers).
 
 Needs more than the install:
 - **Drive Competition multiplayer and the leaderboard:** an internet connection.
@@ -44,6 +44,7 @@ Needs **Node.js** (LTS) and **Git**.
 
 ```bash
 npm install          # also copies the committed assets into lite/static/bundledAssets
+npm run ask:engine   # the libraries the Ask tab runs its model with
 npm run compile      # builds the app (Rolldown)
 npm start            # opens SolversScope in development mode
 ```
@@ -60,6 +61,9 @@ Build on a computer where `lite/static/bundledAssets/` is full. The build stops 
 npx electron-builder build --mac dmg --arm64      # Mac DMG (Apple Silicon); signed ad hoc so it launches
 npx electron-builder build --win nsis --x64       # Windows installer; on a Mac this needs Rosetta
 ```
+
+The Windows installer also needs Microsoft's C++ runtime in `askEngine/win-x64-runtime/` (`msvcp140.dll`, `vcruntime140.dll`,
+`vcruntime140_1.dll` from Visual Studio's `VC\Redist` folder; the **Windows checks** action on GitHub saves them as a download).
 
 Installers are written to `dist/`. Do not publish them publicly: they contain FIRST's field CAD.
 

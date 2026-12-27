@@ -250,8 +250,14 @@ SolversScope watches). Per-computer setup:
     The model isn't fine-tuned either: that would need outside tools and downloads, which the user turned down.
   - `src/main/ask/askProcess.ts` (utilityProcess) + `AskEngine.ts`: calls llama.cpp's C API through koffi. Before the model is read, `lockDown` (macOS `sandbox_init`) refuses the
     whole process everything except: reading the engine, the model and macOS's own libraries, and the graphics chip. No network (localhost too), programs, other apps, clipboard, keychain,
-    file writes or user files, and it can't be undone. **No lock, no model:** the engine refuses to run where it can't be locked, so Ask is Mac only (Windows and Linux say why). Never add an
-    exception; Windows needs a real equivalent (an AppContainer with no network capability), tested on a Windows PC, first.
+    file writes or user files, and it can't be undone. **No lock, no model:** the engine refuses to run where it can't be locked (Linux says why). Never add an
+    exception.
+  - **Windows seal** (`src/main/ask/windowsSeal.ts`): a running process can't lock itself, so `askSeal.ts` (utilityProcess) starts the same `askProcess.js`
+    in a shipped `node.exe` born inside an AppContainer with no capabilities (no network, no user files), with child processes refused and a one-process
+    job with every UI limit (clipboard, desktop). It talks only through its stdin/stdout pipes. `lockDown` refuses unless the token says it is in such a
+    container. `sealedModel.ts` grants the container read access to the engine folder and the model, and restarts on the processor alone if the graphics
+    driver ends the process before any answer. `npm run test:ask-sandbox-windows -- <engine folder> <model.gguf>` tries the ways out; run it (GitHub
+    Actions → **Windows checks**, or push to `windows-test`) after touching the seal, Electron's version, Node's version or the engine.
     `npm run test:ask-sandbox -- <engine folder> <model.gguf>` tries about 27 ways out, each also run unlocked to prove the attempt itself works. Run it after touching the lock,
     Electron or the engine. A locked process can't open its output file, so test scripts print once before creating the engine.
   - FTC library (`src/hub/ask/library.ts`, lookup `search_ftc`): `www/ask/library.json` (committed) is built by `npm run ask:library -- <ftcdocs clone> <FtcRobotController clone> <gamemanual0/gm0 clone> <frc-docs clone>`
@@ -264,7 +270,8 @@ SolversScope watches). Per-computer setup:
     the search, so write them the way a student would ask. `npm run ask:questions -- <engine> <model>` has the model write everyday questions for each of our sections
     (`tools/ask/library/questions.json`, by hash of the text, so only changed ones are redone, about 4 s each); the search matches against them. Order: ask:library, ask:questions, ask:library.
     `test/ask/exam.json` holds questions with answers: tune on "tune" only, keep "final" for the last check. Answers that claim "no rule" get a warning added (`NO_RULE`).
-  - Engine files: `npm run ask:engine` fills `askEngine/<os>-<arch>` (gitignored, required by the build check) from hash-pinned npm packages, leaving out
+  - Engine files: `npm run ask:engine` fills `askEngine/<os>-<arch>` (gitignored, required by the build check) from hash-pinned npm packages (plus Windows'
+    `node.exe` from nodejs.org; Microsoft's C++ runtime DLLs go by hand in `askEngine/win-x64-runtime`, see README), leaving out
     `llama-common` (it has downloaders) and refusing any library with networking code. The structs in `AskEngine.ts` must match that llama.cpp version's `llama.h`.
   - Tests: `npm run compile && npm run test:ask` (lookups, prompt safety, shipped process has no network code) and
     `npm run test:ask-model -- askEngine/mac-arm64 <model.gguf> <sim log.rlog>` (real questions with answers worked out from the log; run it after changing prompts or lookups).

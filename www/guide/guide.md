@@ -423,10 +423,10 @@ help with code, FTC rules ("How many points is a HIVE tip worth?"), the open log
 - General answers come from what the model learned in training, so it doesn't know recent news, and facts can be wrong.
 - It runs on your computer and can only read the open log, this guide and the FTC library. It can't open files, change anything or use the
   internet.
-- **It is sealed off.** macOS blocks the model from the internet, your files, other apps and the clipboard before it starts. It
-  sees only your question and what SolversScope looks up for it.
-- It needs a Mac with an Apple chip and 8 GB of memory or more (16 GB is better). It doesn't run on Windows yet, because
-  SolversScope can't seal it off there.
+- **It is sealed off.** macOS or Windows blocks the model from the internet, your files, other apps and the clipboard before
+  it reads anything. It sees only your question and what SolversScope looks up for it.
+- It needs a Mac with an Apple chip or a 64-bit Windows PC, with 8 GB of memory or more (16 GB is better). On Windows it
+  uses the graphics card when it can, and the processor (slower) when it can't.
 
 <a id="report"></a>
 

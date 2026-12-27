@@ -390,7 +390,7 @@ Solvers sim (5A), this is already set up for you. For your own code or logs:
 | Robot is in the wrong place or mirrored     | Check the pose field, its units, and the coordinate system (part 6).                                         |
 | Nothing happens when you press play         | Click the timeline first, or make sure a log is open (**File → Open Log(s)…**).                              |
 | HIVEs do not tip                            | Installer: reinstall it. Source: check that `lite/static/bundledAssets` has the HIVE models (part 4).        |
-| Ask says the model is missing (Windows)     | Put both `SolversScope-Windows-model` files next to the installer and run it again.                          |
+| Ask says the model is missing (Windows)     | In Ask, press **Choose the model file…** and choose either `SolversScope-Windows-model` file (keep both in one folder). |
 | Ask says "The model stopped" (Windows)      | Versions 1.2.0 and 1.2.1 have a bug: install 1.2.2 or newer. Otherwise close some programs and ask again.    |
 | `simAuto` does not open the log             | Open SolversScope **first**, then run `simAuto` again, or open the `.rlog` by hand.                          |
 | A field shows "No run here yet"             | Press **Choose run…** under that field and pick a log.                                                       |

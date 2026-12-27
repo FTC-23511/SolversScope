@@ -10,6 +10,8 @@
  * koffi, which lets JavaScript call them. Left out on purpose: llama-common and llama-addon, which contain model
  * downloaders for Hugging Face and Docker. llama.cpp's own Mac download isn't used because it needs ggml-rpc, which opens
  * sockets. Every library kept is searched for networking code, and the script stops if it finds any.
+ * Windows also gets node.exe (nodejs.org, pinned): the sealed process the model runs in there is a plain Node, because
+ * Windows can only seal a process as it starts. It can use the network like any Node; the seal is what stops it.
  * Updating: change the versions + hashes, then compare llama.h with the structs in src/main/ask/AskEngine.ts.
  */
 
@@ -45,6 +47,10 @@ const TARGETS = {
       "bQum9wgEKRQKlMSRdbt2AMFO14SJLgOqKiJUdoQLwQXu1Qx9nbj8lAVezayDk68ZbSSI+CyXLQYp0PD2OI06yg=="
     ]
   ]
+};
+const NODE = {
+  version: "24.24.0",
+  sha256: "48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e"
 };
 const KEEP = /^((lib)?ggml.*|(lib)?llama\.[a-z]+\.v.*)\.(dll|dylib|so)$|^koffi\.node$/;
 /** Names a library must have in it to use the network. */
@@ -96,5 +102,12 @@ await Promise.all(
     fs.mkdirSync(folder, { recursive: true });
     files.forEach((contents, base) => fs.writeFileSync(path.join(folder, base), contents, { mode: 0o755 }));
     console.log("askEngine/" + target + ": " + files.size + " files, no networking code");
+    if (target !== "win-x64") return;
+    const response = await fetch("https://nodejs.org/dist/v" + NODE.version + "/win-x64/node.exe");
+    if (!response.ok) throw new Error("node.exe: " + response.status);
+    const node = Buffer.from(await response.arrayBuffer());
+    if (crypto.createHash("sha256").update(node).digest("hex") !== NODE.sha256) throw new Error("node.exe: wrong hash");
+    fs.writeFileSync(path.join(folder, "node.exe"), node);
+    console.log("askEngine/" + target + ": node " + NODE.version + " for the sealed process");
   })
 );

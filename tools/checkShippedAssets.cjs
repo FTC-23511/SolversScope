@@ -16,10 +16,22 @@ const REQUIRED = [
 
 exports.default = async function (context) {
   const root = path.join(__dirname, "..");
-  // The Ask tab's engine: only Macs get it, because only there can its process be sealed off (AskEngine.lockDown)
-  const target = { "darwin-3": "mac-arm64" }[context.electronPlatformName + "-" + context.arch];
-  if (target !== undefined && !fs.existsSync(path.join(root, "askEngine", target, "koffi.node"))) {
-    throw new Error("Installer would be missing the Ask engine. Run `npm run ask:engine` and build again.");
+  // The Ask tab's engine: only where its process can be sealed off (Apple chip Macs and Windows)
+  const engine = {
+    "darwin-3": ["mac-arm64/koffi.node"],
+    "win32-1": [
+      "win-x64/koffi.node",
+      "win-x64/node.exe",
+      // Microsoft's C++ runtime, which a new PC may not have (copied from Visual Studio's redist folder)
+      "win-x64-runtime/msvcp140.dll",
+      "win-x64-runtime/vcruntime140.dll",
+      "win-x64-runtime/vcruntime140_1.dll"
+    ]
+  }[context.electronPlatformName + "-" + context.arch];
+  for (const file of engine ?? []) {
+    if (!fs.existsSync(path.join(root, "askEngine", file))) {
+      throw new Error("Installer would be missing askEngine/" + file + ". Run `npm run ask:engine` (see setup.md).");
+    }
   }
   const missing = REQUIRED.filter((name) => {
     const p = name.includes("/") ? path.join(root, name) : path.join(root, "lite", "static", "bundledAssets", name);

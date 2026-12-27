@@ -1,0 +1,102 @@
+# Checks SolversScope on a real Windows machine: the Ask model's seal, the test suites and the Drive Sim.
+# Runs by hand (Actions tab) or on a push to the windows-test branch.
+name: Windows checks
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [windows-test]
+
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: node tools/ask/fetchEngine.mjs
+      - name: Copy Microsoft's C++ runtime (shipped with the installer)
+        shell: pwsh
+        run: |
+          $crt = Get-ChildItem "C:\Program Files\Microsoft Visual Studio\*\*\VC\Redist\MSVC\*\x64\Microsoft.VC14*.CRT" |
+            Sort-Object FullName | Select-Object -Last 1
+          New-Item -ItemType Directory -Force askEngine\win-x64-runtime | Out-Null
+          foreach ($name in "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll") {
+            Copy-Item (Join-Path $crt $name) askEngine\win-x64-runtime
+          }
+          Copy-Item askEngine\win-x64-runtime\* askEngine\win-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-x64-runtime
+          path: askEngine/win-x64-runtime
+      - uses: actions/cache@v4
+        id: model
+        with:
+          path: model
+          key: gemma-fa401b55
+      - name: Get the model (Google's own file, the one SolversScope accepts)
+        if: steps.model.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          mkdir -p model
+          curl -sSfL -o model/gemma-4-e2b.gguf \
+            https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf/resolve/675cff42a74c774d6cb76f76d8eacb49b48c9b93/gemma-4-E2B_q4_0-it.gguf
+          echo "fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634  model/gemma-4-e2b.gguf" | sha256sum -c
+      - run: npm run compile
+      - name: Seal, with the Windows firewall on
+        shell: pwsh
+        run: |
+          Set-NetFirewallProfile -All -Enabled True
+          npm run test:ask-sandbox-windows -- "$PWD\askEngine\win-x64" "$PWD\model\gemma-4-e2b.gguf"
+      - name: Seal, with the Windows firewall off
+        if: always()
+        shell: pwsh
+        run: |
+          Set-NetFirewallProfile -All -Enabled False
+          npm run test:ask-sandbox-windows -- "$PWD\askEngine\win-x64" "$PWD\model\gemma-4-e2b.gguf"
+
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run compile
+      - run: npm run test:ask
+      - if: always()
+        run: npm run test:sim
+      - if: always()
+        run: npm run test:cad
+
+  drive-sim:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci --ignore-scripts
+      - name: Get FIRST's robot project and turn on one of its sample OpModes
+        shell: bash
+        run: |
+          git clone --depth 1 https://github.com/FIRST-Tech-Challenge/FtcRobotController.git ../robot
+          sed '/@Disabled/d; s/front_left_drive/FL/; s/back_left_drive/BL/; s/front_right_drive/FR/; s/back_right_drive/BR/; s/package org.firstinspires.ftc.robotcontroller.external.samples;/package org.firstinspires.ftc.teamcode;/' \
+            ../robot/FtcRobotController/src/main/java/org/firstinspires/ftc/robotcontroller/external/samples/BasicOmniOpMode_Linear.java \
+            > ../robot/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BasicOmniOpMode_Linear.java
+      - name: Build and drive it
+        shell: bash
+        run: npm run test:robotsim -- "$GITHUB_WORKSPACE/../robot" "Basic: Omni Linear OpMode"

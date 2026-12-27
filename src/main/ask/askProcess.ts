@@ -5,8 +5,9 @@
 // at the root directory of this project.
 
 /**
- * The Ask tab's model process (an Electron utilityProcess): prompts in, text out, one at a time. Keep its imports to fs
- * and path: test/ask/askTests.ts checks that the built file can't reach the network or start programs.
+ * The Ask tab's model process: prompts in, text out, one at a time. On a Mac it is an Electron utilityProcess; on Windows a
+ * sealed Node that sealedModel.ts talks to through its input and output. Keep its imports to fs and path:
+ * test/ask/askTests.ts checks that the built file can't reach the network or start programs.
  */
 
 import { ASK_CONTEXT } from "../../shared/ask";
@@ -21,15 +22,18 @@ export type FromModel =
   | { t: "done"; key: string; text: string; reason: "stop" | "length" | "cancelled" }
   | { t: "failed"; key: string; error: string };
 
-const [engineFolder, modelPath] = process.argv.slice(2);
-const send = (message: FromModel) => process.parentPort.postMessage(message);
+const [engineFolder, modelPath, option] = process.argv.slice(2);
+const parent = process.parentPort as typeof process.parentPort | undefined;
+const send = (message: FromModel) => {
+  if (parent !== undefined) parent.postMessage(message);
+  else process.stdout.write("\u0001" + JSON.stringify(message) + "\n");
+};
 
 let engine: AskEngine | null = null;
 let queue: Promise<void> = Promise.resolve();
 const stopped = new Set<string>();
 
-process.parentPort.on("message", (event) => {
-  const message = event.data as ToModel;
+function receive(message: ToModel) {
   if (message.t === "stop") {
     stopped.add(message.key);
     return;
@@ -42,7 +46,7 @@ process.parentPort.on("message", (event) => {
   const { key, prompt, maxTokens } = message;
   queue = queue.then(async () => {
     try {
-      if (engine === null) engine = new AskEngine(engineFolder, modelPath, ASK_CONTEXT);
+      if (engine === null) engine = new AskEngine(engineFolder, modelPath, ASK_CONTEXT, option === "--cpu");
       const result = await engine.generate(
         prompt,
         maxTokens,
@@ -55,4 +59,18 @@ process.parentPort.on("message", (event) => {
     }
     stopped.delete(key);
   });
-});
+}
+
+if (parent !== undefined) {
+  parent.on("message", (event) => receive(event.data as ToModel));
+} else {
+  let pending = "";
+  process.stdin.setEncoding("utf-8");
+  process.stdin.on("data", (data) => {
+    const lines = (pending + data).split("\n");
+    pending = lines.pop() ?? "";
+    for (const line of lines) receive(JSON.parse(line) as ToModel);
+  });
+  // The app closed or ended this window's chats: nothing is left to do
+  process.stdin.on("end", () => process.exit(0));
+}

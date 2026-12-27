@@ -51,18 +51,18 @@ function sizeOf(file: string): number {
 }
 
 function currentState(error?: string): AskState {
-  // The model only runs where macOS keeps it locked in (AskEngine.lockDown)
-  if (process.platform !== "darwin") {
+  // The model only runs where it can be sealed in: macOS (AskEngine.lockDown) and Windows (ask/windowsSeal.ts)
+  if (process.platform !== "darwin" && process.platform !== "win32") {
     return {
       s: "unsupported",
-      why: "Ask only runs on Macs with Apple chips for now. SolversScope can't yet seal the AI model off from the rest of this computer, so it doesn't start it."
+      why: "Ask only runs on Macs with Apple chips and on Windows. SolversScope can't seal the AI model off from the rest of this computer, so it doesn't start it."
     };
   }
   if (!fs.existsSync(path.join(engineFolder(), "koffi.node"))) {
     return {
       s: "unsupported",
       why: app.isPackaged
-        ? "Ask only runs on Macs with Apple chips."
+        ? "Ask only runs on Macs with Apple chips and on Windows."
         : "The engine isn't here yet. Run: npm run ask:engine"
     };
   }
@@ -132,7 +132,20 @@ function ensureProcess(): UtilityProcess {
     const value = process.env[name];
     if (value !== undefined) env[name] = value;
   }
-  const started = utilityProcess.fork(path.join(__dirname, "askProcess.js"), [engineFolder(), modelPath()], {
+  let script = path.join(__dirname, "askProcess.js");
+  let args = [engineFolder(), modelPath()];
+  if (process.platform === "win32") {
+    // The model runs in a sealed Node outside the app, which this process starts. It can't read inside the app's archive,
+    // so the installer keeps a copy of askProcess.js next to the engine.
+    const sealedScript = app.isPackaged ? path.join(engineFolder(), "askProcess.js") : script;
+    args = [engineFolder(), sealedScript, modelPath()];
+    script = path.join(__dirname, "askSeal.js");
+    for (const name of ["SystemRoot", "windir", "SystemDrive", "TEMP", "TMP", "LOCALAPPDATA"]) {
+      const value = process.env[name];
+      if (value !== undefined) env[name] = value;
+    }
+  }
+  const started = utilityProcess.fork(script, args, {
     serviceName: "SolversScope Ask",
     env,
     stdio: "ignore"

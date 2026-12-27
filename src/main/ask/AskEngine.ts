@@ -13,6 +13,7 @@
 
 import fs from "fs";
 import path from "path";
+import { isSealed } from "./windowsSeal";
 
 /** Matches llama.h of the llama.cpp release named in tools/ask/fetchEngine.mjs (v1.0.0). Check both when updating it. */
 const MODEL_PARAMS = {
@@ -107,6 +108,8 @@ export interface GenerateResult {
  * test/ask/askSandbox.ts tries to break out.
  */
 function lockDown(koffi: Native, readable: string[]): boolean {
+  // Windows can't lock a running process: it was started inside the seal (windowsSeal.ts), which this checks
+  if (process.platform === "win32") return isSealed(koffi);
   if (process.platform !== "darwin") return false;
   const quote = (p: string) => JSON.stringify(fs.realpathSync(p).replace(/^\/System\/Volumes\/Data(?=\/)/, ""));
   const profile = [
@@ -135,7 +138,7 @@ function lockDown(koffi: Native, readable: string[]): boolean {
 }
 
 export default class AskEngine {
-  /** Whether the operating system itself is blocking network, programs and files (macOS). */
+  /** Whether the operating system itself is blocking network, programs and files. */
   readonly locked: boolean;
   private fn: { [name: string]: NativeFn } = {};
   private vocab: unknown;
@@ -148,7 +151,8 @@ export default class AskEngine {
   constructor(
     engineFolder: string,
     modelPath: string,
-    private contextTokens: number
+    private contextTokens: number,
+    onlyProcessor = false
   ) {
     // Without this, llama.cpp's crash handler would start a debugger
     process.env.GGML_NO_BACKTRACE = "1";
@@ -208,7 +212,7 @@ export default class AskEngine {
 
     const model = f.llama_model_load_from_file(modelPath, {
       ...f.llama_model_default_params(),
-      n_gpu_layers: -1
+      n_gpu_layers: onlyProcessor ? 0 : -1
     });
     if (model === null) throw new Error("The model file couldn't be read. Remove it and set up Ask again.");
     this.vocab = f.llama_model_get_vocab(model);

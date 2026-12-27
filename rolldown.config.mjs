@@ -121,7 +121,8 @@ export default (cliArgs) => {
             "path",
             "readline"
           ]),
-          bundle(["main/ask/askProcess.ts"], true, ["fs", "path"])
+          bundle(["main/ask/askProcess.ts"], true, ["fs", "path"]),
+          bundle(["main/ask/askSeal.ts"], true, ["child_process", "fs", "path"])
         ]),
 
     // App bundles

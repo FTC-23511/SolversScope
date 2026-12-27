@@ -39,7 +39,8 @@
     "docs:build-embed": "cd docs && npm run build-embed && cd ..",
     "docs:clear": "cd docs && npm run clear && cd ..",
     "docs:serve": "cd docs && npm run serve && cd ..",
-    "postinstall": "cd docs && npm install && cd .. && node getLicenses.mjs && node tesseractLangDownload.mjs && node bundleLiteAssets.mjs && npm run download-owlet"
+    "postinstall": "cd docs && npm install && cd .. && node getLicenses.mjs && node tesseractLangDownload.mjs && node bundleLiteAssets.mjs && npm run download-owlet",
+    "test:ask-sandbox-windows": "rolldown test/ask/askSandboxWindows.ts --file bundles/test-ask-sandbox-windows.mjs --format esm --platform node --log-level warn && node bundles/test-ask-sandbox-windows.mjs"
   },
   "devDependencies": {
     "@babel/preset-env": "^7.26.0",
@@ -110,7 +111,7 @@
   },
   "build": {
     "appId": "org.seattlesolvers.solverscope",
-    "copyright": "Copyright © 2021-2026 FTC Team 23511 Seattle Solvers",
+    "copyright": "Copyright \u00a9 2021-2026 FTC Team 23511 Seattle Solvers",
     "npmRebuild": false,
     "publish": [],
     "electronFuses": {
@@ -257,7 +258,21 @@
     },
     "win": {
       "target": "nsis",
-      "icon": "icons/window-icon.png"
+      "icon": "icons/window-icon.png",
+      "extraResources": [
+        {
+          "from": "askEngine/win-x64",
+          "to": "askEngine"
+        },
+        {
+          "from": "askEngine/win-x64-runtime",
+          "to": "askEngine"
+        },
+        {
+          "from": "bundles/askProcess.js",
+          "to": "askEngine/askProcess.js"
+        }
+      ]
     }
   }
 }

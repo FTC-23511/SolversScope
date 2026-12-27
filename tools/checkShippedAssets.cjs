@@ -28,6 +28,13 @@ exports.default = async function (context) {
       "win-x64-runtime/vcruntime140_1.dll"
     ]
   }[context.electronPlatformName + "-" + context.arch];
+  // The Mac app carries Ask's model. The Windows installer can't (2 GB limit): it joins the pieces published beside it
+  if (context.electronPlatformName === "darwin") {
+    const model = path.join(root, "askModel", "gemma-4-e2b.gguf");
+    if (!fs.existsSync(model) || fs.statSync(model).size !== 3349516256) {
+      throw new Error("Installer would be missing the Ask model. Put gemma-4-e2b.gguf in askModel/ (see README).");
+    }
+  }
   for (const file of engine ?? []) {
     if (!fs.existsSync(path.join(root, "askEngine", file))) {
       throw new Error("Installer would be missing askEngine/" + file + ". Run `npm run ask:engine` (see setup.md).");

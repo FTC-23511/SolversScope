@@ -31,8 +31,12 @@ let idle: NodeJS.Timeout | null = null;
 const running = new Set<string>();
 
 const folder = () => path.join(app.getPath("userData"), "ask");
-const modelPath = () => path.join(folder(), ASK_MODEL.file);
-const partPath = () => modelPath() + ".part";
+/** The Mac app carries the model inside it. (Windows' installer puts it in the user's folder instead.) */
+const bundledPath = () => path.join(engineFolder(), ASK_MODEL.file);
+const isBundled = () => sizeOf(bundledPath()) === ASK_MODEL.bytes;
+const installPath = () => path.join(folder(), ASK_MODEL.file);
+const modelPath = () => (isBundled() ? bundledPath() : installPath());
+const partPath = () => installPath() + ".part";
 const engineFolder = () =>
   app.isPackaged
     ? path.join(process.resourcesPath, "askEngine")
@@ -67,7 +71,7 @@ function currentState(error?: string): AskState {
     };
   }
   if (busy !== null) return busy;
-  if (sizeOf(modelPath()) === ASK_MODEL.bytes) return { s: "ready" };
+  if (sizeOf(modelPath()) === ASK_MODEL.bytes) return { s: "ready", bundled: isBundled() };
   return { s: "missing", error, lowMemory: os.totalmem() < LOW_MEMORY };
 }
 
@@ -93,7 +97,7 @@ async function checkAndInstall() {
     );
   }
   cleanModel(partPath());
-  fs.renameSync(partPath(), modelPath());
+  fs.renameSync(partPath(), installPath());
 }
 
 /** Runs one install at a time and reports how it ended. */
@@ -256,7 +260,7 @@ export async function handleAsk(window: BrowserWindow, message: AskRequest, send
       });
       if (choice.response !== 0) return;
       await stopProcess();
-      fs.rmSync(modelPath(), { force: true });
+      fs.rmSync(installPath(), { force: true });
       announce();
       return;
     }

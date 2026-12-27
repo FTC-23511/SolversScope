@@ -246,6 +246,8 @@ SolversScope watches). Per-computer setup:
   Chats are never saved: they live in memory and end with the window or the app (`endModel` in `src/main/electron/ask.ts`; `test:ask` checks that nothing in Ask stores them).
   - Model file: `ASK_MODEL` in `src/shared/ask.ts` (Google's own GGUF, SHA-256). The user picks the file; `src/main/electron/ask.ts` copies it to
     `<userData>/ask`, checks the hash, blanks the web addresses in its description (`cleanModel`) and owns the one model process (closed after 5 idle min).
+    Releases carry the model: inside the Mac app (`askModel/`, gitignored, read from `Resources/askEngine`), and for Windows as two pieces
+    beside the installer that `tools/installer.nsh` joins into `<userData>/ask`. GitHub and NSIS stop at 2 GB a file, so the DMG is segmented (README).
     **Ask contacts nothing, ever** (the user's rule): no download, no addresses, no update check. Don't add one back. `test:ask` fails if network code or an address appears in it.
     The model isn't fine-tuned either: that would need outside tools and downloads, which the user turned down.
   - `src/main/ask/askProcess.ts` (utilityProcess) + `AskEngine.ts`: calls llama.cpp's C API through koffi. Before the model is read, `lockDown` (macOS `sandbox_init`) refuses the

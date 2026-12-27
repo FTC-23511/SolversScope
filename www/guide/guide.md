@@ -32,9 +32,9 @@ and then **exactly what to click**.
 
 **Easiest: the installer.** Everything is inside it, nothing to set up.
 
-- **Mac (Apple Silicon):** open `SolversScope-Mac.dmg`, drag SolversScope to **Applications**, then the first time right-click it and
+- **Mac (Apple Silicon):** download `SolversScope-Mac.dmg` **and** `SolversScope-Mac.002.dmgpart` into the same folder, open the `.dmg`, drag SolversScope to **Applications**, then the first time right-click it and
   choose **Open**.
-- **Windows:** run `SolversScope-Windows.exe`. If SmartScreen warns, click **More info**, then **Run anyway**.
+- **Windows:** download `SolversScope-Windows.exe` and both `SolversScope-Windows-model` files into the same folder, then run the `.exe`. If SmartScreen warns, click **More info**, then **Run anyway**.
 
 **To change the code, run from source** (once per computer):
 
@@ -408,8 +408,9 @@ help with code, FTC rules ("How many points is a HIVE tip worth?"), the open log
 ("How do I compare two runs?").
 
 - **Clear chat** erases the chat. Chats are never saved: closing the window or quitting SolversScope erases them too.
-- **First time:** Ask never uses the internet, so it can't download the model. On a computer where Ask works, press
-  **Show model file** and copy the file (3.3 GB) to a USB drive. On the new computer, press **Choose the model file…**.
+- **The model** comes with SolversScope: it is already inside the Mac app, and the Windows installer adds it when both
+  `SolversScope-Windows-model` files are in the same folder as the installer. If Ask says it is missing on Windows, run the
+  installer again with the two files beside it, or press **Choose the model file…**. Ask never downloads anything.
 - **FTC questions:** Ask searches a library that comes with SolversScope: this season's rules in our own words (from manual
   version TU15, December 24, 2026), FTC Docs, the SDK's sample code, motor and sensor numbers,
   Game Manual 0 (building, wiring and mechanisms) and WPILib's pages on control theory. Under the answer,

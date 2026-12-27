@@ -1,0 +1,48 @@
+# Runs the Windows installer of a release (a draft too) on a real Windows machine: the model pieces must be joined into
+# the exact file the app accepts, and the installed app must start. Run by hand with the release's id.
+name: Installer check
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_id:
+        required: true
+
+# Needed to read a draft release
+permissions:
+  contents: write
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Download the release's Windows files
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release_id }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE" --jq '.assets[] | select(.name | startswith("SolversScope-Windows")) | "\(.id) \(.name)"' | tr -d '\r' |
+            while read -r id name; do
+              curl -sSfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" \
+                -o "$name" "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/assets/$id"
+            done
+          ls -l
+      - name: Install, check the model, start the app
+        shell: pwsh
+        run: |
+          Start-Process .\SolversScope-Windows.exe -ArgumentList "/S" -Wait
+          $model = "$env:APPDATA\SolversScope\ask\gemma-4-e2b.gguf"
+          $hash = (Get-FileHash $model -Algorithm SHA256).Hash
+          if ($hash -ne "abae06748c66506e7fd11c45aeedc4874c1fcac85770bad472f7f63025c36e55") { throw "wrong model: $hash" }
+          "model joined correctly"
+          $app = "$env:LOCALAPPDATA\Programs\solversscope"
+          foreach ($file in "SolversScope.exe", "resources\askEngine\node.exe", "resources\askEngine\askProcess.js", "resources\askEngine\package.json", "resources\askEngine\msvcp140.dll") {
+            if (!(Test-Path "$app\$file")) { throw "missing $file in $(Get-ChildItem $env:LOCALAPPDATA\Programs)" }
+          }
+          Start-Process "$app\SolversScope.exe"
+          Start-Sleep 30
+          if (!(Get-Process SolversScope -ErrorAction SilentlyContinue)) { throw "the app did not stay open" }
+          "app is running"
+          Stop-Process -Name SolversScope -Force

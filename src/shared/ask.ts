@@ -23,7 +23,8 @@ export const ASK_CONTEXT = 8192;
 export type AskState =
   | { s: "missing"; error?: string; lowMemory: boolean }
   | { s: "checking" }
-  | { s: "ready" }
+  /** `bundled`: the model is part of the app, so there is nothing to remove. */
+  | { s: "ready"; bundled: boolean }
   /** This computer or build has no engine for it. */
   | { s: "unsupported"; why: string };
 

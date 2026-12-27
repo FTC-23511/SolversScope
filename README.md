@@ -22,8 +22,10 @@ Every field, robot model, layout and texture is inside the installer. Open it an
 
 | Computer | File | First launch |
 | -------- | ---- | ------------ |
-| **Mac** (Apple Silicon) | [**Download SolversScope-Mac.dmg**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Mac.dmg) | Drag SolversScope to **Applications**. The first time, **right-click it and choose Open** (it is not notarized). |
-| **Windows** (64-bit) | [**Download SolversScope-Windows.exe**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Windows.exe) | Run it. If SmartScreen warns, click **More info**, then **Run anyway** (it is not code-signed). It installs for your user only; no admin rights needed. |
+| **Mac** (Apple Silicon) | [**SolversScope-Mac.dmg**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Mac.dmg) and [**SolversScope-Mac.002.dmgpart**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Mac.002.dmgpart) | Put both in the same folder, open the `.dmg` and drag SolversScope to **Applications**. The first time, **right-click it and choose Open** (it is not notarized). |
+| **Windows** (64-bit) | [**SolversScope-Windows.exe**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Windows.exe), [**model part 1**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Windows-model.part1) and [**model part 2**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Windows-model.part2) | Put all three in the same folder and run the `.exe`. If SmartScreen warns, click **More info**, then **Run anyway** (it is not code-signed). It installs for your user only; no admin rights needed. |
+
+The extra files carry the 3.3 GB model for the **Ask** tab (GitHub limits each file to 2 GB). After installing you can delete the downloads.
 
 You do not need a robot. Open a log file, or drive in Drive Competition.
 
@@ -64,6 +66,10 @@ npx electron-builder build --win nsis --x64       # Windows installer; on a Mac 
 
 The Windows installer also needs Microsoft's C++ runtime in `askEngine/win-x64-runtime/` (`msvcp140.dll`, `vcruntime140.dll`,
 `vcruntime140_1.dll` from Visual Studio's `VC\Redist` folder; the **Windows checks** action on GitHub saves them as a download).
+
+The Mac build also needs the model at `askModel/gemma-4-e2b.gguf` (copy it from SolversScope's data folder). Publish the DMG in
+pieces (`hdiutil segment -segmentSize 1900m -o SolversScope-Mac <the dmg>`) and the model for Windows as
+`split -b 1900m` pieces named `SolversScope-Windows-model.part1` / `.part2`.
 
 Installers are written to `dist/`. Do not publish them publicly: they contain FIRST's field CAD.
 

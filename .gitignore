@@ -1,5 +1,6 @@
 /node_modules
 /askEngine
+/askModel
 /dist
 /bundles
 /lite/static/bundles

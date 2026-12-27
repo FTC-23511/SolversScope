@@ -48,6 +48,7 @@ export default class AskController implements TabController {
   private INPUT = el("textarea");
   private SEND = el("button", "ask-send", "Ask");
   private MANUAL = el("button", "", "Add official manual…");
+  private REMOVE = document.createElement("button");
   private FOOT = el("p", "ask-foot");
   private chat: AskChat | null = null;
   private chatLog: Log | null = null;
@@ -90,7 +91,8 @@ export default class AskController implements TabController {
     const file = el("button", "", "Show model file");
     file.title = "Copy this file to a USB drive to set up Ask on another computer";
     file.addEventListener("click", () => this.send({ t: "showFile" }));
-    const remove = el("button", "", "Remove model…");
+    const remove = this.REMOVE;
+    remove.textContent = "Remove model…";
     remove.addEventListener("click", () => this.send({ t: "remove" }));
     head.append(
       el("h2", "", "Ask"),
@@ -200,6 +202,7 @@ export default class AskController implements TabController {
     if (!this.ROOT.isConnected && this.ROOT.childElementCount === 0) return;
     const state = AskController.state;
     this.CHAT.hidden = state?.s !== "ready";
+    this.REMOVE.hidden = state?.s === "ready" && state.bundled;
     this.SETUP.hidden = state === null || state.s === "ready";
     if (state === null || state.s === "ready") return;
     const box = this.SETUP;

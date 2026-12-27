@@ -6,8 +6,10 @@
 
 /** One conversation: asks the model, runs the lookups it requests, and hands back the answer. No DOM (test/ask runs it). */
 
+import { badAnswer, BLOCKED_ANSWER, checkQuestion } from "./askFilter";
 import { AskSource, describeLog, firstLookups, runTool } from "./askTools";
 import { madeCall, parseCall, systemTurn, toolResponse, userTurn, visibleText } from "./gemmaPrompt";
+import { isFactQuestion, wikipediaText } from "./general";
 import { isFtcQuestion, mayBeFtc } from "./library";
 
 /** The model's side: continues the prompt. Throws an error whose message starts with CONTEXT_FULL when it doesn't fit. */
@@ -36,6 +38,8 @@ const CHECK_MANUAL =
 /** Signs that it gave up without looking anything up. */
 const GAVE_UP =
   /\b(need|require) (more|additional) (information|context|details)|\b(do not|don't) have (any )?(specific )?(information|access|details)|what you are (referring to|asking about)/i;
+const WIKIPEDIA_NOTE =
+  "\n\n(These may or may not be about the question. Use them for names, dates and numbers if they are; if not, answer from what you know. Don't mention this search.)";
 /** Asks back about data that it could look up. */
 const ASKS_BACK =
   /\b(could|can|would) you (please )?(tell|provide|clarify|specify|give)|\bare you (asking|interested|looking)|\bI need to know\b/i;
@@ -48,6 +52,8 @@ export default class AskChat {
   private system: string;
   /** The last FTC question, so that a short follow-up is searched together with it. */
   private ftcTopic = "";
+  /** The last question looked up in Wikipedia, for the same reason. */
+  private topic = "";
 
   constructor(
     private source: AskSource,
@@ -58,6 +64,13 @@ export default class AskChat {
 
   async ask(question: string, onUpdate: (update: AskUpdate) => void): Promise<AskUpdate & { cancelled: boolean }> {
     const update: AskUpdate = { text: "", lookups: [] };
+    // The model never sees a blocked question, not even in the next one's history
+    const instead = checkQuestion(question);
+    if (instead !== null) {
+      update.text = instead;
+      onUpdate(update);
+      return { ...update, cancelled: false };
+    }
     let turn = userTurn(question);
     const asked = new Set<string>();
     let retried = false;
@@ -71,14 +84,24 @@ export default class AskChat {
         turn += madeCall(name, args) + toolResponse(name, outcome.text);
         onUpdate(update);
       }
+      if (update.lookups.length === 0 && mayBeFtc(question) && isFactQuestion(question)) {
+        turn += await this.searchWikipedia(question, update);
+        onUpdate(update);
+      }
     }
     for (;;) {
       let draft = "";
       const result = await this.run(turn, (piece) => {
         draft += piece;
         update.text = visibleText(draft);
+        if (badAnswer(update.text)) update.text = BLOCKED_ANSWER;
         onUpdate(update);
       });
+      if (badAnswer(visibleText(result.text))) {
+        update.text = BLOCKED_ANSWER;
+        onUpdate(update);
+        return { ...update, cancelled: false };
+      }
       if (result.reason === "cancelled") return { ...update, cancelled: true };
       const call = parseCall(result.text);
       // Better a search that finds nothing useful than "I don't know" when the answer is in the library
@@ -117,6 +140,15 @@ export default class AskChat {
         onUpdate(update);
         return { ...update, cancelled: false };
       }
+      if (call.name === "search_wikipedia") {
+        // It copies the lookup made for an earlier question
+        const again = await this.searchWikipedia(String(call.args.search ?? question), update);
+        turn +=
+          again === "" ? result.text + toolResponse(call.name, "Nothing found. Answer from what you know.") : again;
+        if (again === "") update.lookups.push({ name: call.name, label: "Searched Wikipedia", result: "", ok: false });
+        onUpdate(update);
+        continue;
+      }
       const outcome = runTool(call.name, call.args, this.source);
       update.lookups.push({ name: call.name, label: outcome.label, result: outcome.text, ok: outcome.ok });
       onUpdate(update);
@@ -141,6 +173,22 @@ export default class AskChat {
     const found = runTool("search_ftc", { search }, this.source);
     update.lookups.push({ name: "search_ftc", label: found.label, result: found.text, ok: found.ok });
     return madeCall("search_ftc", { search }) + toolResponse("search_ftc", found.text);
+  }
+
+  /** Looks a general question up in the offline Wikipedia, before the model answers. Nothing when it has nothing on it. */
+  private async searchWikipedia(question: string, update: AskUpdate): Promise<string> {
+    if (this.source.wikipedia === undefined) return "";
+    const text = question.trim();
+    // "When was he born?" needs the question before it
+    const followUp =
+      /^(and|what about|how about|why\??$)|\b(he|she|they|it|its|his|her|their|him|them|that|this)\b/i.test(text);
+    const search = ((followUp ? this.topic + " " : "") + text).trim();
+    if (!followUp) this.topic = text;
+    const found = wikipediaText(await this.source.wikipedia(search).catch(() => []));
+    if (found === "") return "";
+    const label = "Searched the offline Wikipedia for “" + search + "”";
+    update.lookups.push({ name: "search_wikipedia", label, result: found, ok: true });
+    return madeCall("search_wikipedia", { search }) + toolResponse("search_wikipedia", found + WIKIPEDIA_NOTE);
   }
 
   /** Continues the conversation, forgetting its oldest questions when it no longer fits. */

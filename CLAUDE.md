@@ -246,6 +246,9 @@ SolversScope watches). Per-computer setup:
   stay true: the model only ever gets text and gives text; its only abilities are the read-only lookups in `src/hub/ask/askTools.ts` (never add one that writes,
   opens files or reaches outside the app); answers are shown as plain text with links removed; no chat or log data leaves the computer.
   Chats are never saved: they live in memory and end with the window or the app (`endModel` in `src/main/electron/ask.ts`; `test:ask` checks that nothing in Ask stores them).
+  - Filter (`src/hub/ask/askFilter.ts`): checks each question before the model gets it and each answer before it is shown; the rules in `gemmaPrompt.ts` cover what words can't.
+    Homework is allowed (the user's choice). The word list (`askFilterWords.ts`) and test examples (`test/ask/filterExamples.ts`) are base64 on purpose:
+    **never write an inappropriate word in the code, tests, output or chat.** After changing the rules, also ask the real model ordinary school questions: too strict a wording made it refuse history.
   - Model file: `ASK_MODEL` in `src/shared/ask.ts` (Google's own GGUF, SHA-256). The user picks the file; `src/main/electron/ask.ts` copies it to
     `<userData>/ask`, checks the hash, blanks the web addresses in its description (`cleanModel`) and owns the one model process (closed after 5 idle min).
     Releases carry the model: inside the Mac app (`askModel/`, gitignored, read from `Resources/askEngine`), and for Windows as two pieces

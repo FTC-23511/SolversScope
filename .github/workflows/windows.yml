@@ -99,4 +99,5 @@ jobs:
             > ../robot/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BasicOmniOpMode_Linear.java
       - name: Build and drive it
         shell: bash
-        run: npm run test:robotsim -- "$GITHUB_WORKSPACE/../robot" "Basic: Omni Linear OpMode"
+        run: |
+          npm run test:robotsim -- "$GITHUB_WORKSPACE/../robot" "Basic: Omni Linear OpMode"

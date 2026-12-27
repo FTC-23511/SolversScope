@@ -1,5 +1,5 @@
 # Runs the Windows installer of a release (a draft too) on a real Windows machine: the model pieces must be joined into
-# the exact file the app accepts, and the installed app must start. Run by hand with the release's id.
+# the exact file the app accepts, every tab must open, and Ask must answer. Run by hand with the release's id.
 name: Installer check
 
 on:
@@ -17,6 +17,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
       - name: Download the release's Windows files
         shell: bash
         env:
@@ -41,8 +45,18 @@ jobs:
           foreach ($file in "SolversScope.exe", "resources\askEngine\node.exe", "resources\askEngine\askProcess.js", "resources\askEngine\package.json", "resources\askEngine\msvcp140.dll") {
             if (!(Test-Path "$app\$file")) { throw "missing $file in $(Get-ChildItem $env:LOCALAPPDATA\Programs)" }
           }
-          Start-Process "$app\SolversScope.exe"
-          Start-Sleep 30
+          # Already counted, so this machine doesn't add a user (installCount.ts)
+          '{"id":"00000000-0000-4000-8000-000000000000","counted":true}' | Set-Content -Encoding ascii "$env:APPDATA\SolversScope\install.json"
+          Start-Process "$app\SolversScope.exe" -ArgumentList "--remote-debugging-port=9381"
+          node tools/checkInstalledApp.mjs 9381 installed.png
+          if ($LASTEXITCODE -ne 0) { throw "the installed app has a problem (see above)" }
           if (!(Get-Process SolversScope -ErrorAction SilentlyContinue)) { throw "the app did not stay open" }
-          "app is running"
           Stop-Process -Name SolversScope -Force
+      - name: Keep the screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: installed-app
+          path: installed.png
+          if-no-files-found: ignore
+          retention-days: 3

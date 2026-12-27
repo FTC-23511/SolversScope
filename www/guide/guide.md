@@ -410,8 +410,8 @@ help with code, FTC rules ("How many points is a HIVE tip worth?"), the open log
 
 - **Clear chat** erases the chat. Chats are never saved: closing the window or quitting SolversScope erases them too.
 - **The model** comes with SolversScope: it is already inside the Mac app, and the Windows installer adds it when both
-  `SolversScope-Windows-model` files are in the same folder as the installer. If Ask says it is missing on Windows, run the
-  installer again with the two files beside it, or press **Choose the model file…**. Ask never downloads anything.
+  `SolversScope-Windows-model` files are in the same folder as the installer. If Ask says it is missing on Windows, press
+  **Choose the model file…** and choose either of those two files (keep them in one folder); SolversScope joins them. Ask never downloads anything.
 - **FTC questions:** Ask searches a library that comes with SolversScope: this season's rules in our own words (from manual
   version TU15, December 24, 2026), FTC Docs, the SDK's sample code, motor and sensor numbers,
   Game Manual 0 (building, wiring and mechanisms) and WPILib's pages on control theory. Under the answer,

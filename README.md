@@ -52,7 +52,8 @@ npm run compile      # builds the app (Rolldown)
 npm start            # opens SolversScope in development mode
 ```
 
-From source, the Ask tab asks for its model once: press **Choose the model file…** and pick `gemma-4-e2b.gguf`.
+From source, the Ask tab asks for its model once: press **Choose the model file…** and pick `gemma-4-e2b.gguf`, or
+either `SolversScope-Windows-model` file with the other one in the same folder.
 
 The official FTC field, the tipping-HIVE sim field and the HIVE models are FIRST CAD. They are **not in git**: keep
 them in `lite/static/bundledAssets/` (gitignored). `npm start` and the installers both read that folder.

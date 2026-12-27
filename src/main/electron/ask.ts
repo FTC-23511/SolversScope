@@ -16,7 +16,7 @@ import os from "os";
 import path from "path";
 import { ASK_MODEL, AskReply, AskRequest, AskState } from "../../shared/ask";
 import type { FromModel, ToModel } from "../ask/askProcess";
-import { cleanModel, hashFile } from "../ask/modelFile";
+import { cleanModel, copyModel, findPieces, hashFile } from "../ask/modelFile";
 
 type Send = (window: BrowserWindow, name: string, data?: unknown) => boolean;
 
@@ -113,12 +113,17 @@ async function install(file: string) {
       throw new Error("There isn't enough free disk space. Ask needs about 4 GB.");
     }
     // The size first: copying the wrong file would take a while
-    if (sizeOf(file) !== ASK_MODEL.bytes) {
+    const pieces = findPieces(file, ASK_MODEL.bytes);
+    if (pieces === null && sizeOf(file) !== ASK_MODEL.bytes) {
       throw new Error(
-        "That file isn't the " + ASK_MODEL.name + " model SolversScope uses. Choose " + ASK_MODEL.file + "."
+        "That file isn't the " +
+          ASK_MODEL.name +
+          " model SolversScope uses. Choose a SolversScope-Windows-model file or " +
+          ASK_MODEL.file +
+          "."
       );
     }
-    await fs.promises.copyFile(file, partPath());
+    await copyModel(pieces ?? [file], partPath());
     await checkAndInstall();
   } catch (e) {
     error = e instanceof Error ? e.message : String(e);
@@ -236,9 +241,9 @@ export async function handleAsk(window: BrowserWindow, message: AskRequest, send
       return;
     case "pickFile": {
       const pick = await dialog.showOpenDialog(window, {
-        title: "Choose the model file (" + ASK_MODEL.file + ")",
+        title: "Choose either SolversScope-Windows-model file, or " + ASK_MODEL.file,
         properties: ["openFile"],
-        filters: [{ name: "Model", extensions: ["gguf"] }]
+        filters: [{ name: "Model", extensions: ["gguf", "part1", "part2"] }]
       });
       if (pick.canceled || pick.filePaths.length === 0) return;
       await install(pick.filePaths[0]);
@@ -253,7 +258,7 @@ export async function handleAsk(window: BrowserWindow, message: AskRequest, send
         title: "Remove model",
         message: "Remove the Ask model?",
         detail:
-          "This frees about 3 GB. SolversScope can't download it again: to use Ask later you need the file from another computer or a USB drive.",
+          "This frees about 3 GB. SolversScope can't download it again: to use Ask later you need the two SolversScope-Windows-model files from the Releases page.",
         buttons: ["Remove", "Cancel"],
         defaultId: 1,
         cancelId: 1

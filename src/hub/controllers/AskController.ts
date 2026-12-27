@@ -224,11 +224,11 @@ export default class AskController implements TabController {
         el(
           "p",
           "",
-          "Ask never uses the internet, so it can't download the model. Copy the file " +
-            ASK_MODEL.file +
-            " (" +
+          "Its model (" +
             gb(ASK_MODEL.bytes) +
-            ") from a computer where Ask works: open Ask there, press “Show model file” and put the file on a USB drive. Then choose it here."
+            ") isn't set up yet, and Ask never uses the internet, so it can't download it. Get SolversScope-Windows-model.part1 and .part2 from the SolversScope Releases page on GitHub (use the same two files on a Mac), keep them in one folder, press the button and choose either one. SolversScope joins them for you. The whole file, " +
+            ASK_MODEL.file +
+            ", works too."
         )
       );
       if (state.lowMemory) {

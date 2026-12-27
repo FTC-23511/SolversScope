@@ -13,7 +13,7 @@ import AskChat, { CONTEXT_FULL } from "../../src/hub/ask/AskChat";
 import { ASK_TOOLS, describeLog, runTool, ToolArgs } from "../../src/hub/ask/askTools";
 import { parseCall, plain, systemTurn, toolResponse, userTurn, visibleText } from "../../src/hub/ask/gemmaPrompt";
 import { isFtcQuestion, LibraryIndex } from "../../src/hub/ask/library";
-import { cleanModel } from "../../src/main/ask/modelFile";
+import { cleanModel, copyModel, findPieces } from "../../src/main/ask/modelFile";
 import Log from "../../src/shared/log/Log";
 
 (globalThis as any).window = {};
@@ -140,6 +140,31 @@ async function chats() {
   await full.ask("one", () => {});
   await full.ask("two", () => {});
   check("a long chat forgets its oldest question", (await full.ask("three", () => {})).text === "ok" && calls === 4);
+}
+
+async function pieces() {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "ask-"));
+  const one = path.join(folder, "SolversScope-Windows-model (1).part1");
+  const two = path.join(folder, "SolversScope-Windows-model.part2");
+  fs.writeFileSync(one, "first");
+  let error = "";
+  try {
+    findPieces(one, 8);
+  } catch (e) {
+    error = String(e);
+  }
+  check("says which piece of the model is missing", error.includes("Part 2"));
+  fs.writeFileSync(two, "two");
+  const found = [findPieces(one, 8), findPieces(two, 8)];
+  check(
+    "finds both pieces of the model from either one, in order",
+    found.every((x) => x !== null && x[0] === one && x[1] === two)
+  );
+  check("a whole model file isn't a piece", findPieces(path.join(folder, "m.gguf"), 8) === null);
+  const joined = path.join(folder, "joined");
+  await copyModel([one, two], joined);
+  check("joins the pieces", fs.readFileSync(joined, "utf-8") === "firsttwo");
+  fs.rmSync(folder, { recursive: true });
 }
 
 function modelFile() {
@@ -300,7 +325,9 @@ modelFile();
 shippedProcess();
 contactsNothing();
 savesNoChats();
-chats().then(() => {
-  console.log(failed === 0 ? "All Ask checks passed" : failed + " failed");
-  process.exit(failed === 0 ? 0 : 1);
-});
+pieces()
+  .then(chats)
+  .then(() => {
+    console.log(failed === 0 ? "All Ask checks passed" : failed + " failed");
+    process.exit(failed === 0 ? 0 : 1);
+  });

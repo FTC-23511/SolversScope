@@ -225,6 +225,12 @@ function savesNoChats() {
     const found = storage.exec(fs.readFileSync(file, "utf-8"))?.[0];
     check(file + " saves no chats", found === undefined, found);
   }
+  // Works in plain Node, but Electron ends the process: on Windows, Ask crashed at the model's first words (1.2.0, 1.2.1)
+  const views = fs
+    .readdirSync("src/main/ask")
+    .filter((name) => /koffi\.view\(/.test(fs.readFileSync("src/main/ask/" + name, "utf-8")));
+  check("nothing uses koffi.view, which Electron refuses", views.length === 0, views);
+
   const controller = fs.readFileSync("src/hub/controllers/AskController.ts", "utf-8");
   check("a saved layout has no chat in it", /saveState\(\): unknown \{\s*return null;/.test(controller));
 }

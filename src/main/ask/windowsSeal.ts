@@ -263,7 +263,8 @@ export function startSealed(
       win.ReadFile.async(handle, buffer, 65536, count, null, (error: unknown, ok: number) => {
         const length = error || !ok ? 0 : koffi.decode(count, "uint32_t");
         if (length === 0) return ended();
-        take(Buffer.from(Buffer.from(koffi.view(buffer, length))));
+        // A copy: koffi.view works in Node, but Electron refuses buffers over outside memory and the relay would end here
+        take(Buffer.from(koffi.decode(buffer, "uint8_t", length)));
         next();
       });
     next();

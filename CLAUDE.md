@@ -258,7 +258,7 @@ SolversScope watches). Per-computer setup:
     in a shipped `node.exe` born inside an AppContainer with no capabilities (no network, no user files), with child processes refused and a one-process
     job with every UI limit (clipboard, desktop). It talks only through its stdin/stdout pipes. `lockDown` refuses unless the token says it is in such a
     container. `sealedModel.ts` grants the container read access to the engine folder and the model, and restarts on the processor alone if the graphics
-    driver ends the process before any answer. `npm run test:ask-sandbox-windows -- <engine folder> <model.gguf>` tries the ways out; run it (GitHub
+    driver ends the process before any answer. `askSeal.ts` runs in Electron, which refuses `koffi.view` (plain Node allows it, so the sandbox test can't notice): only the **Installer check** action tests Ask in the installed app. `npm run test:ask-sandbox-windows -- <engine folder> <model.gguf>` tries the ways out; run it (GitHub
     Actions → **Windows checks**, or push to `windows-test`) after touching the seal, Electron's version, Node's version or the engine.
     `npm run test:ask-sandbox -- <engine folder> <model.gguf>` tries about 27 ways out, each also run unlocked to prove the attempt itself works. Run it after touching the lock,
     Electron or the engine. A locked process can't open its output file, so test scripts print once before creating the engine.

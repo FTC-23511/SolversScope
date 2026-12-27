@@ -2,7 +2,7 @@
 
 SolversScope is a volunteer-run project that is owned and published by FTC Team 23511 Seattle Solvers.
 
-_This policy was last modified on December 24th, 2026._
+_This policy was last modified on December 26th, 2026._
 
 ## Information We Collect
 
@@ -24,7 +24,7 @@ Apart from the user count, SolversScope runs offline by default. Two optional Dr
 
 ## Ask
 
-The optional Ask tab answers questions with an AI model that runs on your computer. Ask never contacts any other computer: it has no download, so you set it up with a model file you already have, for example from a USB drive. The model runs in a process that macOS blocks from the network, your files and other apps, so your questions, the answers and your logs are never sent anywhere, and chats are not saved. If you add your own copy of the Competition Manual, its text is kept only on your computer.
+The optional Ask tab answers questions with an AI model that runs on your computer. Ask never contacts any other computer: the model comes with SolversScope's installers, and Ask itself never downloads anything. The model runs in a process that macOS or Windows blocks from the network, your files and other apps, so your questions, the answers and your logs are never sent anywhere, and chats are not saved. If you add your own copy of the Competition Manual, its text is kept only on your computer.
 
 ## Third-Party Data Collection
 

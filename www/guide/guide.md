@@ -32,7 +32,7 @@ and then **exactly what to click**.
 
 **Easiest: the installer.** Everything is inside it, nothing to set up.
 
-- **Mac (Apple Silicon):** download `SolversScope-Mac.dmg` **and** `SolversScope-Mac.002.dmgpart` into the same folder, open the `.dmg`, drag SolversScope to **Applications**, then the first time macOS blocks it:
+- **Mac (Apple chip: M1 or newer, not Intel):** download `SolversScope-Mac.dmg` **and** `SolversScope-Mac.002.dmgpart` into the same folder, open the `.dmg`, drag SolversScope to **Applications**, then the first time macOS blocks it:
   double-click it and close the warning, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
 - **Windows:** download `SolversScope-Windows.exe` and both `SolversScope-Windows-model` files into the same folder, then run the `.exe`. If SmartScreen warns, click **More info**, then **Run anyway**.
 
@@ -42,8 +42,9 @@ and then **exactly what to click**.
 2. Get the code (`git clone https://github.com/FTC-23511/SolversScope.git`), then in a terminal run
    `cd SolversScope`.
 3. Make sure `lite/static/bundledAssets` (the official fields, not in git) is in the folder; ask a teammate for a copy.
-4. In a terminal in that folder, run these three commands, one at a time:
+4. In a terminal in that folder, run these commands, one at a time:
    - `npm install` (installs what it needs)
+   - `npm run ask:engine` (gets what the Ask tab needs)
    - `npm run compile` (builds the app)
    - `npm start` (opens SolversScope)
 
@@ -143,8 +144,6 @@ to pick more than one).
 Each field has its own camera, so you can look at them from different angles. **Details ▸** under a field shows what it
 draws and which field model it uses (you can switch seasons there, e.g. BioBuzz and DECODE). The ✕ removes a field.
 
-<a id="autocheck"></a>
-
 <a id="camerapov"></a>
 
 ## See what the robot's camera sees (Camera POV)
@@ -160,6 +159,8 @@ plays: use it to check what a webcam, Limelight or driver view would see.
    to the start. **Copy settings** copies the numbers so you can paste them into the robot code.
 
 The view follows the robot as the auto plays; use the timeline as usual.
+
+<a id="autocheck"></a>
 
 ## Check an auto's shots
 
@@ -448,9 +449,10 @@ The report includes the Auto Check results when the log is a sim run.
 | What you see                               | What to do                                                                                                                                                                                                          |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A plain gray robot instead of ours         | SolversScope asks you to **choose your robot's CAD** (a `.glb` file). Pick it once and it's remembered. "Use Default Robot" is fine too.                                                                            |
-| The HIVEs don't tip                        | The installer has the tipping HIVE models built in. Running from source? Check that `lite/static/bundledAssets` has `Robot_BioBuzzHiveRed` and `Blue`, or rebuild them with `sim/solversscope/make_field_model.py`. |
+| The HIVEs don't tip                        | The installer has the tipping HIVE models built in. Running from source? Check that `lite/static/bundledAssets` has `Robot_BioBuzzHiveRed` and `Blue`, or rebuild them with the robot code's `make_field_model.py`. |
 | A field shows "No run here yet"            | Press **Choose run…** under it and pick one or more logs.                                                                                                                                                           |
 | I only want the plain app                  | View → **Plain Mode**. Untick it to get the SolversScope tabs back.                                                                                                                                                 |
 | The app is light instead of black and gold | App → Preferences → Theme → **Black & Gold**.                                                                                                                                                                       |
 | Nothing happens when I press play          | Click the timeline first, or open a log (File → Open Log(s)…).                                                                                                                                                      |
+| Ask says the model is missing (Windows)    | Put both `SolversScope-Windows-model` files next to the installer and run it again.                                                                                                                                 |
 | Something else                             | Ask in the software channel, with a screenshot.                                                                                                                                                                     |

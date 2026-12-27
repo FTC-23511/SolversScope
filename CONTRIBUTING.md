@@ -8,12 +8,12 @@ Please remember to behave with **Gracious Professionalism** in all interactions.
 
 - **Reliability is Paramount:** SolversScope is a critical diagnostic and simulation tool. Changes must not break existing visualization capabilities or log parsing.
 - **Backward Compatibility:** Changes should support existing log formats and configurations where possible.
-- **Platform Parity:** SolversScope runs as a desktop application (Windows, macOS, and Linux).
+- **Platform Parity:** SolversScope runs as a desktop application (Windows and macOS; the last Linux build is v1.1.0).
 - **Documentation:** Most code changes require corresponding updates.
 
 ## Development Setup
 
-SolversScope is a Node.js application using Electron and TypeScript, featuring a 6-DoF physics engine and interactive Drive Sim test driving (WASD to move, arrow keys to turn) for FTC Team 23511 Seattle Solvers.
+SolversScope is a Node.js application using Electron and TypeScript, featuring a 6-DoF physics engine and the Drive Competition driving game (WASD to move, arrow keys to turn), and a Drive Sim that runs your own TeleOp code for FTC Team 23511 Seattle Solvers.
 
 1. **Node.js Version:** Ensure you have Node.js installed (LTS version recommended).
 2. **Clone the Repository:**
@@ -24,6 +24,7 @@ cd SolversScope
 3. **Install Dependencies & Start:**
 ```bash
 npm install
+npm run ask:engine
 npm run compile
 npm start
 ```

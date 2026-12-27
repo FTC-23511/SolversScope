@@ -9,7 +9,8 @@ Features:
 - 6-DoF rigid body physics engine with stochastic error models and non-linear impulse bouncing
 - Drive Sim: runs your own TeleOp code on a simulated robot (motors, gears, sensors, battery) on the 3D field, with a real controller
 - Drive Competition, a driving game with bots and online matches: **WASD** (move), **← →** (turn), **Space** (shoot), **Shift** or **X** (intake)
-- Shot Lab, Auto Check, Telemetry reports, Multi Field run comparison, Camera POV
+- Ask: answers questions about the open log, FTC rules or anything else with an AI model that runs on your computer, without internet
+- Shot Lab, Auto Check, Telemetry reports, Multisim run comparison, Camera POV
 - Flexible graphs and charts, 2D and 3D field views with the Seattle Solvers CAD robot
 - Synchronized match video, joystick views, swerve vectors, console review, log statistics
 - Export to CSV and WPILOG
@@ -22,10 +23,10 @@ Every field, robot model, layout and texture is inside the installer. Open it an
 
 | Computer | File | First launch |
 | -------- | ---- | ------------ |
-| **Mac** (Apple Silicon: M1 or newer, macOS 13 or newer; not Intel Macs) | [**SolversScope-Mac.dmg**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Mac.dmg) | Open the `.dmg` and drag SolversScope to **Applications**. The first time, macOS blocks it because it is not notarized: double-click it and close the warning, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. |
-| **Windows** (64-bit) | [**SolversScope-Windows.exe**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Windows.exe) | Run the `.exe`. If SmartScreen warns, click **More info**, then **Run anyway** (it is not code-signed). It installs for your user only; no admin rights needed. |
+| **Mac** (Apple Silicon: M1 or newer, macOS 13 or newer; not Intel Macs) | [**SolversScope-Mac.dmg**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Mac.dmg) and [**SolversScope-Mac.002.dmgpart**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Mac.002.dmgpart) | Put both in the same folder, open the `.dmg` and drag SolversScope to **Applications**. The first time, macOS blocks it because it is not notarized: double-click it and close the warning, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. |
+| **Windows** (64-bit) | [**SolversScope-Windows.exe**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Windows.exe), [**model part 1**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Windows-model.part1) and [**model part 2**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Windows-model.part2) | Put all three in the same folder and run the `.exe`. If SmartScreen warns, click **More info**, then **Run anyway** (it is not code-signed). It installs for your user only; no admin rights needed. |
 
-The **Ask** tab also needs a 3.3 GB model file that is not in the current download, so Ask won't answer yet. Everything else works without it.
+The extra files carry the 3.3 GB model for the **Ask** tab (GitHub limits each file to 2 GB). After installing you can delete the downloads. Ask needs 8 GB of memory or more.
 
 You do not need a robot. Open a log file, or drive in Drive Competition.
 
@@ -51,6 +52,8 @@ npm run compile      # builds the app (Rolldown)
 npm start            # opens SolversScope in development mode
 ```
 
+From source, the Ask tab asks for its model once: press **Choose the model file…** and pick `gemma-4-e2b.gguf`.
+
 The official FTC field, the tipping-HIVE sim field and the HIVE models are FIRST CAD. They are **not in git**: keep
 them in `lite/static/bundledAssets/` (gitignored). `npm start` and the installers both read that folder.
 
@@ -70,6 +73,9 @@ The Windows installer also needs Microsoft's C++ runtime in `askEngine/win-x64-r
 The Mac build also needs the model at `askModel/gemma-4-e2b.gguf` (copy it from SolversScope's data folder). Publish the DMG in
 pieces (`hdiutil segment -segmentSize 1900m -o SolversScope-Mac <the dmg>`) and the model for Windows as
 `split -b 1900m` pieces named `SolversScope-Windows-model.part1` / `.part2`.
+
+Before publishing, upload the files to a draft release and run the **Installer check** action with the release's id. It installs
+SolversScope on a Windows machine, opens every tab and asks Ask a question.
 
 Installers are written to `dist/`. Do not publish them publicly: they contain FIRST's field CAD.
 

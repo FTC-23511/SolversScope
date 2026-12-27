@@ -33,7 +33,9 @@ npx electron-builder build --win nsis --x64
 # Publish: GitHub Releases page of FTC-23511/SolversScope (public repo in the team org; the old theBestJavaDev/AdvantageScope URL redirects).
 # The release asset swap can be done with the REST API and a token kept OUTSIDE the repo at ~/.config/solversscope/github-token (never commit it;
 # there is no gh CLI on the dev Mac): delete the old asset, then POST the new file to uploads.github.com/repos/FTC-23511/SolversScope/releases/<id>/assets?name=<name>.
-# Attach the two files as SolversScope-Mac.dmg and SolversScope-Windows.exe (no version in the name) and the README's
+# Attach five files: SolversScope-Mac.dmg, SolversScope-Mac.002.dmgpart, SolversScope-Windows.exe, SolversScope-Windows-model.part1 and
+# .part2 (how to make them: README, "Build the installers"). Upload to a draft first and run the "Installer check" action with its release id
+# (tools/checkInstalledApp.mjs: every tab opens, Ask answers); publish only if it passes. With no version in the names, the README's
 # releases/latest/download/<name> links keep working for every later release. Files over 100 MB can't be committed, so never put installers in git.
 
 # Count installer downloads (reads GitHub Releases' per-asset download_count; run on a dev machine, not in the app).
@@ -176,7 +178,7 @@ SolversScope watches). Per-computer setup:
   Drive Competition): sunset sky dome (sun toward -Y in the arena frame, clouds, far islands), moving ocean with the sun's glitter path, a sand
   island with a foam line and the palms' long shadows, and ~22 procedural palm trees. All procedural shaders/geometry (no image files),
   same look in every theme; each shader does its own filmic curve and haze (`fog: false`). The scene fog is a light warm haze.
-- **Multi Field tab / Compare Runs:** up to 3 3D fields side by side in one tab (`MultiFieldController` /
+- **Multisim tab (`TabType.MultiField`) / Compare Runs:** up to 3 3D fields side by side in one tab (`MultiFieldController` /
   `MultiFieldRenderer`; each pane wraps a normal `Field3dController` / `Field3dRenderer`, built from the
   `controller3` / `renderer3` templates). File → Compare Runs (Ctrl+Alt+O) or the tab's button loads up to 3 logs
   merged under `/Log0..2` (aligned at the auto start) and builds one pane per run (`src/hub/compareRuns.ts`).

@@ -36,9 +36,9 @@ You do **not** need a robot to use SolversScope. You can use a log file or our r
 
 Download them from the [Releases page](https://github.com/FTC-23511/SolversScope/releases/latest).
 
-- **Mac (Apple Silicon: M1 or newer, not Intel):** download `SolversScope-Mac.dmg`, open it and drag SolversScope to **Applications**. The first
+- **Mac (Apple Silicon: M1 or newer, not Intel):** download `SolversScope-Mac.dmg` **and** `SolversScope-Mac.002.dmgpart` into one folder, open the `.dmg` and drag SolversScope to **Applications**. The first
   time, macOS blocks it: double-click it and close the warning, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
-- **Windows:** download `SolversScope-Windows.exe` and run it. If SmartScreen warns, click **More info**, then **Run anyway**.
+- **Windows:** download `SolversScope-Windows.exe` and both `SolversScope-Windows-model` files into one folder, then run the `.exe`. If SmartScreen warns, click **More info**, then **Run anyway**.
 
 **To change the code, run from source instead.** Do this once per computer, one command at a time. It also needs
 **Node.js** and **Git** from the table above.
@@ -47,6 +47,7 @@ Download them from the [Releases page](https://github.com/FTC-23511/SolversScope
 git clone https://github.com/FTC-23511/SolversScope.git
 cd SolversScope
 npm install        # installs dependencies and copies the committed assets (takes a few minutes)
+npm run ask:engine # gets the libraries the Ask tab needs
 npm run compile    # builds the app
 npm start          # opens SolversScope
 ```
@@ -76,10 +77,11 @@ codesign --force --deep --sign - /Applications/SolversScope.app && xattr -cr /Ap
 
 **Two settings worth knowing now:**
 
-- **View → Plain Mode** hides the Seattle Solvers sim tabs (Auto Check, Shot Lab, Drive Sim, Drive Competition, and so on) and gives you
+- **View → Plain Mode** hides the Seattle Solvers sim tabs (Auto Check, Shot Lab, Drive Sim, Drive Competition, Ask, and so on) and gives you
   the standard viewer. Turn it off to get them back.
-- SolversScope runs **offline**. It does not send your data anywhere. (The only network feature is optional Drive Competition
-  multiplayer, which does nothing until you set up a server.)
+- SolversScope works **offline** and never sends your logs anywhere. It goes online only for Drive Competition (multiplayer,
+  the online count and the leaderboard), a one-time anonymous user count, and the video tool it offers to download. See
+  [`PRIVACY.md`](PRIVACY.md).
 
 ---
 
@@ -387,7 +389,9 @@ Solvers sim (5A), this is already set up for you. For your own code or logs:
 | Robot is huge or tiny                       | The model is in the wrong units. Export in meters, or scale it in your CAD program before exporting.         |
 | Robot is in the wrong place or mirrored     | Check the pose field, its units, and the coordinate system (part 6).                                         |
 | Nothing happens when you press play         | Click the timeline first, or make sure a log is open (**File → Open Log(s)…**).                              |
-| HIVEs do not tip                            | Run `make_field_model.py` and copy the models to SolversScope's folder (part 4).                             |
+| HIVEs do not tip                            | Installer: reinstall it. Source: check that `lite/static/bundledAssets` has the HIVE models (part 4).        |
+| Ask says the model is missing (Windows)     | Put both `SolversScope-Windows-model` files next to the installer and run it again.                          |
+| Ask says "The model stopped" (Windows)      | Versions 1.2.0 and 1.2.1 have a bug: install 1.2.2 or newer. Otherwise close some programs and ask again.    |
 | `simAuto` does not open the log             | Open SolversScope **first**, then run `simAuto` again, or open the `.rlog` by hand.                          |
 | A field shows "No run here yet"             | Press **Choose run…** under that field and pick a log.                                                       |
 | Live connection stays on "Searching"        | Check the Wi-Fi, the robot address, and that your code is actually streaming.                                |

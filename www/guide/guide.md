@@ -42,6 +42,7 @@ and then **exactly what to click**.
 2. Get the code (`git clone https://github.com/FTC-23511/SolversScope.git`), then in a terminal run
    `cd SolversScope`.
 3. Make sure `lite/static/bundledAssets` (the official fields, not in git) is in the folder; ask a teammate for a copy.
+   Copy `askWikipedia` too, if you want Ask to look up facts in Wikipedia.
 4. In a terminal in that folder, run these commands, one at a time:
    - `npm install` (installs what it needs)
    - `npm run ask:engine` (gets what the Ask tab needs)
@@ -427,8 +428,9 @@ help with code, FTC rules ("How many points is a HIVE tip worth?"), the open log
 - **Click a time** in an answer to jump there on the timeline.
 - **Check it:** it is a small AI model and it makes mistakes. Open **Looked up** under an answer to see the data it used,
   and look at the log yourself before changing anything on the robot.
-- General answers come from what the model learned in training, so it doesn't know recent news, and facts can be wrong.
-- It runs on your computer and can only read the open log, this guide and the FTC library. It can't open files, change anything or use the
+- General answers come from the offline Wikipedia and from what the model learned in training, so it doesn't know recent news,
+  and facts can still be wrong.
+- It runs on your computer and can only read the open log, this guide, the FTC library and the offline Wikipedia. It can't open files, change anything or use the
   internet.
 - **It is sealed off.** macOS or Windows blocks the model from the internet, your files, other apps and the clipboard before
   it reads anything. It sees only your question and what SolversScope looks up for it.

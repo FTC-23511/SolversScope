@@ -9,7 +9,7 @@ Features:
 - 6-DoF rigid body physics engine with stochastic error models and non-linear impulse bouncing
 - Drive Sim: runs your own TeleOp code on a simulated robot (motors, gears, sensors, battery) on the 3D field, with a real controller
 - Drive Competition, a driving game with bots and online matches: **WASD** (move), **← →** (turn), **Space** (shoot), **Shift** or **X** (intake)
-- Ask: answers questions about the open log, FTC rules or anything else with an AI model that runs on your computer, without internet
+- Ask: answers questions about the open log, FTC rules or anything else with an AI model that runs on your computer, without internet, and looks up general facts in an offline Wikipedia
 - Shot Lab, Auto Check, Telemetry reports, Multisim run comparison, Camera POV
 - Flexible graphs and charts, 2D and 3D field views with the Seattle Solvers CAD robot
 - Synchronized match video, joystick views, swerve vectors, console review, log statistics
@@ -53,7 +53,8 @@ npm start            # opens SolversScope in development mode
 ```
 
 From source, the Ask tab asks for its model once: press **Choose the model file…** and pick `gemma-4-e2b.gguf`, or
-either `SolversScope-Windows-model` file with the other one in the same folder.
+either `SolversScope-Windows-model` file with the other one in the same folder. For general facts it also uses the offline Wikipedia
+in `askWikipedia/wikipedia.db`, which is not in git (see "Build the installers"). Ask works without it, but gets more facts wrong.
 
 The official FTC field, the tipping-HIVE sim field and the HIVE models are FIRST CAD. They are **not in git**: keep
 them in `lite/static/bundledAssets/` (gitignored). `npm start` and the installers both read that folder.

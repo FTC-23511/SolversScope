@@ -89,9 +89,11 @@ import {
 import { CinematicMain } from "./cinematicMain";
 import { CinematicServer } from "./cinematicServer";
 import { countInstallOnce } from "./installCount";
-import { getOwletDownloadStatus, startOwletDownloadLoop } from "./owletDownloadLoop";
+import { copyBundledOwlet } from "./owletStorage";
 import { checkHootIsPro, convertHoot, CTRE_LICENSE_URL } from "./owletInterface";
 import { importRobotCad, promptRobotCad } from "./robotCad";
+import { handleAsk, stopAsk } from "./ask";
+import { handleRobotSim, stopRobotSim } from "./robotSim";
 import { listRuns } from "./runsFolder";
 import {
   cancelSimAutos,
@@ -1494,6 +1496,19 @@ async function handleHubMessage(window: BrowserWindow, message: NamedMessage) {
       });
       break;
 
+    case "robot-sim":
+      // SolversScope Drive Sim: messages for the simulated robot, and its file dialogs (see robotSim.ts)
+      handleRobotSim(window, message.data, sendMessage, async () => {
+        solversScopeAssets = await loadAssets();
+        sendAssets();
+      });
+      break;
+
+    case "ask":
+      // SolversScope Ask tab: setting up the model and its process (see ask.ts)
+      handleAsk(window, message.data, sendMessage);
+      break;
+
     case "import-robot-cad":
       // SolversScope: top-bar "Import Robot CAD" ({ file: dropped path } or {} to browse; see robotCad.ts)
       importRobotCad(window, typeof message.data?.file === "string" ? message.data.file : null).then(async (name) => {
@@ -2368,19 +2383,6 @@ function setupMenu() {
             });
           }
         },
-        {
-          label: "Owlet Download Status...",
-          click() {
-            dialog.showMessageBox({
-              type: "info",
-              title: "About",
-              message: "Owlet Download Status",
-              detail: getOwletDownloadStatus(),
-              buttons: ["Close"],
-              icon: WINDOW_ICON
-            });
-          }
-        },
         ...(isMac
           ? ([
               { type: "separator" },
@@ -3168,6 +3170,8 @@ function createHubWindow(state?: WindowState, layoutOverride?: any) {
   window.webContents.on("dom-ready", () => {
     if (!firstLoad) {
       createPorts(); // Create ports on reload
+      stopRobotSim(window.id);
+      stopAsk(window.id);
       rlogSockets[window.id]?.destroy(); // Destroy any existing RLOG sockets
     }
 
@@ -3264,7 +3268,10 @@ function createHubWindow(state?: WindowState, layoutOverride?: any) {
       if (choice === 0) event.preventDefault();
     }
   });
+  const simWindowId = window.id;
   window.once("closed", () => {
+    stopRobotSim(simWindowId);
+    stopAsk(simWindowId);
     const index = hubWindows.indexOf(window);
     if (index !== -1) hubWindows.splice(index, 1);
   });
@@ -4145,8 +4152,8 @@ app.whenReady().then(async () => {
   }, 5000);
   solversScopeAssets = await loadAssets();
 
-  // Start owlet download
-  startOwletDownloadLoop();
+  // Install the .hoot converters that ship with the app (nothing is downloaded)
+  copyBundledOwlet().catch(() => {});
 
   // Create menu and windows
   setupMenu();

@@ -23,6 +23,8 @@ import WorkerManager from "./WorkerManager";
 import { handleSimAutosDone, handleSimAutosList, handleSimAutosProgress } from "./autoPicker";
 import { handleCinematicMessage } from "./cinematic/CinematicHub";
 import { beginCompare, maybeSetUpCompare, queueRunForField } from "./compareRuns";
+import AskController from "./controllers/AskController";
+import RobotSimController from "./controllers/RobotSimController";
 import { HistoricalDataSource, HistoricalDataSourceStatus } from "./dataSources/HistoricalDataSource";
 import { LiveDataSource, LiveDataSourceStatus } from "./dataSources/LiveDataSource";
 import LiveDataTuner from "./dataSources/LiveDataTuner";
@@ -31,6 +33,7 @@ import FTCDashboardSource from "./dataSources/ftcdashboard/FTCDashboardSource";
 import { NT4Publisher, NT4PublisherStatus } from "./dataSources/nt4/NT4Publisher";
 import NT4Source, { NT4Mode } from "./dataSources/nt4/NT4Source";
 import RLOGServerSource from "./dataSources/rlog/RLOGServerSource";
+import { OnlineService } from "./multiplayer/Online";
 import { importCadFile, isCadFile, openRobotCadImport, robotCadAdded } from "./robotCadImport";
 import { handleRunsList, rememberRunFolder } from "./runPicker";
 import {
@@ -40,7 +43,6 @@ import {
   syncFieldToLog,
   useRobotModel
 } from "./simLayout";
-import { OnlineService } from "./multiplayer/Online";
 
 // Constants
 const STATE_SAVE_PERIOD_MS = 250;
@@ -101,7 +103,7 @@ window.sidebar = new Sidebar(() =>
   })
 );
 window.tabs = new Tabs();
-// Drive Sim multiplayer: the "N online" count (no network unless a Supabase project is set up; see multiplayer/Online.ts)
+// Drive Competition multiplayer: the "N online" count (no network unless a Supabase project is set up; see multiplayer/Online.ts)
 OnlineService.get().start();
 window.tuner = null;
 window.messagePort = null;
@@ -637,6 +639,24 @@ async function handleMainMessage(message: NamedMessage) {
       window.platformArch = message.data.platformArch;
       window.appVersion = message.data.appVersion;
       updateFancyWindow();
+      break;
+
+    case "robot-sim":
+      // SolversScope Drive Sim: the simulated robot's process (src/main/electron/robotSim.ts)
+      RobotSimController.receive(message.data);
+      break;
+
+    case "ask":
+      // SolversScope Ask tab: the model on this computer (src/main/electron/ask.ts)
+      AskController.receive(message.data);
+      break;
+
+    case "robot-sim-setup":
+      RobotSimController.receiveSetup(message.data);
+      break;
+
+    case "robot-sim-cad":
+      RobotSimController.receiveCad(message.data as string);
       break;
 
     case "robot-cad-installed":

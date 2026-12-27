@@ -98,6 +98,8 @@ export interface Config3dRobot {
   position: [number, number, number];
   cameras: Config3dRobot_Camera[];
   components: Config3dRobot_Component[];
+  /** Robots split by the Drive Sim (cadParts.ts): what each component is, its nodes in the original CAD, and that CAD's name. */
+  split?: { from: string; names: string[]; nodes: number[][] };
 }
 
 export interface Config3dRobot_Camera {

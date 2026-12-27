@@ -2207,3 +2207,197 @@ div.leaderboard span.tag {
   color: var(--ss-accent-ink, #0b0a06);
   background-color: var(--ss-accent);
 }
+
+/* ---------------------------------------------------------------------------------------------
+   Ask tab (AskController): set up the model, then a chat
+   --------------------------------------------------------------------------------------------- */
+
+div.ask {
+  font-variant-ligatures: none;
+  position: absolute;
+  inset: 0;
+  color: var(--ss-text);
+  background-color: var(--ss-bg);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+div.ask [hidden] {
+  display: none !important;
+}
+
+div.ask h2 {
+  margin: 0;
+  font-family: var(--ss-font-display);
+  font-size: 20px;
+  letter-spacing: 0.04em;
+}
+
+div.ask .ask-bad {
+  color: var(--ss-bad);
+}
+
+div.ask section.ask-setup {
+  max-width: 560px;
+  padding: 24px 18px;
+}
+
+div.ask div.ask-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+div.ask .ask-head button,
+div.ask .ask-setup button,
+div.ask button.ask-send {
+  padding: 6px 12px;
+  font-family: var(--ss-font-mono, inherit);
+  font-size: 12px;
+  color: var(--ss-text);
+  border: 1px solid var(--ss-border-strong);
+  border-radius: var(--ss-radius);
+}
+
+div.ask button:not(:disabled):hover {
+  border-color: var(--ss-accent);
+}
+
+div.ask .ask-setup button.ask-primary,
+div.ask button.ask-send {
+  background-color: var(--ss-accent);
+  border-color: var(--ss-accent);
+  color: var(--ss-accent-text);
+  font-weight: 700;
+}
+
+div.ask section.ask-chat {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 18px 10px 18px;
+}
+
+div.ask div.ask-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+div.ask span.ask-private {
+  flex: 1 1 200px;
+  font-size: 12px;
+  color: var(--ss-text-dim);
+}
+
+div.ask div.ask-messages {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  user-select: text;
+}
+
+div.ask div.ask-question {
+  width: fit-content;
+  max-width: 80%;
+  margin: 12px 0 8px auto;
+  padding: 7px 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background-color: var(--ss-accent-soft);
+}
+
+div.ask div.ask-answer {
+  max-width: 720px;
+  padding-left: 12px;
+  border-left: 2px solid var(--ss-accent);
+}
+
+div.ask p.ask-text {
+  margin: 0;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+div.ask p.ask-waiting {
+  color: var(--ss-text-dim);
+}
+
+div.ask button.ask-time {
+  display: inline;
+  padding: 0 3px;
+  font: inherit;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ss-accent-ink);
+  background: none;
+  border: none;
+  border-bottom: 1px dashed currentColor;
+}
+
+div.ask details {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ss-text-dim);
+}
+
+div.ask div.ask-lookup {
+  margin-top: 6px;
+  color: var(--ss-text);
+}
+
+div.ask ul.ask-sources {
+  margin: 2px 0 6px;
+  padding-left: 18px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+div.ask div.ask-result {
+  max-height: 120px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+div.ask form.ask-form {
+  display: flex;
+  gap: 8px;
+}
+
+div.ask form.ask-form textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  resize: none;
+  padding: 7px 10px;
+  font: inherit;
+  color: var(--ss-text);
+  background-color: var(--ss-surface);
+  border: 1px solid var(--ss-border-strong);
+  border-radius: var(--ss-radius);
+}
+
+div.ask p.ask-foot {
+  margin: 0;
+  font-size: 11px;
+  color: var(--ss-text-dim);
+}
+
+div.ask p.ask-text code {
+  font-family: var(--ss-font-mono);
+  font-size: 12px;
+}
+
+div.ask p.ask-text code.ask-code {
+  display: block;
+  margin: 4px 0;
+  padding: 8px 10px;
+  overflow-x: auto;
+  white-space: pre;
+  background-color: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+}

@@ -315,7 +315,7 @@ export type Field3dRendererCommand = {
   liveScore?: LiveScore | null;
   /** Camera POV tab: a camera mounted on the primary robot (robot frame, +X forward, +Y left, +Z up). */
   povCamera?: Field3dRendererCommand_PovCamera | null;
-  /** RED / BLUE tags floating over robots (Drive Sim matches). Log-frame positions. */
+  /** RED / BLUE tags floating over robots (Drive Competition matches). Log-frame positions. */
   tags?: AllianceTag[];
 };
 

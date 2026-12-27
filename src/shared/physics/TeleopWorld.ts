@@ -5,7 +5,7 @@
 // at the root directory of this project.
 
 /**
- * The BIOBUZZ field's moving parts for the Drive Sim: the same world the robot repo's auto sim runs
+ * The BIOBUZZ field's moving parts for the Drive Competition: the same world the robot repo's auto sim runs
  * (BioBuzz-2026 `sim/BioBuzzField` + `BioBuzzSim`), in the SolversScope sim frame (see GamePresets).
  *
  * - Two HIVE bars that tip about their pivots. The torque model is a straight port: each bar has its own weight,
@@ -71,9 +71,9 @@ export const TIP_GRAMS = 186;
 // FLOWERs (BioBuzzField)
 const FIELD_HALF_IN = 72;
 const FLOWER_ALONG_IN = 23.392;
-const FLOWER_FROM_WALL_IN = 2.629;
-const FLOWER_FOOT_ALONG_IN = 5.951;
-const FLOWER_FOOT_DEEP_IN = 5.013;
+export const FLOWER_FROM_WALL_IN = 2.629;
+export const FLOWER_FOOT_ALONG_IN = 5.951;
+export const FLOWER_FOOT_DEEP_IN = 5.013;
 const FLOWER_STACK_START_IN = 1.83;
 
 // Robot intake (BioBuzzSimConfig CAD_* / WEDGE_*), robot frame, inches
@@ -123,7 +123,7 @@ export interface Hive {
   pieces: CellPiece[];
 }
 
-/** Anything that holds POLLEN (a robot): the world's own `held` is the single Drive Sim robot; a match gives each robot one. */
+/** Anything that holds POLLEN (a robot): the world's own `held` is the single Drive Competition robot; a match gives each robot one. */
 export interface PieceHolder {
   held: number;
   /** Earliest time the next FLOWER pickup may happen (the roll down the wedge takes FLOWER_PICKUP_PERIOD). */

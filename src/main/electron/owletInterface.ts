@@ -9,7 +9,7 @@ import { app } from "electron";
 import fs from "fs";
 import path from "path";
 import { createUUID } from "../../shared/util";
-import { OWLET_STORAGE } from "./owletDownloadLoop";
+import { OWLET_STORAGE } from "./owletStorage";
 
 export const CTRE_LICENSE_URL =
   "https://raw.githubusercontent.com/CrossTheRoadElec/Phoenix-Releases/refs/heads/master/CTRE_LICENSE.txt";

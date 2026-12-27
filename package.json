@@ -18,6 +18,14 @@
     "fit": "rolldown tools/fit/fitLog.ts --file bundles/fit-log.mjs --format esm --platform node --log-level warn && node bundles/fit-log.mjs",
     "test:mp": "rolldown test/multiplayer/mpClient.ts --file bundles/test-mp-client.mjs --no-code-splitting --format esm --platform node --log-level warn && node test/multiplayer/mpTest.mjs",
     "test:sim": "rolldown test/sim/simTests.ts --file bundles/test-sim.mjs --format esm --platform node --log-level warn && node bundles/test-sim.mjs",
+    "test:robotsim": "rolldown test/robotsim/run.ts --file bundles/test-robotsim.mjs --format esm --platform node --log-level warn && node bundles/test-robotsim.mjs",
+    "ask:library": "rolldown tools/ask/buildLibrary.ts --file bundles/test-ask-library.mjs --format esm --platform node --log-level warn && node bundles/test-ask-library.mjs",
+    "ask:questions": "rolldown tools/ask/writeQuestions.ts --file bundles/test-ask-questions.mjs --format esm --platform node --log-level warn && node bundles/test-ask-questions.mjs",
+    "ask:engine": "node tools/ask/fetchEngine.mjs",
+    "test:ask": "rolldown test/ask/askTests.ts --file bundles/test-ask.mjs --format esm --platform node --log-level warn && node bundles/test-ask.mjs",
+    "test:ask-sandbox": "rolldown test/ask/askSandbox.ts --file bundles/test-ask-sandbox.mjs --format esm --platform node --log-level warn && node bundles/test-ask-sandbox.mjs",
+    "test:ask-model": "rolldown test/ask/askModel.ts --file bundles/test-ask-model.mjs --format esm --platform node --log-level warn && node bundles/test-ask-model.mjs",
+    "test:cad": "rolldown test/robotsim/cadParts.test.ts --file bundles/test-cad.mjs --format esm --platform node --log-level warn && node bundles/test-cad.mjs",
     "build": "npm run compile && npm run wasm:compile && npm run docs:build-embed && electron-builder build",
     "build-linux": "npm run compile && npm run wasm:compile && npm run docs:build-embed && electron-builder build -c.electronVersion=37.10.3",
     "fast-build": "npm run compile && npm run wasm:compile && npm run docs:build-embed && electron-builder build --dir",
@@ -65,6 +73,7 @@
     "heatmap.js": "github:jwbonner/heatmap.js#24b4455c95f5e54cb50ab8bb06f9229d30426362",
     "license-check-and-add": "^4.0.5",
     "mathjs": "11.3.0",
+    "pdfjs-dist": "^6.5.438",
     "prettier": "3.0.3",
     "prettier-plugin-organize-imports": "^4.0.0",
     "protobufjs": "^8.3.0",
@@ -116,6 +125,7 @@
     "files": [
       "www/**/*",
       "bundles/**/*",
+      "!bundles/test-*",
       "icons/**/*.png",
       "!icons/**/*.iconset",
       "bundledAssets/**/*",
@@ -132,7 +142,8 @@
     "extraResources": [
       "LICENSE",
       "ThirdPartyLicenses.txt",
-      "eng.traineddata.gz"
+      "eng.traineddata.gz",
+      "simRuntime"
     ],
     "fileAssociations": [
       {
@@ -200,6 +211,12 @@
       }
     ],
     "mac": {
+      "extraResources": [
+        {
+          "from": "askEngine/${os}-${arch}",
+          "to": "askEngine"
+        }
+      ],
       "target": "dmg",
       "identity": "-",
       "icon": "icons/app/app-icon.icns",

@@ -35,7 +35,7 @@ export function setPath(obj: any, path: string, value: any) {
 
 /**
  * Builds the shared simulation settings panel (sticky action buttons + collapsible sections).
- * Used by the Shot Lab and Drive Sim tabs so they look and behave the same.
+ * Used by the Shot Lab and Drive Competition tabs so they look and behave the same.
  */
 export class SimForm {
   private container: HTMLElement;
@@ -182,7 +182,7 @@ export class SimForm {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Shared shooter setup: the Drive Sim shoots with whatever was last set up in a Shot Lab tab
+// Shared shooter setup: the Drive Competition shoots with whatever was last set up in a Shot Lab tab
 // ---------------------------------------------------------------------------------------------
 
 let sharedShotLabConfig: ShotLabConfig | null = null;

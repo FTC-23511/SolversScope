@@ -9,7 +9,7 @@
  *  ROBOT CONSTANTS: the one place to type in numbers measured on the real robot and real game pieces.
  * ============================================================================================================
  *
- * Shot Lab, Drive Sim, Auto Check and the loose-ball physics all read their starting numbers from here.
+ * Shot Lab, Drive Competition, Auto Check and the loose-ball physics all read their starting numbers from here.
  * Change a number, run `npm run test:sim`, then `npm run compile` (or `npm run watch`) and restart SolversScope.
  *
  * HOW TO FILL IT IN
@@ -22,7 +22,7 @@
  *     prints the fitted numbers next to the ones here and writes a .fit.md report. Copy them only if it
  *     reports no warnings.
  *
- * Tabs you already have open keep the numbers they saved; open a new Shot Lab / Drive Sim tab to pick up changes.
+ * Tabs you already have open keep the numbers they saved; open a new Shot Lab / Drive Competition tab to pick up changes.
  * This file is plain data: it imports no physics code, so anything can import it.
  */
 
@@ -143,11 +143,11 @@ export const MECHANISMS = {
   turret: {
     source: "estimate",
     timeConstant: 0.08,
-    /** deg/s at full power. The Drive Sim's turret turns at this rate (its "Turret" settings start from it). */
+    /** deg/s at full power. The Drive Competition's turret turns at this rate (its "Turret" settings start from it). */
     maxSpeed: 360,
     /**
      * Travel each way from straight ahead (deg). From the robot repo: Constants.MAX_TURRET_ANGLE = 3.098 rad (177.5 deg),
-     * half the 355 deg the servos reach. The Drive Sim's turret stops at these.
+     * half the 355 deg the servos reach. The Drive Competition's turret stops at these.
      */
     minPosition: -177.5,
     maxPosition: 177.5,
@@ -198,8 +198,8 @@ export const GAME_PIECES = {
 
 // ------------------------------------------------------------------------------------------------ Loose balls on the field
 /**
- * Balls rolling and bouncing on the tiles in Drive Sim (PiecePhysics.ts). These are copied from the robot repo's
- * sim field (BioBuzzField.world() / GamePiecePhysicsConfig) so Drive Sim matches the auto sim: if you measure
+ * Balls rolling and bouncing on the tiles in Drive Competition (PiecePhysics.ts). These are copied from the robot repo's
+ * sim field (BioBuzzField.world() / GamePiecePhysicsConfig) so Drive Competition matches the auto sim: if you measure
  * new ones, change them in the robot repo too.
  * Note: the flight sims use GAME_PIECES.*.restitution (0.45) for the same tile bounce. Once you've done a drop
  * test, put the same measured number in both.
@@ -275,7 +275,8 @@ export function constantSources(): { group: string; source: string }[] {
     { group: "GAME_PIECES.pollen", source: GAME_PIECES.pollen.source },
     { group: "GAME_PIECES.nectar", source: GAME_PIECES.nectar.source },
     { group: "LOOSE_BALLS", source: LOOSE_BALLS.source },
-    { group: "SHOT_ERROR", source: SHOT_ERROR_SOURCE }
+    { group: "SHOT_ERROR", source: SHOT_ERROR_SOURCE },
+    { group: "EMULATOR", source: EMULATOR.source }
   ];
 }
 
@@ -283,3 +284,37 @@ export function constantSources(): { group: string; source: string }[] {
 export function isEstimate(source: string): boolean {
   return source.trim().toLowerCase().startsWith("estimate");
 }
+
+// ------------------------------------------------------------------------------------------------ Drive Sim (robot emulator)
+/**
+ * Things the Drive Sim (the tab that runs your real TeleOp code) can't read off a spec sheet. What your robot is built from
+ * (motors, gears, weights) is set in that tab's Hardware panel; these are the small print under it.
+ */
+export const EMULATOR = {
+  source: "estimate",
+  /** Tire slip speed (m/s) at which a wheel on foam tiles reaches most of its grip. */
+  slipSpeedMps: 0.04,
+  /** Drag of mecanum / omni rollers turning under load, and of any wheel rolling on foam tiles (share of the weight on it). */
+  rollerDrag: 0.06,
+  rollingDrag: 0.02,
+  /** Robot frame against a wall or the HIVE frame: bounce (0 to 1) and friction. */
+  frameBounce: 0.1,
+  frameFriction: 0.25,
+  /** The hub's own draw (A). */
+  hubAmps: 0.5,
+  /** The battery voltage at which a Control Hub drops its motors, and at which they come back (V). */
+  brownoutVolts: 6.5,
+  recoverVolts: 7.5,
+  /** Servos: error at which they push with full force (deg), and the error they ignore (deg). */
+  servoFullErrorDeg: 5,
+  servoDeadbandDeg: 0.25,
+  /** Shot to shot, one standard deviation: exit speed (%) and direction (deg). Film a burst from one spot. */
+  shotSpeedSpreadPct: 1,
+  shotAngleSpreadDeg: 0.5,
+  /** Ball surface speed below which the flywheel can't take a ball (m/s). */
+  minLaunchSpeedMps: 1.5,
+  /** Sensor noise, one standard deviation. */
+  imuNoiseDeg: 0.02,
+  analogNoiseVolts: 0.002,
+  distanceNoiseMm: 3
+};

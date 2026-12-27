@@ -5,7 +5,7 @@
 // at the root directory of this project.
 
 /**
- * A Drive Sim multiplayer session: find or make a lobby, play matches in it, leave.
+ * A Drive Competition multiplayer session: find or make a lobby, play matches in it, leave.
  *
  * Matchmaking: a lobby is one field of up to 4 players. Join the open lobby with the most players waiting (hosts
  * advertise lobbies in the online presence channel, counting the lobby's members); if there is none, or all are full,
@@ -66,7 +66,7 @@ const FULL_COUNTDOWN = 3;
  * Realtime message budget (see Online.ts: sends + deliveries count, one limit for every lobby). A full lobby is 5
  * snapshots to 3 players (20) + each player's inputs to the host only (2-10 a second each, sent + delivered): about
  * 35-40 a second, half the old 5 Hz-to-everyone design. Robots keep moving between messages (every window runs the
- * match with the last sticks it got) and the Drive Sim view smooths corrections, so this looks smooth.
+ * match with the last sticks it got) and the Drive Competition view smooths corrections, so this looks smooth.
  * All rates halve while the server says the project is over its limit.
  */
 const SNAPSHOT_PERIOD = 0.2;
@@ -182,16 +182,16 @@ export class MultiplayerSession {
   private readyInPregame = false;
   /** Leaderboard: whether another person (not just bots) was on the field at any point of the match we're playing. */
   private playedWithPeople = false;
-  /** Called once per match this player played start to finish (the Drive Sim adds it to the leaderboard). */
+  /** Called once per match this player played start to finish (the Drive Competition adds it to the leaderboard). */
   onMatchResult: ((result: MatchResult) => void) | null = null;
 
-  /** `getDrivetrain` = this player's Drive Sim drivetrain settings, read every frame (so edits apply mid-match). */
+  /** `getDrivetrain` = this player's Drive Competition drivetrain settings, read every frame (so edits apply mid-match). */
   constructor(
     shotConfig: ShotLabConfig,
     private readonly getDrivetrain: () => DrivetrainConfig = () => DEFAULT_DRIVETRAIN,
     /** This player's robot CAD (asset name, "" = team CAD). */
     private readonly getModel: () => string = () => "",
-    /** This player's turret calibration (Drive Sim → Turret). */
+    /** This player's turret calibration (Drive Competition → Turret). */
     private readonly getTurret: () => TurretCalibration = () => DEFAULT_TURRET
   ) {
     this.match = new MatchWorld(shotConfig);

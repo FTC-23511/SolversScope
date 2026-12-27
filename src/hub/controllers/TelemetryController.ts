@@ -21,7 +21,7 @@ const SOURCE_LABELS: Record<SourceId, string> = {
   auto: "Automatic",
   ftc: "FTC Dashboard telemetry",
   robot: "Robot code (RealOutputs)",
-  drive: "Drive Sim",
+  drive: "Drive Competition",
   shotlab: "Shot Lab",
   all: "Everything in the log"
 };
@@ -331,7 +331,7 @@ export default class TelemetryController implements TabController {
     if (keys.length === 0) {
       return empty(
         "No data yet. Connect to the robot with FTC Dashboard running (File → Connect to Robot), " +
-          "open a log, or record a run in the Drive Sim tab."
+          "open a log, or record a run in the Drive Competition tab."
       );
     }
 
@@ -358,7 +358,7 @@ export default class TelemetryController implements TabController {
       header.opMode = typeof opModeName === "string" && opModeName.length > 0 ? opModeName : "Robot code";
       header.state = typeof leg === "string" && leg.length > 0 ? leg : "SIM";
     } else {
-      header.opMode = source === "drive" ? "Drive Sim" : "Shot Lab";
+      header.opMode = source === "drive" ? "Drive Competition" : "Shot Lab";
       header.state = "SIM";
       const battery = this.valueAt(DRIVE_SIM_LOG_PREFIX + "/BatteryVolts", t);
       header.battery = source === "drive" && typeof battery === "number" ? battery : null;

@@ -5,7 +5,7 @@
 // at the root directory of this project.
 
 /**
- * The AI driver for Drive Sim match bots. Built to play like people, not like a script:
+ * The AI driver for Drive Competition match bots. Built to play like people, not like a script:
  *
  * - A personality per bot, re-rolled every match (pace, reaction time, how many POLLEN it holds before shooting, favourite
  *   shooting range, whether it shoots on the move, risk around opponents, defense, strafing vs turn-and-drive, the side

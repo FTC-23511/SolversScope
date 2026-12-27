@@ -8,7 +8,7 @@
  * Season presets: the scoring targets, field zones, obstacles and game pieces of an FTC game, in
  * the simulator's field frame.
  *
- * SIM FIELD FRAME (used by Shot Lab / Drive Sim): origin at the field center, viewed from the
+ * SIM FIELD FRAME (used by Shot Lab / Drive Competition): origin at the field center, viewed from the
  * audience: +X toward the BLUE alliance wall (right), +Y away from the audience (toward the rear
  * wall), +Z up. Red alliance wall is x = -72 in. If your robot code uses a different FTC field
  * frame, rotate its poses into this one before comparing.
@@ -354,7 +354,7 @@ export function hiveSolids(angles: { red: number; blue: number }): FieldSolid[] 
 
 /**
  * Bar angles for a shot at `alliance`'s `upCell`: that HIVE fully tipped that way, the other at `angles` when given (the
- * Drive Sim's live bars) or else where the match starts it (red audience CELL up, blue rear CELL up).
+ * Drive Competition's live bars) or else where the match starts it (red audience CELL up, blue rear CELL up).
  */
 export function hiveAnglesForShot(
   alliance: Alliance,

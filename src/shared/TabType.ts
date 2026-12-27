@@ -26,7 +26,10 @@ enum TabType {
   AutoCheck,
   MultiField,
   CameraPov,
-  Leaderboard
+  Leaderboard,
+  /** Runs the team's real TeleOp code (titled "Drive Sim"; DriveSim above is the "Drive Competition" tab). */
+  RobotSim,
+  Ask
 }
 
 export default TabType;
@@ -43,7 +46,9 @@ export const SOLVERS_TAB_TYPES = [
   TabType.AutoCheck,
   TabType.MultiField,
   TabType.CameraPov,
-  TabType.Leaderboard
+  TabType.Leaderboard,
+  TabType.RobotSim,
+  TabType.Ask
 ];
 
 /** Tab types offered in the New Tab menus (everything but Documentation; plain mode drops SolversScope's tabs). */
@@ -103,7 +108,7 @@ export function getDefaultTabTitle(type: TabType): string {
     case TabType.ShotLab:
       return "Shot Lab";
     case TabType.DriveSim:
-      return "Drive Sim";
+      return "Drive Competition";
     case TabType.Telemetry:
       return "Telemetry";
     case TabType.AutoCheck:
@@ -114,6 +119,10 @@ export function getDefaultTabTitle(type: TabType): string {
       return "Camera POV";
     case TabType.Leaderboard:
       return "Leaderboard";
+    case TabType.RobotSim:
+      return "Drive Sim";
+    case TabType.Ask:
+      return "Ask";
     default:
       return "";
   }
@@ -161,6 +170,10 @@ export function getTabIcon(type: TabType): string {
       return "🎥";
     case TabType.Leaderboard:
       return "🏆";
+    case TabType.RobotSim:
+      return "🤖";
+    case TabType.Ask:
+      return "💡";
     default:
       return "";
   }
@@ -210,6 +223,10 @@ export function getTabAccelerator(type: TabType): string {
           return "B";
         case TabType.Leaderboard:
           return "R";
+        case TabType.RobotSim:
+          return "O";
+        case TabType.Ask:
+          return "A";
         default:
           return "";
       }

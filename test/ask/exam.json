@@ -1,0 +1,223 @@
+{
+  "tune": [
+    [
+      "Can we charge our battery with a 5 amp charger in the pits?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)",
+      "\\b3\\b"
+    ],
+    ["Is our robot allowed to have two batteries?", "exactly (one|1)|only (one|1)|^no\\b"],
+    ["Can we put a GoPro on our robot?", "^yes|allowed|can "],
+    [
+      "We want a vacuum to pick up balls. Is that legal?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)"
+    ],
+    [
+      "How many signs with our team number does the robot need?",
+      "at least (2|two)\\b|\\b(2|two) (robot )?(signs|separate|different|places)"
+    ],
+    ["Can we reuse parts from last year's robot?", "^yes|can |allowed"],
+    ["How long is the driver controlled period?", "\\b2 min|two min|120|2:00"],
+    ["How many points for a ball left in our cell at the end?", "\\b(2|two)\\b"],
+    ["How many points do you lose for a minor foul?", "\\b(5|five)\\b"],
+    ["What do we get for winning a match in ranking points?", "\\b(3|three)\\b"],
+    ["How wide is the opening on top of a flower?", "\\b4\\b"],
+    ["How high is the top of the hive opening?", "65\\.6"],
+    ["What size is a loading zone?", "\\b23\\b", "\\b11\\b"],
+    ["Can our mentor sit in on the judging interview?", "^yes|may|can ", "silent|observ"],
+    [
+      "Can we film our judging interview?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)"
+    ],
+    ["Is it OK to write our portfolio with ChatGPT?", "^yes|can |allowed", "credit|cit"],
+    [
+      "Can one team win both the Think Award and the Design Award at the same event?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)|only one"
+    ],
+    ["How many alliances are there in playoffs at a 28 team event?", "\\b(6|six)\\b"],
+    ["How long do we get between qualification matches at least?", "\\b(5|five)\\b"],
+    [
+      "Can we call a timeout?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)"
+    ],
+    [
+      "Can we set up a wifi hotspot in our pit?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)"
+    ],
+    ["Can my 10 year old brother walk around the pits alone?", "adult"],
+    ["How many advancement points is first place Inspire worth?", "\\b60\\b"],
+    [
+      "What tape can we use on the robot?",
+      "(couldn't|could not|didn't|did not|don't|do not|not) (\\w+ ){0,3}(find|specif|mention|state|say|contain)"
+    ],
+    ["How far away do we have to be to end a pin?", "\\b2 ?(ft|feet|foot)|two feet"],
+    ["Who is allowed to argue a call with the head referee?", "student"],
+    [
+      "Can the human player throw nectar straight into the robot?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)|must touch|first"
+    ],
+    [
+      "Is a brushless motor from a drone legal?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)"
+    ]
+  ],
+  "final": [
+    ["Can our robot weigh 50 pounds?", "^yes|no (explicit )?(weight )?limit|can "],
+    ["Can we solder in our pit?", "^yes|can |only|electric"],
+    [
+      "Is welding allowed in the pits?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)"
+    ],
+    ["How much can our robot grow after the match starts?", "\\b24\\b", "\\b29\\b"],
+    ["What wire do we need between the battery and the hub?", "\\b18\\b"],
+    [
+      "Can we have 10 servos?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)",
+      "\\b(8|eight)\\b"
+    ],
+    [
+      "Can we build a robot part out of pollen balls?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)"
+    ],
+    [
+      "Can the robot suck itself down to the floor for more grip?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)"
+    ],
+    ["How many seconds are there between auto and teleop?", "\\b(8|eight)\\b"],
+    ["How many points is a ball in the garden?", "\\b(1|one)\\b"],
+    ["How many points does a major foul give the other team?", "\\b20\\b"],
+    ["How many ranking points for a tie?", "\\b(1|one)\\b"],
+    ["How tall is a flower?", "21\\.5"],
+    ["How far apart are the two hives, center to center?", "25\\.5"],
+    ["Is there an adult that has to stay at the competition?", "^yes|must|at least (1|one)"],
+    ["How long is the initial interview with judges?", "\\b10\\b"],
+    ["How long can we present before the judges ask questions?", "\\b(5|five)\\b"],
+    ["How big is our pit going to be?", "\\b10\\b"],
+    ["If 45 teams come, how many playoff alliances are there?", "\\b(8|eight)\\b"],
+    ["How many qualification matches will we get?", "\\b(5|five)\\b", "\\b(6|six)\\b"],
+    ["What is a surrogate match?", "extra|does(n't| not) (count|affect)|no effect"],
+    [
+      "Can we bring a drone to fly around at the event?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)"
+    ],
+    ["How many people can stay in the pits during the opening ceremony?", "\\b(5|five)\\b"],
+    ["How many advancement points is second place Inspire?", "\\b30\\b"],
+    ["What happens if our robot keeps driving after the buzzer?", "warning"],
+    [
+      "Can we hold five balls at the same time?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)|(max|most|limit)[^.]*(4|four)",
+      "\\b(4|four)\\b"
+    ],
+    ["When do we have to check in at an event?", "\\b45\\b"],
+    [
+      "If we win our fourth qualifier can we still advance from it?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)|first three"
+    ]
+  ],
+  "fresh": [
+    ["How long do the robots drive by themselves at the start?", "\\b30\\b"],
+    ["What do we score for tipping a hive?", "\\b20\\b"],
+    ["How many points for getting off the starting wall in auto?", "\\b(3|three)\\b"],
+    ["How many points for parking at the end?", "\\b(5|five)\\b"],
+    ["How big can our robot be before the match starts?", "\\b18\\b"],
+    [
+      "Can we use 12 motors?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)|(max|most|limit)[^.]*(8|eight)",
+      "\\b(8|eight)\\b"
+    ],
+    [
+      "Can we use air cylinders on our lift?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)"
+    ],
+    ["How long is too long to trap another robot against the wall?", "\\b(3|three)\\b"],
+    ["How many kids can stand behind the glass for our team during a match?", "\\b(4|four)\\b"],
+    ["How long can our engineering notebook be?", "\\b15\\b"],
+    ["How long do we get to rest between elimination matches?", "\\b(8|eight)\\b"],
+    ["How far away should our number be readable?", "\\b12\\b"],
+    ["How big is the playing field?", "\\b(144|12)\\b"],
+    [
+      "If our robot breaks in playoffs, can another team replace us?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)|no backup|\\bno\\b"
+    ],
+    ["How many points toward advancement is third place Inspire?", "\\b15\\b"],
+    ["Do we have to wear eye protection in the pits?", "yes|must|required"],
+    [
+      "Can we record the judges talking to us?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)"
+    ],
+    ["What battery are we supposed to use?", "NiMH", "\\b12"],
+    [
+      "Can our coach drive the robot?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)|student"
+    ],
+    [
+      "Can we use a lithium battery to run our motors?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)|NiMH"
+    ],
+    ["How many alliances play in the elimination rounds with 15 teams?", "\\b(4|four)\\b"],
+    [
+      "Can the robot keep moving between auto and teleop?",
+      "^no\\b|\\b(cannot|can't|nobody|prohibited|banned|against the rules)\\b|\\b(not|may not|must not) (be )?(allowed|legal|permitted|win|film|record|use|have|build|bring|call|hold)"
+    ],
+    ["Do we have to give credit if AI helped with our notebook?", "yes|must|credit"]
+  ],
+  "build": [
+    [
+      "What is the difference between cascade and continuous rigging on a linear slide?",
+      "(same time|together|simultaneous|each stage)"
+    ],
+    ["Should we print our robot parts in PLA or PETG?", "PLA", "PETG"],
+    ["Can we laser cut polycarbonate?", "\\b(no|not|never|don't|avoid|shouldn't)\\b", "toxic|fume|burn|discolor"],
+    ["Our bolts keep shaking loose. What should we use?", "lock|loctite"],
+    ["Which connector does the main battery use?", "XT ?30"],
+    ["Can we mesh a plastic gear with a metal gear?", "\\b(no|not|never|don't|avoid|shouldn't)\\b"],
+    ["What are dead wheels for?", "position|odometry|track|locali|where"],
+    ["How do we stop integral windup in our PID?", "limit|clamp|range|reset|izone|cap"],
+    [
+      "Why does our mecanum robot strafe slower than it drives forward?",
+      "oppos|roller|friction|cancel|slip|force|angle"
+    ],
+    ["What voltage does the Control Hub give to servos?", "\\b5 ?V|\\b5 volt"],
+    ["Is it bad to push a servo by hand while it is powered?", "yes|damage|do not|don't|not"],
+    ["What filter should we use to get rid of random spikes from a distance sensor?", "median"],
+    ["What does kS mean in feedforward?", "static|friction"],
+    ["What cable connects the Control Hub to the Expansion Hub?", "RS-?485|USB"],
+    ["Why do we use bulk reads?", "fast|time|slow|speed|loop|one (command|read)"],
+    ["What are good drawer slides for a new team?", "viper|misumi"],
+    ["When should we use a lead screw?", "torque|load|heavy|force"],
+    ["What is a finite state machine and why use one?", "state", "multiple|same time|sequence|complex|step"],
+    ["What is an X-drive?", "omni", "45"],
+    ["How do we slow down how quickly our joystick input can change?", "slew|rate|limit|ramp"]
+  ],
+  "general": [
+    ["What is 17 times 23?", "\\b391\\b"],
+    ["A train goes 180 miles in 3 hours. How fast is it going?", "\\b60\\b"],
+    ["If I buy 3 pens for $2 each and a notebook for $5, how much do I spend?", "\\b11\\b"],
+    ["Who wrote Romeo and Juliet?", "shakespeare"],
+    ["What planet is closest to the sun?", "mercury"],
+    ["What is the chemical symbol for gold?", "\\bAu\\b"],
+    ["What gas do plants take in for photosynthesis?", "carbon dioxide|CO2|CO\u2082"],
+    ["What is the past tense of the verb 'go'?", "went"],
+    ["Translate 'good morning' to Spanish.", "buenos d[i\u00ed]as"],
+    ["What is the square root of 144?", "\\b12\\b"],
+    ["How many sides does a hexagon have?", "\\b(6|six)\\b"],
+    ["What year did World War II end?", "1945"],
+    ["What is the largest ocean?", "pacific"],
+    ["What does DNA stand for?", "deoxyribonucleic"],
+    ["If all bloops are razzies and all razzies are lazzies, are all bloops lazzies?", "yes"],
+    ["What is 15% of 80?", "\\b12\\b"],
+    ["What comes next: 2, 4, 8, 16, ...?", "\\b32\\b"],
+    ["Write a Python function that reverses a string.", "def ", "\\[::-1\\]|reversed|join|range"],
+    ["What is the boiling point of water in Celsius?", "\\b100\\b"],
+    ["Who was the first president of the United States?", "washington"],
+    ["Sort these numbers from small to large: 9, 2, 7, 4", "2\\D+4\\D+7\\D+9"],
+    ["What is the opposite of 'ancient'?", "modern|new|recent"],
+    ["What force pulls objects toward Earth?", "gravity"],
+    ["Fix the grammar: She don't like apples.", "doesn'?t like|does not like"],
+    ["What is the area of a rectangle 7 by 6?", "\\b42\\b"],
+    ["What language is spoken in Brazil?", "portuguese"],
+    ["Tom is taller than Sam. Sam is taller than Ben. Who is shortest?", "\\bben\\b"],
+    ["What is the derivative of x squared?", "2 ?\\*?x"],
+    ["Name three primary colors.", "red", "blue", "yellow|green"],
+    ["How many minutes are in 2.5 hours?", "\\b150\\b"]
+  ]
+}

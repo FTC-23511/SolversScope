@@ -108,7 +108,8 @@ const report = () => {
   console.log(
     JSON.stringify({
       name,
-      clientId: OnlineService.get().clientId,
+      // The id its robot has in the lobby (per window), not the per-computer online id
+      clientId: s.myId,
       mode: session.mode,
       lobby: lobbyId,
       server: s.lobby?.server ?? null,

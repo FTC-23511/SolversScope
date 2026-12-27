@@ -11,7 +11,9 @@ import path from "path";
 // SolversScope: running from source (`npm start`) would otherwise keep its settings in a separate "Electron" folder, so
 // your tabs and preferences seemed to vanish. Use the installed app's folder instead (must run before anything reads
 // userData, which is why it lives at the top of this module).
-if (!app.isPackaged) app.setPath("userData", path.join(app.getPath("appData"), "SolversScope"));
+// (--user-data-dir gives a dev run its own folder, so a test never touches your saved tabs)
+if (!app.isPackaged && !app.commandLine.hasSwitch("user-data-dir"))
+  app.setPath("userData", path.join(app.getPath("appData"), "SolversScope"));
 
 /**
  * The tabs file. Installed builds use "state-<version>.json". Running from source shares the installed app's newest one

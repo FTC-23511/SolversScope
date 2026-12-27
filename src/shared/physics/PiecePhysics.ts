@@ -5,7 +5,7 @@
 // at the root directory of this project.
 
 /**
- * Loose game piece physics for the Drive Sim, copied from the numbers of the auto sim's engine (its
+ * Loose game piece physics for the Drive Competition, copied from the numbers of the auto sim's engine (its
  * `GamePiecePhysics` / `GamePiecePhysicsConfig`, with the BioBuzz repo's overrides in `BioBuzzField.world()`):
  * gravity, bounces on the tiles / walls / obstacles, rolling friction that brings a ball to rest, ball-ball collisions, and the
  * robot's own body pushing balls around (its chassis and floor wedges, as boxes that turn with the robot).
@@ -78,7 +78,7 @@ export interface SolidBox {
 }
 
 /** A box of the robot's body, in the robot frame (inches, like BioBuzzSimConfig.robotBoxes). */
-interface RobotBox {
+export interface RobotBox {
   name: string;
   cx: number;
   cy: number;
@@ -106,6 +106,8 @@ export interface PhysicsRobot {
   omega: number;
   /** False while the intake is lowered and has room: balls ride over the wedges into the mouth instead of being shoved. */
   wedgesSolid: boolean;
+  /** Its solid boxes near the tiles, when it isn't the team's CAD robot. */
+  boxes?: RobotBox[];
 }
 
 /** One contact of a sphere with the robot's boxes: pushes the piece out and bounces it off the moving body. */
@@ -118,7 +120,7 @@ function collideRobot(piece: FieldPiece, robot: PhysicsRobot) {
   // Piece in the robot frame (m)
   const lx = dx * c + dy * s;
   const ly = -dx * s + dy * c;
-  for (const box of ROBOT_BOXES) {
+  for (const box of robot.boxes ?? ROBOT_BOXES) {
     if (box.wedge && !robot.wedgesSolid) continue;
     const cx = box.cx * IN;
     const cy = box.cy * IN;

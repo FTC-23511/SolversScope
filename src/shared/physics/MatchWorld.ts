@@ -5,7 +5,7 @@
 // at the root directory of this project.
 
 /**
- * A full BIOBUZZ match for the Drive Sim: up to four robots (two per alliance) on one TeleopWorld field, with the
+ * A full BIOBUZZ match for the Drive Competition: up to four robots (two per alliance) on one TeleopWorld field, with the
  * match clock (one 1:30 driving period: players drive the whole match, no AUTO), robot-to-robot contact, every robot's intake and shooter,
  * and the score from the Competition Manual (Table 10-2, see the robot repo's game.md).
  *
@@ -55,7 +55,7 @@ import { Random } from "./vector";
 const IN = 0.0254;
 
 /**
- * Drive Sim matches skip AUTO (a robot driving itself takes the sticks away from its player) and are one 1:30 driving
+ * Drive Competition matches skip AUTO (a robot driving itself takes the sticks away from its player) and are one 1:30 driving
  * period. Set AUTO_SECONDS / TRANSITION_SECONDS above 0 to bring an AUTO back (every robot then runs its BotBrain).
  */
 export const AUTO_SECONDS = 0;
@@ -130,13 +130,13 @@ export interface MatchRobot extends PieceHolder {
   endPark: boolean | null;
   /** Touched a wall or field element in the last step. */
   touching: boolean;
-  /** This robot's own drivetrain: a player's Drive Sim settings (bots: the team's RobotConstants defaults). */
+  /** This robot's own drivetrain: a player's Drive Competition settings (bots: the team's RobotConstants defaults). */
   drivetrain: DrivetrainConfig;
   /** Robot CAD the player picked, by asset name ("" = the team CAD). Drawn where that model is installed. */
   model: string;
   /** Turret angle now (deg from straight ahead): it turns toward its aim at its own speed. */
   turretYaw: number;
-  /** This robot's turret calibration (a player's Drive Sim Turret settings; bots: the team's). Not calibrated = fixed shooter. */
+  /** This robot's turret calibration (a player's Drive Competition Turret settings; bots: the team's). Not calibrated = fixed shooter. */
   turret: TurretCalibration;
   /** The AI that drives it (bots always; every robot during AUTO). Only on the machine that controls it. */
   brain?: BotBrain;
@@ -1075,7 +1075,7 @@ export function encodeDrivetrain(d: DrivetrainConfig): number[] {
 }
 
 /**
- * Reads a drivetrain from the network, kept inside the Drive Sim form's limits (a bad or hostile value can't make a robot
+ * Reads a drivetrain from the network, kept inside the Drive Competition form's limits (a bad or hostile value can't make a robot
  * 10 m wide or 50 m/s fast). Anything missing comes from the team defaults.
  */
 export function decodeDrivetrain(a: unknown): DrivetrainConfig {

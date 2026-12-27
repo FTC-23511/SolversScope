@@ -39,6 +39,12 @@ export default class Field3dRendererImpl implements TabRenderer {
   private LOWER_POWER_MAX_FPS = 30;
   private MAX_ORBIT_FOV = 160;
   private MIN_ORBIT_FOV = 10;
+  /** Lowest the orbit camera and its target may go (meters above the floor): no looking from under the ground. */
+  private MIN_CAMERA_HEIGHT = 0.05;
+  private GROUND_BOUNDARY = new THREE.Box3(
+    new THREE.Vector3(-1e5, this.MIN_CAMERA_HEIGHT, -1e5),
+    new THREE.Vector3(1e5, 1e5, 1e5)
+  );
   private ORBIT_FIELD_FRC_DEFAULT_TARGET = new THREE.Vector3(0, 0.5, 0);
   private ORBIT_FIELD_FTC_DEFAULT_TARGET = new THREE.Vector3(0, 0.2, 0);
   private ORBIT_ROBOT_FRC_DEFAULT_TARGET = new THREE.Vector3(0, 0.5, 0);
@@ -250,6 +256,11 @@ export default class Field3dRendererImpl implements TabRenderer {
       this.controls.infinityDolly = true;
       this.controls.dollyToCursor = true;
       this.controls.dollySpeed = 0.25;
+      // Never under the ground: the camera stays above its target (just short of level) and the target stays above
+      // the floor (world Y up; both orbit modes keep the floor at Y = 0)
+      // (applied in the orbit modes only: the FTC driver-station view aims below the floor, see `orbitalCamera`)
+      this.controls.maxPolarAngle = Math.PI / 2 - 0.03;
+      this.controls.setBoundary(this.GROUND_BOUNDARY);
     }
 
     // Add lights
@@ -608,6 +619,15 @@ export default class Field3dRendererImpl implements TabRenderer {
       rotate(-2.5 * delta, 0);
     }
     controlsUpdated = this.controls.update(delta) || controlsUpdated;
+    if (this.controls.enabled) {
+      // Backstop for moves the limits above don't cover (dolly to cursor, keyboard rotate)
+      const eye = this.controls.getPosition(new THREE.Vector3());
+      if (eye.y < this.MIN_CAMERA_HEIGHT) {
+        this.controls.setPosition(eye.x, this.MIN_CAMERA_HEIGHT, eye.z, false);
+        this.controls.update(0);
+        controlsUpdated = true;
+      }
+    }
 
     // Check for new parameters
     let commandString = JSON.stringify(command);
@@ -931,6 +951,7 @@ export default class Field3dRendererImpl implements TabRenderer {
       let dsCamera = this.cinematic === null && this.cameraIndex < CameraIndexEnum.OrbitRobot;
       if (orbitalCamera !== this.controls.enabled) {
         this.controls.enabled = orbitalCamera;
+        this.controls.setBoundary(orbitalCamera ? this.GROUND_BOUNDARY : undefined);
       }
 
       // Update container and camera based on mode

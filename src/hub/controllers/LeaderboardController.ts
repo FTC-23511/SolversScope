@@ -6,7 +6,7 @@
 
 /**
  * Leaderboard tab (SolversScope): your account (username only), your stats with your global rank in each, then the
- * leaderboards for each stat. Every Drive Sim multiplayer match you finish counts (src/hub/leaderboard/Leaderboard.ts):
+ * leaderboards for each stat. Every Drive Competition multiplayer match you finish counts (src/hub/leaderboard/Leaderboard.ts):
  * on the Solo board when it was only you and bots, on the Multiplayer board when another person played.
  * Builds everything in its renderer element; the tab's renderer is a no-op.
  */
@@ -79,7 +79,7 @@ export default class LeaderboardController implements TabController {
       '<div class="lb-modes" role="tablist"></div>' +
       '<h3>Your stats</h3><section class="lb-me"></section>' +
       '<h3>Leaderboards</h3><div class="lb-chips" role="tablist"></div><section class="lb-board"></section>' +
-      '<p class="lb-foot">Every Drive Sim multiplayer match you play from start to finish counts: on the Solo boards when ' +
+      '<p class="lb-foot">Every Drive Competition multiplayer match you play from start to finish counts: on the Solo boards when ' +
       "it was only you and bots, on the Multiplayer boards when another person played. " +
       "Points contributed = your own park points, your share of your alliance's HIVE points (by your CELL hits) and an " +
       "even share of its GARDEN points. Your account lives on this computer.</p>";
@@ -266,8 +266,8 @@ export default class LeaderboardController implements TabController {
         (this.error !== null && me === null
           ? esc(this.error)
           : this.mode === "solo"
-          ? "No solo matches yet. Play a match against bots in Drive Sim → Multiplayer and it shows up here."
-          : "No multiplayer matches yet. Play a match with other people in Drive Sim → Multiplayer and it shows up here.") +
+          ? "No solo matches yet. Play a match against bots in Drive Competition → Multiplayer and it shows up here."
+          : "No multiplayer matches yet. Play a match with other people in Drive Competition → Multiplayer and it shows up here.") +
         "</div>";
       return;
     }

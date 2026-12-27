@@ -148,7 +148,7 @@ export function fireShot(
 // Turret: always turns to aim (when calibrated), at its own speed, inside its travel
 // ---------------------------------------------------------------------------------------------
 
-/** What the Drive Sim needs to know about the turret. Range or speed of 0 = not calibrated (the turret stays straight). */
+/** What the Drive Competition needs to know about the turret. Range or speed of 0 = not calibrated (the turret stays straight). */
 export interface TurretCalibration {
   /** Travel each way from straight ahead (deg). */
   rangeDeg: number;

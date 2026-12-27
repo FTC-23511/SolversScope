@@ -4,58 +4,19 @@
 // license that can be found in the LICENSE file
 // at the root directory of this project.
 
-import checkDiskSpace from "check-disk-space";
 import { compareVersions } from "compare-versions";
 import { app } from "electron";
 import fs from "fs";
 import path from "path";
 import getElectronPlatform from "./getElectronPlatform";
-import { downloadOwletInternal } from "./owletDownload";
 
 export const OWLET_STORAGE = path.join(app.getPath("userData"), "owlet");
 const OWLET_BUNDLED_STORAGE = path.join(__dirname, "..", "owlet", getElectronPlatform());
 
-const REQUIRED_SPACE_GB = 1;
-const FAILURE_TIMEOUT_MS = 30 * 1000; // 30 seconds
-const SUCCESS_TIMEOUT_MS = 6 * 60 * 60 * 1000; // 6 hours
-
-let statusText = "No status available.";
-
-/** Updates the stored copies of owlet and retries periodically in case of network issues */
-export async function startOwletDownloadLoop() {
-  let check: () => Promise<void> = async () => {
-    try {
-      const diskSpace = await checkDiskSpace(OWLET_STORAGE);
-      if (diskSpace.free / 1e9 < REQUIRED_SPACE_GB) {
-        throw new Error();
-      }
-    } catch {
-      statusText = "Not enough disk space. Trying again soon.";
-      setTimeout(() => check(), FAILURE_TIMEOUT_MS);
-      return;
-    }
-    try {
-      await downloadOwletInternal(OWLET_STORAGE, getElectronPlatform());
-      statusText = "Owlet is up-to-date. SolversScope will check for updates periodically.";
-      setTimeout(() => check(), SUCCESS_TIMEOUT_MS);
-    } catch {
-      statusText = "Using offline owlet cache. Checking for updates soon.";
-      setTimeout(() => check(), FAILURE_TIMEOUT_MS);
-    }
-  };
-
-  try {
-    await copyBundledOwlet();
-  } catch {}
-  await check();
-}
-
-/** Returns a string for the current status of the download. */
-export function getOwletDownloadStatus() {
-  return statusText;
-}
-
-/** Updates stored copies of owlet from bundled cache. */
+/**
+ * Updates stored copies of owlet (CTRE's .hoot converter) from the ones shipped with the app. SolversScope never checks
+ * for or downloads newer ones: only the build step does (npm run download-owlet).
+ */
 export async function copyBundledOwlet(): Promise<void> {
   // Create storage folder
   if (!fs.existsSync(OWLET_STORAGE)) {

@@ -53,7 +53,7 @@ export type BoardSide = {
 };
 
 /**
- * A full match's scoreboard (Drive Sim multiplayer / bot matches): both alliances, their teams, the period and clock.
+ * A full match's scoreboard (Drive Competition multiplayer / bot matches): both alliances, their teams, the period and clock.
  * When a LiveScore carries one, the scoreboard shows it instead of the single-robot AUTO score.
  */
 export type MatchBoard = {

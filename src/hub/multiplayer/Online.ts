@@ -5,11 +5,11 @@
 // at the root directory of this project.
 
 /**
- * SolversScope's only online feature: Supabase Realtime for the Drive Sim's multiplayer matches and the "N online" count.
+ * SolversScope's only online feature: Supabase Realtime for the Drive Competition's multiplayer matches and the "N online" count.
  *
  * It only ever talks to the Seattle Solvers project below: there is no way to point it at another server (old builds
  * let people paste a URL + key; those saved values are deleted on start). Nothing touches the network until someone
- * opens Drive Sim. Then:
+ * opens Drive Competition. Then:
  * - one presence channel (`solversscope-online`) that every SolversScope window joins while "Count me as online" is on:
  *   its members are the online count, and lobby hosts advertise their open lobbies in their presence data (that is how a
  *   player finds a lobby to join without any database table);

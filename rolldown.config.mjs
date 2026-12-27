@@ -52,7 +52,7 @@ function bundle(input, isMain, external = []) {
             compact: true,
             targets: "> 0.1%, not dead"
           })
-        : cleanup(),
+        : cleanup({ exclude: /pdfjs-dist/ }), // pdf.js is so big this would take minutes
       replacePlugin(
         {
           __distribution__: isWpilib ? "WPILib" : isDS ? "LiteDS" : isLite ? "Lite" : "Solvers",
@@ -112,7 +112,16 @@ export default (cliArgs) => {
             "lzma-native",
             "@rev-robotics/revlog-converter"
           ]),
-          bundle(["preload.ts"], true, ["electron"])
+          bundle(["preload.ts"], true, ["electron"]),
+          bundle(["main/robotSim/robotSimProcess.ts"], true, [
+            "child_process",
+            "crypto",
+            "fs",
+            "os",
+            "path",
+            "readline"
+          ]),
+          bundle(["main/ask/askProcess.ts"], true, ["fs", "path"])
         ]),
 
     // App bundles
@@ -134,7 +143,7 @@ export default (cliArgs) => {
 
         "hub/dataSources/wpilog/wpilogWorker.ts",
         ...(isLite ? ["main/lite/xzWorker.ts"] : []),
-        ...(!isLite ? ["hub/exportWorker.ts", "hub/shotLabWorker.ts"] : []),
+        ...(!isLite ? ["hub/exportWorker.ts", "hub/shotLabWorker.ts", "hub/askManualWorker.ts"] : []),
         ...(!isDS
           ? [
               "hub/dataSources/csv/csvWorker.ts",

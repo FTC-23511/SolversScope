@@ -512,7 +512,7 @@
       <!-- Shot Lab -->
       <div id="controller13"></div>
 
-      <!-- Drive Sim -->
+      <!-- Drive Competition -->
       <div id="controller14"></div>
 
       <!-- Telemetry -->
@@ -529,6 +529,12 @@
 
       <!-- Leaderboard (SolversScope): built by LeaderboardController in the renderer element -->
       <div id="controller19"></div>
+
+      <!-- Drive Sim (SolversScope): built by RobotSimController -->
+      <div id="controller20"></div>
+
+      <!-- Ask (SolversScope): built by AskController in the renderer element -->
+      <div id="controller21"></div>
     </span>
 
     <span id="rendererTemplates" hidden>
@@ -757,7 +763,7 @@
         </div>
       </div>
 
-      <!-- Drive Sim -->
+      <!-- Drive Competition -->
       <div id="renderer14">
         <div class="shotlab">
           <div class="shotlab-form drivesim-form"></div>
@@ -876,6 +882,17 @@
 
       <!-- Leaderboard (SolversScope): built by LeaderboardController -->
       <div id="renderer19"><div class="leaderboard"></div></div>
+
+      <!-- Drive Sim (SolversScope): built by RobotSimController -->
+      <div id="renderer20">
+        <div class="shotlab robotsim">
+          <div class="shotlab-form robotsim-side"></div>
+          <div class="drivesim-stage robotsim-stage" tabindex="0"></div>
+        </div>
+      </div>
+
+      <!-- Ask (SolversScope): built by AskController -->
+      <div id="renderer21"><div class="ask"></div></div>
     </span>
 
     <span id="sourceListItemTemplate" hidden>

@@ -6,7 +6,7 @@
 
 /**
  * The Seattle Solvers Supabase projects, the only servers SolversScope connects to (publishable keys are public by
- * design). Server 0 also holds the leaderboard and the install counter. Used by Drive Sim multiplayer (hub) and the
+ * design). Server 0 also holds the leaderboard and the install counter. Used by Drive Competition multiplayer (hub) and the
  * one-time install count (main process).
  */
 export const SUPABASE_SERVERS: readonly { url: string; anonKey: string }[] = [

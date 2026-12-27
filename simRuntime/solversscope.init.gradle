@@ -1,0 +1,26 @@
+// Added by SolversScope's Drive Sim for one build only (gradle --init-script). It changes nothing in the robot project:
+// it builds the TeamCode app's classes as usual and prints where they and every library they use are, so the Drive Sim
+// can run the same compiled code on this computer.
+allprojects { p ->
+  p.plugins.withId('com.android.application') {
+    p.tasks.register('solversScopeClasspath') { t ->
+      t.dependsOn 'compileDebugJavaWithJavac'
+      t.doLast {
+        // Encoded, so a folder name with accents gets through a Windows console
+        def say = { key, file -> println 'SSCP ' + key + ' ' + URLEncoder.encode(file.toString(), 'UTF-8') }
+        def at = Attribute.of('artifactType', String)
+        def cfg = p.configurations.getByName('debugRuntimeClasspath')
+        def files = cfg.incoming.artifactView { v -> v.attributes { it.attribute(at, 'android-classes-jar') } }.files.files
+        def extra = p.configurations.detachedConfiguration(p.dependencies.create('org.ow2.asm:asm:9.8'), p.dependencies.create('org.json:json:20240303')).resolve()
+        say('CLASSES', p.tasks.getByName('compileDebugJavaWithJavac').destinationDirectory.get().asFile)
+        def kotlin = p.tasks.findByName('compileDebugKotlin')
+        if (kotlin != null) say('CLASSES', kotlin.destinationDirectory.get().asFile)
+        p.android.bootClasspath.each { say('BOOT', it) }
+        extra.each { say('EXTRA', it) }
+        files.each { say('JAR', it) }
+        say('ASSETS', new File(p.projectDir, 'src/main/assets'))
+        println 'SSCP DONE'
+      }
+    }
+  }
+}

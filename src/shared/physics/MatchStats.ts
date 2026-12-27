@@ -5,7 +5,7 @@
 // at the root directory of this project.
 
 /**
- * One player's result from a finished Drive Sim match, for the leaderboard (src/hub/leaderboard/Leaderboard.ts).
+ * One player's result from a finished Drive Competition match, for the leaderboard (src/hub/leaderboard/Leaderboard.ts).
  *
  * Points contributed: the robot's own LEAVE / PARK points, plus its share of the alliance's HIVE points (TIPs and CELL
  * balls) by how many of the alliance's hits were its own, plus an even share of the GARDEN points. Fouls aren't anyone's

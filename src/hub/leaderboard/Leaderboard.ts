@@ -5,7 +5,7 @@
 // at the root directory of this project.
 
 /**
- * The Drive Sim leaderboard: every multiplayer match a player finishes is added to their stats on the team's Supabase
+ * The Drive Competition leaderboard: every multiplayer match a player finishes is added to their stats on the team's Supabase
  * server 0 (tables + functions in supabase/leaderboard.sql; the app only calls those functions). Solo (only you and
  * bots) and multiplayer (another person played) matches are kept apart: separate stats, ranks and boards.
  *

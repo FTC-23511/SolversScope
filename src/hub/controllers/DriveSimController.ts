@@ -51,6 +51,7 @@ import type { LiveScore, MatchBoard } from "../liveScore";
 import { MultiplayerSession } from "../multiplayer/MultiplayerSession";
 import { OnlineService, isCountedOnline, setCountedOnline } from "../multiplayer/Online";
 import { PoseSmoother, SmoothPose } from "../multiplayer/PoseSmoother";
+import { claimLive, releaseLive, stopOtherSims } from "../simLive";
 import { SIM_LAYOUT_URL, TIPPING_FIELD_ID, isHiveModel } from "../simLayout";
 import Field3dController from "./Field3dController";
 import { FormSection, SimForm, getSharedShotLabConfig } from "./SimForm";
@@ -357,8 +358,13 @@ function deadband(v: number): number {
 
 export default class DriveSimController implements TabController {
   UUID = createUUID();
-  /** The Drive Sim tab that owns the live clock right now (only one can). */
-  private static liveOwner: DriveSimController | null = null;
+  private static latest: DriveSimController | null = null;
+
+  /** The settings of the last Drive Competition tab opened, for the Drive Sim to copy (null = none open yet). */
+  static settings(): DriveSimConfig | null {
+    return DriveSimController.latest?.config ?? null;
+  }
+
 
   private CANVAS: HTMLCanvasElement;
   /** The focusable stage around the 2D canvas / 3D view: keys only drive while it has focus. */
@@ -403,7 +409,7 @@ export default class DriveSimController implements TabController {
   private lastShotTrail: [number, number, number][] = [];
 
   private field3d: Field3dController;
-  /** The 3D Field tab from the sim layout, whose sources the Drive Sim reuses (so it is the same view). */
+  /** The 3D Field tab from the sim layout, whose sources this tab reuses (so it is the same view). */
   private layoutTab: { controller?: { sources?: Record<string, any>[] } & Record<string, unknown> } | null | undefined =
     undefined;
   private notice: string | null = null;
@@ -506,6 +512,7 @@ export default class DriveSimController implements TabController {
     holder.appendChild(controls);
     root.appendChild(holder);
     this.field3d = new Field3dController(controls);
+    DriveSimController.latest = this;
     this.loadLayoutTab();
 
     const start = this.startPose();
@@ -615,7 +622,7 @@ export default class DriveSimController implements TabController {
       const tabs = layout.hubs?.[0]?.state?.tabs?.tabs as { type: number; controller?: unknown }[] | undefined;
       this.layoutTab = (tabs?.find((tab) => tab.type === TabType.Field3d) as typeof this.layoutTab) ?? null;
     } catch (error) {
-      console.error("Drive Sim: could not load the sim layout", error);
+      console.error("Drive Competition: could not load the sim layout", error);
       this.layoutTab = null;
     }
     this.applyFieldState();
@@ -732,10 +739,8 @@ export default class DriveSimController implements TabController {
     setTimeout(() => {
       this.starting3d = false;
       if (this.live || !this.display3d()) return;
-      // Another Drive Sim tab may hold the live clock (a saved tab that was hidden a moment ago): this one takes over
-      if (DriveSimController.liveOwner !== null && DriveSimController.liveOwner !== this) {
-        DriveSimController.liveOwner.stop3d();
-      }
+      // Another driving tab may hold the live clock (a saved tab that was hidden a moment ago): this one takes over
+      stopOtherSims(this);
       if (window.selection.getCurrentLiveTime() !== null) {
         // A robot / live source owns the timeline: fall back to the flat view instead of fighting it
         this.force2d = true;
@@ -747,7 +752,7 @@ export default class DriveSimController implements TabController {
         this.autoRecording = true;
       }
       this.live = true;
-      DriveSimController.liveOwner = this;
+      claimLive(this);
       window.selection.setLiveConnected(() => Math.max(0, this.state.time - this.recordStart));
       this.watchdog = setInterval(() => {
         if (Date.now() - this.lastCommandMs > 2500) this.stop3d();
@@ -755,7 +760,7 @@ export default class DriveSimController implements TabController {
     }, 0);
   }
 
-  private stop3d() {
+  stop3d() {
     if (this.watchdog !== null) clearInterval(this.watchdog);
     this.watchdog = null;
     this.stopLive();
@@ -766,7 +771,7 @@ export default class DriveSimController implements TabController {
   private stopLive() {
     if (!this.live) return;
     this.live = false;
-    if (DriveSimController.liveOwner === this) DriveSimController.liveOwner = null;
+    releaseLive(this);
     window.selection.setLiveDisconnected();
   }
 

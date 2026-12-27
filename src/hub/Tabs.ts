@@ -22,6 +22,7 @@ import MechanismRenderer from "../shared/renderers/MechanismRenderer";
 import MetadataRenderer from "../shared/renderers/MetadataRenderer";
 import MultiFieldRenderer from "../shared/renderers/MultiFieldRenderer";
 import PointsRenderer from "../shared/renderers/PointsRenderer";
+import RobotSimRenderer from "../shared/renderers/RobotSimRenderer";
 import ShotLabRenderer from "../shared/renderers/ShotLabRenderer";
 import StatisticsRenderer from "../shared/renderers/StatisticsRenderer";
 import SwerveRenderer from "../shared/renderers/SwerveRenderer";
@@ -33,19 +34,21 @@ import { Units } from "../shared/units";
 import { clampValue } from "../shared/util";
 import ScrollSensor, { ScrollSensorMouseControl } from "./ScrollSensor";
 import Timeline from "./Timeline";
+import AskController from "./controllers/AskController";
 import AutoCheckController from "./controllers/AutoCheckController";
 import CameraPovController from "./controllers/CameraPovController";
-import LeaderboardController from "./controllers/LeaderboardController";
 import ConsoleController from "./controllers/ConsoleController";
 import DriveSimController from "./controllers/DriveSimController";
 import Field2dController from "./controllers/Field2dController";
 import Field3dController from "./controllers/Field3dController";
 import JoysticksController from "./controllers/JoysticksController";
+import LeaderboardController from "./controllers/LeaderboardController";
 import LineGraphController from "./controllers/LineGraphController";
 import MechanismController from "./controllers/MechanismController";
 import MetadataController from "./controllers/MetadataController";
 import MultiFieldController from "./controllers/MultiFieldController";
 import PointsController from "./controllers/PointsController";
+import RobotSimController from "./controllers/RobotSimController";
 import ShotLabController from "./controllers/ShotLabController";
 import StatisticsController from "./controllers/StatisticsController";
 import SwerveController from "./controllers/SwerveController";
@@ -113,6 +116,8 @@ export default class Tabs {
     this.FIXED_CONTROL_HEIGHTS.set(TabType.Telemetry, 0);
     this.FIXED_CONTROL_HEIGHTS.set(TabType.AutoCheck, 0);
     this.FIXED_CONTROL_HEIGHTS.set(TabType.Leaderboard, 0);
+    this.FIXED_CONTROL_HEIGHTS.set(TabType.RobotSim, 0);
+    this.FIXED_CONTROL_HEIGHTS.set(TabType.Ask, 0);
 
     // Hover and click handling
     let mouseDownInfo: [number, number] | null = null;
@@ -445,7 +450,9 @@ export default class Tabs {
     this.selectedTab = 0;
     state.tabs.forEach((tabState, index) => {
       this.addTab(tabState.type);
-      if (tabState.title) this.renameTab(index, tabState.title);
+      // The driving game was called "Drive Sim" before the tab that runs real robot code took that name
+      const oldName = tabState.type === TabType.DriveSim && tabState.title === "Drive Sim";
+      if (tabState.title && !oldName) this.renameTab(index, tabState.title);
       this.tabList[index].controller.UUID = tabState.controllerUUID;
       this.tabList[index].controller.restoreState(tabState.controller);
       this.tabList[index].renderer.restoreState(tabState.renderer);
@@ -596,6 +603,10 @@ export default class Tabs {
         controller = new DriveSimController(rendererElement);
         renderer = new DriveSimRenderer(rendererElement);
         break;
+      case TabType.RobotSim:
+        controller = new RobotSimController(rendererElement);
+        renderer = new RobotSimRenderer(rendererElement);
+        break;
       case TabType.Telemetry:
         controller = new TelemetryController(rendererElement);
         renderer = new TelemetryRenderer(rendererElement);
@@ -614,6 +625,10 @@ export default class Tabs {
         break;
       case TabType.Leaderboard:
         controller = new LeaderboardController(rendererElement);
+        renderer = new NoopRenderer();
+        break;
+      case TabType.Ask:
+        controller = new AskController(rendererElement);
         renderer = new NoopRenderer();
         break;
       default:
@@ -668,7 +683,7 @@ export default class Tabs {
   /**
    * Adds a tab of the given type with a preset controller state, opens it in its own (satellite)
    * window, and switches the main window back to the tab that was selected before. Used by the
-   * Drive Sim to open a live 3D view next to itself.
+   * Drive Competition to open a live 3D view next to itself.
    */
   addTabInSatellite(type: TabType, controllerState: unknown) {
     const previous = this.selectedTab;
@@ -678,7 +693,7 @@ export default class Tabs {
     if (previous >= 0) this.setSelected(previous);
   }
 
-  /** Selects the first tab of this type, or adds one (e.g. Drive Sim's Leaderboard button). */
+  /** Selects the first tab of this type, or adds one (e.g. Drive Competition's Leaderboard button). */
   openOrSelect(type: TabType) {
     const index = this.tabList.findIndex((tab) => tab.type === type);
     if (index >= 0) this.setSelected(index);

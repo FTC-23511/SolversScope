@@ -77,9 +77,9 @@ codesign --force --deep --sign - /Applications/SolversScope.app && xattr -cr /Ap
 
 **Two settings worth knowing now:**
 
-- **View → Plain Mode** hides the Seattle Solvers sim tabs (Auto Check, Shot Lab, Drive Sim, and so on) and gives you
+- **View → Plain Mode** hides the Seattle Solvers sim tabs (Auto Check, Shot Lab, Drive Sim, Drive Competition, and so on) and gives you
   the standard viewer. Turn it off to get them back.
-- SolversScope runs **offline**. It does not send your data anywhere. (The only network feature is optional Drive Sim
+- SolversScope runs **offline**. It does not send your data anywhere. (The only network feature is optional Drive Competition
   multiplayer, which does nothing until you set up a server.)
 
 ---

@@ -5,7 +5,7 @@
 // at the root directory of this project.
 
 /**
- * Robot-to-robot contact for multi-robot Drive Sim matches.
+ * Robot-to-robot contact for multi-robot Drive Competition matches.
  *
  * Each robot is its frame footprint (a rectangle that turns with it). Two footprints that overlap are pushed apart along
  * the axis of least overlap (separating-axis test), half each since FTC robots weigh about the same, and the speed they

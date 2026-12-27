@@ -7,7 +7,8 @@ FTC Dashboard streaming.
 
 Features:
 - 6-DoF rigid body physics engine with stochastic error models and non-linear impulse bouncing
-- Interactive Drive Sim test driving: **WASD** (move), **← →** (turn), **Space** (shoot), **Shift** or **X** (intake)
+- Drive Sim: runs your own TeleOp code on a simulated robot (motors, gears, sensors, battery) on the 3D field, with a real controller
+- Drive Competition, a driving game with bots and online matches: **WASD** (move), **← →** (turn), **Space** (shoot), **Shift** or **X** (intake)
 - Shot Lab, Auto Check, Telemetry reports, Multi Field run comparison, Camera POV
 - Flexible graphs and charts, 2D and 3D field views with the Seattle Solvers CAD robot
 - Synchronized match video, joystick views, swerve vectors, console review, log statistics
@@ -24,14 +25,15 @@ Every field, robot model, layout and texture is inside the installer. Open it an
 | **Mac** (Apple Silicon) | [**Download SolversScope-Mac.dmg**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Mac.dmg) | Drag SolversScope to **Applications**. The first time, **right-click it and choose Open** (it is not notarized). |
 | **Windows** (64-bit) | [**Download SolversScope-Windows.exe**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Windows.exe) | Run it. If SmartScreen warns, click **More info**, then **Run anyway** (it is not code-signed). It installs for your user only; no admin rights needed. |
 
-You do not need a robot. Open a log file, or use Drive Sim.
+You do not need a robot. Open a log file, or drive in Drive Competition.
 
 The installer includes the Seattle Solvers robot CAD. To use a different robot, choose **File → Import Robot CAD…** (see [`setup.md`](setup.md), part 3).
 
 All downloads, with release notes, are on the [Releases page](https://github.com/FTC-23511/SolversScope/releases). SolversScope does not check for updates by itself: download the newest installer from there. Linux installers are now published, Vihaan ported SolversScope to Linux recently..
 
 Needs more than the install:
-- **Drive Sim multiplayer and the leaderboard:** an internet connection.
+- **Drive Competition multiplayer and the leaderboard:** an internet connection.
+- **Drive Sim (your own TeleOp code):** a controller, your robot-code project and Android Studio on that computer.
 - **Multisim and running autos from the app:** the team's robot-code repository checked out on that computer.
 
 ---

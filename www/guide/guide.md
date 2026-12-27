@@ -8,7 +8,7 @@ and then **exactly what to click**.
 
 **In this guide:** [Words you'll see](#words) · [Get it running](#install) · [Open a run](#open) ·
 [Watch a run in 3D](#watch) · [Compare runs side by side](#compare) · [Check an auto's shots](#autocheck) · [Robot camera view](#camerapov) ·
-[Try a shot (Shot Lab)](#shotlab) · [Drive the robot (Drive Sim)](#drivesim) · [Save a report](#report) ·
+[Try a shot (Shot Lab)](#shotlab) · [Test your robot code (Drive Sim)](#robotsim) · [Drive a match (Drive Competition)](#drivesim) · [Ask about a run](#ask) · [Save a report](#report) ·
 [Something looks wrong](#help)
 
 <a id="words"></a>
@@ -206,23 +206,111 @@ Click **+** → **Shot Lab**. It runs once when it opens, so you see results rig
 - **Error sources** (bottom left) turns each real-world problem on or off. **Run + error budget** shows which one hurts
   the most.
 
+<a id="robotsim"></a>
+
+## Test your robot code (Drive Sim)
+
+The **🤖 Drive Sim** tab (**Alt+O**) runs **your own TeleOp code** on a simulated robot, on the same 3D field the auto sim
+uses. SolversScope doesn't know what any button does: only your code does. If your code doesn't map a button, nothing
+happens, just like on the real robot.
+
+**You need:**
+
+- **A controller, plugged in.** Without one the tab stays covered and nothing runs. Click the SolversScope window and
+  press any button on the controller so it's found. If you unplug it while driving, the OpMode stops.
+- **Your robot code project** on this computer, and **Android Studio** (SolversScope uses its Java to build your code).
+  Your code is not changed.
+
+### Drive it
+
+1. On the **Drive** page, look under **Robot code**. SolversScope picks a project if it finds one. For another one press
+   **Choose project…** and pick the folder with `gradlew` in it.
+2. Press **Build**. If your code has a mistake, the error shows here. Press **Build** again every time you change your
+   code or the ports.
+3. Under **Driver Station**, choose your OpMode.
+4. Press **INIT**, then **▶ START**. **■ STOP** ends it.
+5. Your telemetry shows under the buttons. Messages and errors from your code are on the **Log** page.
+
+**Two controllers:** press **Start + A** for gamepad1 or **Start + B** for gamepad2, like on the Driver Station. With one
+controller, use this to try the second driver's buttons.
+
+**New match** restocks the field, reloads the robot and puts it on its start spot. **Put robot back** only moves the
+robot. Your code isn't told, like when you pick up the real one. **Start spot** picks the alliance side, or your own spot.
+
+### Set up your robot (Hardware page)
+
+The simulator has to know how your robot is built. It starts with the auto sim's robot (and your Drive Competition
+settings, if that tab is open). To start from something else, use the **Copy settings…** list: the auto sim's robot, the
+Drive Competition tab, a configuration in your project, a file, or **An empty robot**.
+
+The box at the top lists what is **still to do**. Then work down the page:
+
+1. **Ports:** every motor, servo and sensor, its name in your code, and the port it's plugged into. For each motor and
+   servo, pick its **model**. That fills in its RPM, gearbox, encoder counts, torque and current. If yours isn't listed or a
+   number is different, type over it. The configuration file doesn't say which motor or servo you have, so an imported one
+   won't turn until you pick it. **Use this motor for every drive wheel** copies one drive motor to the others.
+2. **Motors, gears and moving parts:** each thing that moves, which motor or servo turns it, the **gear ratio**, which way
+   it turns, and its hard stops. Drive wheels, turret, hood, flywheel, intake and arms all go here.
+   The yellow **Top speed** line shows how fast each part ends up. If it isn't close to your real robot, a motor or gear
+   ratio is wrong.
+3. **Encoders:** only the encoder ports that are wired to something other than their own motor, and which encoder it is.
+4. **Sensors:** where each sensor is, what it watches and its numbers, such as the odometry pods' model.
+5. **Balls:** the intake, the path through the robot, stoppers and the shooter.
+6. **Weight and power:** weight, size and battery.
+
+You can't change the hardware while an OpMode is running. If you change the ports, press **Build** again.
+
+**Test one motor or servo:** stop the OpMode, open the device under **Ports** and drag its **Test** slider. A motor runs
+until you let go and shows its power, current and speed. A servo stays where you put it until you press **Off**. If a
+part turns the wrong way here, fix its **Direction** or your code before you drive.
+
+**Save setup…** saves this whole page to share with a teammate. **Save configuration…** saves just the robot
+configuration file.
+
+### Make your CAD move
+
+Import your robot with **Import robot CAD…** on the Drive page. A CAD you import is drawn in one piece until you say what
+moves:
+
+1. On the **Hardware** page open **Motors, gears and moving parts** and press **Choose moving parts in the CAD…**.
+2. Name a part (for example _Turret_), then click its pieces on the robot. Click a piece again to take it out.
+3. Press **+ Another moving part** for the next one, and **Save moving parts** when you're done. Your original CAD is kept.
+4. Open each mechanism's **In the CAD** section and check its **Moving part**, its pivot and what it turns about. A hood
+   should **ride on** the turret.
+
+If it says the CAD is one solid piece, export it from your CAD program again as an assembly.
+
+### Good to know
+
+- Everything is logged under `/SolversSim/RobotSim` (motor power, current and speed, positions, battery), so you can
+  graph it in a Line Graph tab.
+- Wheels slip, the battery sags, motors stall, and the hub cuts the motors if the battery drops too low. The simulator
+  is only as good as the numbers on the Hardware page, and some smaller ones (friction, sensor noise) are estimates.
+  Measure your robot and check that it matches.
+- **Not simulated:** camera pictures, Limelight targets (your code sees no targets), and radio or Wi-Fi delay. Still test
+  those on the real robot.
+- The view pauses if a real robot is connected.
+
 <a id="drivesim"></a>
 
-## Drive the robot (Drive Sim)
+## Drive a match (Drive Competition)
 
-Click **+** → **Drive Sim**, then click on the field. You drive on **the same 3D field the auto sim uses**: same
+This is the quick driving game: the buttons are already set up and it doesn't use your code. To test your code, use the
+[Drive Sim](#robotsim).
+
+Click **+** → **Drive Competition**, then click on the field. You drive on **the same 3D field the auto sim uses**: same
 field, same robot CAD, same graphics level, and the HIVEs really tip. (Pick **2D top-down** under _Display_ for a flat
 view.)
 
-| Key         | Does                                             |
-| ----------- | ------------------------------------------------ |
-| **W A S D** | drive (robot-centric: **W** = toward the intake; **↑ ↓** also drive forward and back) |
-| **← →**     | turn                                             |
-| **Space**   | shoot (hold to keep firing)                      |
-| **Shift / X** | intake (hold)                                  |
-| **F**       | field-centric on/off                             |
-| **R**       | reset the robot                                  |
-| **C**       | new match (restock the field, robot back to its start) |
+| Key           | Does                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------- |
+| **W A S D**   | drive (robot-centric: **W** = toward the intake; **↑ ↓** also drive forward and back) |
+| **← →**       | turn                                                                                  |
+| **Space**     | shoot (hold to keep firing)                                                           |
+| **Shift / X** | intake (hold)                                                                         |
+| **F**         | field-centric on/off                                                                  |
+| **R**         | reset the robot                                                                       |
+| **C**         | new match (restock the field, robot back to its start)                                |
 
 **Gamepad** (the same buttons as the team's TeleOp): left stick drives, right stick turns, **RB** shoots (hold to keep
 firing), **X / □** intake (there is no reverse: balls only leave the robot when you shoot them; you always drive at full speed), **LB** precise clear (fires
@@ -256,7 +344,7 @@ It turns off if a robot is connected, since only one thing can drive the timelin
 
 ### Play a match with others (Multiplayer)
 
-At the top of the Drive Sim's side panel, switch **Solo** to **Multiplayer**. Under the switch you see **how many people
+At the top of the Drive Competition's side panel, switch **Solo** to **Multiplayer**. Under the switch you see **how many people
 are online in SolversScope** right now.
 
 - You join a lobby that has room, or start a new one if every lobby is full. A field holds up to **4 players**, 2 on
@@ -273,7 +361,7 @@ are online in SolversScope** right now.
 - The bots play like people, and no two the same: each match every bot gets its own style (fast or careful, shoots from
   far or up close, shoots each pair or waits for four, some play defense, some chase your missed shots). They spread out
   around the field, team up with their teammate, and park at the end.
-- Every player drives **their own robot**: the Drive Sim's drivetrain settings (speed, acceleration, braking, size, ...) and the robot CAD picked under **Robot & online** (also used in Solo). Others see your CAD if they have the same robot installed, otherwise the team CAD.
+- Every player drives **their own robot**: the Drive Competition's drivetrain settings (speed, acceleration, braking, size, ...) and the robot CAD picked under **Robot & online** (also used in Solo). Others see your CAD if they have the same robot installed, otherwise the team CAD.
 - Robots **bump and shove each other** like on a real field.
 - When the match ends the results stay up. Press **Play again** (or **Enter**, or **Start** on a gamepad) for another
   round. Once every player in the lobby has pressed it, you're back in the lobby: the bots leave, new players can join
@@ -311,6 +399,35 @@ played. Pick one with the buttons under your account. Your stats and ranks there
 - A match doesn't count if you joined partway through, left early, or ended it with **New match**. Matches played
   offline wait on your computer and upload the next time the server can be reached.
 
+<a id="ask"></a>
+
+## Ask about a run (Ask)
+
+Click **+** → **Ask** (or press **Alt+A**) and type a question. It can be about anything: general questions, robotics,
+help with code, FTC rules ("How many points is a HIVE tip worth?"), the open log ("When did we miss?") or SolversScope
+("How do I compare two runs?").
+
+- **Clear chat** erases the chat. Chats are never saved: closing the window or quitting SolversScope erases them too.
+- **First time:** Ask never uses the internet, so it can't download the model. On a computer where Ask works, press
+  **Show model file** and copy the file (3.3 GB) to a USB drive. On the new computer, press **Choose the model file…**.
+- **FTC questions:** Ask searches a library that comes with SolversScope: this season's rules in our own words (from manual
+  version TU15, December 24, 2026), FTC Docs, the SDK's sample code, motor and sensor numbers,
+  Game Manual 0 (building, wiring and mechanisms) and WPILib's pages on control theory. Under the answer,
+  **It read** lists the rules it used. The manual changes during the season and the model can misread a rule, so look
+  the rule up in the current manual before you rely on it.
+- **Add official manual…** lets Ask search FIRST's exact words too. Get the Competition Manual PDF from FIRST,
+  press the button and choose the file. It stays on your computer. Do it again after a Team Update.
+- **Click a time** in an answer to jump there on the timeline.
+- **Check it:** it is a small AI model and it makes mistakes. Open **Looked up** under an answer to see the data it used,
+  and look at the log yourself before changing anything on the robot.
+- General answers come from what the model learned in training, so it doesn't know recent news, and facts can be wrong.
+- It runs on your computer and can only read the open log, this guide and the FTC library. It can't open files, change anything or use the
+  internet.
+- **It is sealed off.** macOS blocks the model from the internet, your files, other apps and the clipboard before it starts. It
+  sees only your question and what SolversScope looks up for it.
+- It needs a Mac with an Apple chip and 8 GB of memory or more (16 GB is better). It doesn't run on Windows yet, because
+  SolversScope can't seal it off there.
+
 <a id="report"></a>
 
 ## Save a report
@@ -327,12 +444,12 @@ The report includes the Auto Check results when the log is a sim run.
 
 ## Something looks wrong
 
-| What you see                               | What to do                                                                                                                               |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| A plain gray robot instead of ours         | SolversScope asks you to **choose your robot's CAD** (a `.glb` file). Pick it once and it's remembered. "Use Default Robot" is fine too. |
+| What you see                               | What to do                                                                                                                                                                                                          |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A plain gray robot instead of ours         | SolversScope asks you to **choose your robot's CAD** (a `.glb` file). Pick it once and it's remembered. "Use Default Robot" is fine too.                                                                            |
 | The HIVEs don't tip                        | The installer has the tipping HIVE models built in. Running from source? Check that `lite/static/bundledAssets` has `Robot_BioBuzzHiveRed` and `Blue`, or rebuild them with `sim/solversscope/make_field_model.py`. |
-| A field shows "No run here yet"            | Press **Choose run…** under it and pick one or more logs.                                                                                |
-| I only want the plain app                  | View → **Plain Mode**. Untick it to get the SolversScope tabs back.                                                                      |
-| The app is light instead of black and gold | App → Preferences → Theme → **Black & Gold**.                                                                                            |
-| Nothing happens when I press play          | Click the timeline first, or open a log (File → Open Log(s)…).                                                                           |
-| Something else                             | Ask in the software channel, with a screenshot.                                                                                          |
+| A field shows "No run here yet"            | Press **Choose run…** under it and pick one or more logs.                                                                                                                                                           |
+| I only want the plain app                  | View → **Plain Mode**. Untick it to get the SolversScope tabs back.                                                                                                                                                 |
+| The app is light instead of black and gold | App → Preferences → Theme → **Black & Gold**.                                                                                                                                                                       |
+| Nothing happens when I press play          | Click the timeline first, or open a log (File → Open Log(s)…).                                                                                                                                                      |
+| Something else                             | Ask in the software channel, with a screenshot.                                                                                                                                                                     |

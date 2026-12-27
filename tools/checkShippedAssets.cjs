@@ -10,11 +10,17 @@ const REQUIRED = [
   "Robot_BioBuzzHiveRed",
   "Robot_BioBuzzHiveBlue",
   "Robot_BioBuzzCad",
-  "www/textures/biobuzz-sign.webp"
+  "www/textures/biobuzz-sign.webp",
+  "www/ask/library.json"
 ];
 
-exports.default = async function () {
+exports.default = async function (context) {
   const root = path.join(__dirname, "..");
+  // The Ask tab's engine: only Macs get it, because only there can its process be sealed off (AskEngine.lockDown)
+  const target = { "darwin-3": "mac-arm64" }[context.electronPlatformName + "-" + context.arch];
+  if (target !== undefined && !fs.existsSync(path.join(root, "askEngine", target, "koffi.node"))) {
+    throw new Error("Installer would be missing the Ask engine. Run `npm run ask:engine` and build again.");
+  }
   const missing = REQUIRED.filter((name) => {
     const p = name.includes("/") ? path.join(root, name) : path.join(root, "lite", "static", "bundledAssets", name);
     return !fs.existsSync(p) && !fs.existsSync(path.join(root, "bundledAssets", name));

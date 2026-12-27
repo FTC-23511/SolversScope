@@ -99,7 +99,7 @@ export interface ShotLabConfig {
     alliance: Alliance;
     upCell: HiveCell;
     piece: string;
-    /** Live HIVE bar angles (rad, + raises the rear CELL), set by the Drive Sim; else the target HIVE is fully tipped. */
+    /** Live HIVE bar angles (rad, + raises the rear CELL), set by the Drive Competition; else the target HIVE is fully tipped. */
     hiveAngles?: { red: number; blue: number };
   };
   /** Measured overrides per game piece id (from the calibration tools or hand edits). */

@@ -1,0 +1,3584 @@
+{
+ "6053ea1edb1612e4": [
+  "Do we have to sign up with FIRST?",
+  "Do we need to be ready for the competition?",
+  "Do we have to pay the yearly fee?",
+  "Do our main coaches have to pass a safety check?",
+  "Do we need to sign up every team member?",
+  "What happens if we don't pay the fee?",
+  "Can we play if we are not registered?"
+ ],
+ "d20a52a221ba8261": [
+  "Do teams outside North America have to sign up with FIRST?",
+  "Do teams outside North America have to be ready for the competition?",
+  "Do teams outside North America need to get points or awards?",
+  "What do teams outside North America have to do in the FIRST online system?",
+  "Can teams outside North America pay their fees late?",
+  "If a team doesn't pay their yearly fee, can they still compete?",
+  "What else do teams outside North America need to do for their local program?"
+ ],
+ "fe9b0e91b24bd1d0": [
+  "When do we need to be there to check in?",
+  "Who needs to check in?",
+  "What time is the latest we can check in?",
+  "Can we check in before the official start time?",
+  "Does someone have to be there before we can finish checking in?",
+  "What if we aren't ready?",
+  "Can we still play even if we aren't ready?"
+ ],
+ "f4f171f5895f303b": [
+  "What do we need to show at check-in?",
+  "Do we need a list of all our team members?",
+  "Do we need special forms for our team members?",
+  "Do we need a robot if we plan to play games?",
+  "Do we need a printed team book?",
+  "Who needs to do the check-in?",
+  "Does at least one student have to be there?"
+ ],
+ "f1342f2ea142aa73": [
+  "Who has to stay for the whole thing?",
+  "How many grown-ups need to be there?",
+  "Can we leave the kids alone?",
+  "Do we need to have grown-ups on the list?",
+  "What if only one grown-up shows up?",
+  "What happens if no grown-up is there?",
+  "Do we need two grown-ups?"
+ ],
+ "116ac439797feff6": [
+  "Can we get judged awards?",
+  "Do we have to do an initial interview to be considered for awards?",
+  "Do some awards need us to send in a portfolio?",
+  "What happens if we compete in more than one tournament or outside our home area?",
+  "Where do we find out what our home region is?",
+  "Where can we read the full rules for the awards?",
+  "What are the rules for getting judged awards?"
+ ],
+ "2957a270f0c5c7ea": [
+  "Do we need to check our robot before we can play real games?",
+  "Can we have practice games before we pass the safety check?",
+  "Can we have random practice games before we pass inspection?",
+  "Who can stop us from playing practice games if our robot is unsafe?",
+  "What happens if our robot breaks the field during practice?",
+  "Can the main referee stop us from playing practice if our robot is dangerous?",
+  "What are the rules for practice games?"
+ ],
+ "abd0ea198f9f3446": [
+  "What is the plan for checking the robot?",
+  "How much time do we have for the check?",
+  "What do we need to show the judges?",
+  "What happens if something is wrong?",
+  "Who makes the final call on whether we can play?",
+  "Can we turn the robot on to show it works?",
+  "What should we tell the checkers about stored energy?"
+ ],
+ "a4e8f16c73ce27b9": [
+  "What do we have to check during inspection?",
+  "Do we have to check every single part?",
+  "Can we break the rules just to get around building problems?",
+  "Is there a list to check our robot ourselves?",
+  "Can we check parts one at a time?",
+  "Can other people help us check the robot?",
+  "Can we ask the official for help with checking?"
+ ],
+ "4743719040739504": [
+  "What do we need to bring to the check?",
+  "Do we need to show all the parts we plan to use?",
+  "Do we need to show the judges every setup we might use?",
+  "Can we leave out some parts we already checked?",
+  "Can we add a new part if we get checked again?",
+  "What happens if we use a part we didn't check?",
+  "Do we have to show every single thing we have?"
+ ],
+ "9eb75d1296a1debf": [
+  "Can we use the motor limit for all parts?",
+  "Does the motor limit count everything we use?",
+  "If we use different parts, does the total count matter?",
+  "Can we get around the motor limit by switching parts?",
+  "Do we have to worry about the motor limit for all our tools?",
+  "Does a part count even if we don't use it right now?",
+  "Can we use the motor limit for the whole robot setup?"
+ ],
+ "b7e692fe7b0764dc": [
+  "When can we change our robot after the first check?",
+  "Do we have to check the robot again if we make changes?",
+  "What do we need to fix during a second check?",
+  "Can the main judge or technical advisor ask us to check again?",
+  "Can we change the robot just to get a better score without checking?",
+  "What happens if we change the robot for a competitive edge without checking?",
+  "Can helpers give us advice about changing the robot?"
+ ],
+ "c9a46ea1e86dd007": [
+  "When do we need to ask for another check on our robot?",
+  "What kinds of small changes don't need a new check?",
+  "Can we change the robot's code without asking for a new check?",
+  "What if we swap one part for another that looks the same?",
+  "Do we need a new check if we move parts that were already checked?",
+  "Who should we ask if we are unsure about a change?",
+  "Should we try to follow the building rules closely?"
+ ],
+ "7159ff470a576d97": [
+  "Can we use a re-check to get around other rules?",
+  "If we change the robot, can we get it re-checked?",
+  "Does getting a second look let us break other rules?",
+  "Can we use a re-check as a trick?",
+  "If we change the robot, does it still have to follow all the rules?",
+  "What happens if we get a re-check?",
+  "Can we use a re-check to cheat?"
+ ],
+ "99826af3c03f91c0": [
+  "Can we only compete in events in our home area?",
+  "Can we go to tournaments in other areas?",
+  "How do I find out which events are in my home area?",
+  "Can we move to a different region if we have no local partner?",
+  "Can we move to a different region if we are far away in our home area?",
+  "Can we only move to a different region once this season?",
+  "What should I do if we need to be in a different region to advance?"
+ ],
+ "cf2cbd082b589bc0": [
+  "How many of the first three tournaments can we use to move on?",
+  "Can we only use the first three tournaments we play?",
+  "Do we have to play in the first three events to advance?",
+  "Can we play more than three events?",
+  "Can we only join one league this season?",
+  "Does playing in a league tournament count for advancement?",
+  "What happens if we play an event after the third one?"
+ ],
+ "12b7c878d219bd75": [
+  "What are the different competition levels?",
+  "What happens after a qualifier tournament?",
+  "Can teams choose to play in an extra qualifying tournament?",
+  "What are the different names for a big regional competition?",
+  "Who decides which teams go to the main championship?",
+  "What is the top level for some new areas?",
+  "Who decides how many teams move up from a local tournament?"
+ ],
+ "599992dd3c344be9": [
+  "How do teams get ranked for moving up?",
+  "What are the five ways teams get points?",
+  "What are the point values for the first part of the competition?",
+  "How are points calculated for the team's lead in the alliance?",
+  "What points do teams get for being picked early in the draft?",
+  "How many points are there for making it to the playoffs?",
+  "What are the points for the team awards?"
+ ],
+ "f022116dfdaefd89": [
+  "How many points does an ALLIANCE leader get?",
+  "What points does a team that gets picked in the draft get?",
+  "If a leader and a team get the same pick number, do they get the same points?",
+  "What is the point value for the third ALLIANCE leader?",
+  "What is the point value for the third team in the draft?",
+  "How do the points for a leader and a drafted team compare if they have the same number?",
+  "Why are leaders and drafted teams worth the same points sometimes?"
+ ],
+ "bae36ca298aeb171": [
+  "How many points do the winning team get?",
+  "How many points do the runners-up get?",
+  "How many points do the third place teams get?",
+  "How many points do the fourth place teams get?",
+  "How does the points system change if there are two divisions?",
+  "Where can I find out how many teams are in the group?",
+  "Where can I see the playoff schedule?"
+ ],
+ "1ce52dc09d8f9711": [
+  "How many points do we get for winning first place in the Inspire Award?",
+  "What are the points for coming in second for the Inspire Award?",
+  "How many points is the third place for the Inspire Award?",
+  "What are the points for winning first place in other team awards?",
+  "What are the points for coming in second for other team awards?",
+  "What are the points for coming in third place for other team awards?",
+  "Where can we find the list of awards that give us points?"
+ ],
+ "46640a936cd264e3": [
+  "What kinds of awards don't give points for moving up?",
+  "Do we get points for awards that aren't judged at our event?",
+  "Do awards like the Leadership Award count for points?",
+  "If we don't win an award at the event, do we get points for it?",
+  "How many awards can one team win according to the rules?",
+  "Are points meant to show how good an award is?",
+  "What counts as an award that gets points?"
+ ],
+ "a62b27a506db1323": [
+  "What if two teams have the same total points?",
+  "How are teams ranked if their main scores are equal?",
+  "What's the order for breaking ties between teams?",
+  "What's the very first thing to look at when teams are tied?",
+  "What's the last thing to decide if teams are still tied?",
+  "How do we figure out the order if the first few scores are the same?",
+  "What happens if the top scores are all the same?"
+ ],
+ "5f6e6da62986b366": [
+  "How many points can the best team get?",
+  "How many points can the worst team get?",
+  "How does the point system work for the number of teams?",
+  "What kind of point spread is there?",
+  "Can you give me an example of the points for a big event?",
+  "How are the points decided automatically?",
+  "What are the point amounts for the middle ranks?"
+ ],
+ "444369c56862edc7": [
+  "How do we get points for moving up in the qualification phase?",
+  "What is the formula for those points?",
+  "What does \"InvERF\" mean?",
+  "What is \"R\" in the formula?",
+  "What is \"N\" in the formula?",
+  "What is \"alpha\" and what does it do?",
+  "What is the example for rank 1?"
+ ],
+ "627a5bfb48b6f0f8": [
+  "How many teams get to the next round?",
+  "When will we know how many teams advance?",
+  "Who decides which teams move on?",
+  "When will the number of advancing teams be posted?",
+  "Can we see the number of advancing teams before the event?",
+  "Where can we find out how many teams advance?",
+  "What is the deadline for showing the number of advancing teams?"
+ ],
+ "67d37fd77e52c1d2": [
+  "How does FIRST decide which areas get spots for the big competitions?",
+  "What things does FIRST look at when picking regions for the events?",
+  "What counts as a good reason for a region to get a spot?",
+  "What happens if a region doesn't get a spot by the deadline?",
+  "Who decides who gets the leftover spots?",
+  "How does the team count affect getting a spot?",
+  "What is the deadline for teams to register for the BIOBUZZ event?"
+ ],
+ "6b61e2b9bd7bf573": [
+  "What happens if we break a rule?",
+  "Can a warning turn into a bigger problem?",
+  "What happens if someone breaks a serious rule?",
+  "Can the whole team be kicked out of the competition?",
+  "What if something is dangerous or not allowed?",
+  "What happens if someone acts badly?",
+  "When do these rules start counting?"
+ ],
+ "db4b083458439861": [
+  "What are the basic safety rules for the event?",
+  "Can the people running the event make the rules stricter?",
+  "Do we need special things like badges for everyone?",
+  "Should we know about extra local needs early?",
+  "What does FIRST do to help people with disabilities?",
+  "Where can I find info about making things easier for people with disabilities?",
+  "What should we do if someone asks for help because of a disability?"
+ ],
+ "fed6472ffbb81b08": [
+  "What do we need to wear to keep our eyes safe?",
+  "What kind of shoes should we wear?",
+  "What should we do with our long hair when we are working on the robot?",
+  "What kind of clothes should we wear?",
+  "Should we run around at the event?",
+  "What do we need to follow about health and safety, like wearing masks?",
+  "Can we bring our own safety gear?"
+ ],
+ "a9149eae46395a4e": [
+  "What kind of eye protection can we wear?",
+  "Do we need special safety glasses?",
+  "What are the good brands for safety glasses?",
+  "How do we get the glasses we need?",
+  "Can we wear sunglasses?",
+  "Do we have to bring our own glasses?",
+  "How long do we have to get our glasses?"
+ ],
+ "0e3bc7070d90dfed": [
+  "What is the main rule about being nice to others?",
+  "What kind of mean stuff is not allowed?",
+  "Can we blame other teams for not being polite?",
+  "Is it okay to block other people's view?",
+  "Can we hold up team signs while cheering?",
+  "What is not allowed when it comes to messing with the robot or the arena?",
+  "What happens if someone is really rude?"
+ ],
+ "4afd1ecf3985e977": [
+  "What kinds of actions can get someone kicked out?",
+  "What are some examples of bad behavior that can cause someone to be removed?",
+  "Can you tell me about hitting someone by accident?",
+  "What counts as making threats?",
+  "What is harassment, and how is it different?",
+  "What kind of words or actions are bullying?",
+  "What is it like to yell at people when you are mad?"
+ ],
+ "0d34894d8be1f70b": [
+  "Do kids under 12 need a grown-up with them in the work area?",
+  "What happens if a kid under 12 is in the work area without a grown-up?",
+  "Is there any way a kid under 12 can be in the work area alone?",
+  "Does the rule about an adult in the pits apply to everyone?",
+  "What is the penalty if a kid under 12 is in the work area without an adult?",
+  "Where is the work area that this rule is about?",
+  "How long does the rule about an adult in the pits last?"
+ ],
+ "1d363699543a931a": [
+  "Can we break anything at the event?",
+  "What counts as littering?",
+  "Can we hurt the place?",
+  "What happens if we break something?",
+  "Can we leave trash behind?",
+  "What kind of stuff is not allowed?",
+  "What is the punishment for breaking the rules?"
+ ],
+ "e5d4aee1ad056375": [
+  "Can only teams that signed up use the event stuff?",
+  "Can only teams that signed up use the playing area, practice area, and inspection spot?",
+  "Can someone else use the event stuff if the main team lets them?",
+  "Can the event leader or partner let someone else use the stuff?",
+  "If a team lets another team borrow parts or a workshop, who gets first pick?",
+  "What happens if a team that isn't registered tries to use the event stuff?",
+  "What are the rules about using the playing area, practice area, and inspection spot?"
+ ],
+ "d043168b6e806e8a": [
+  "Where can we test our robot?",
+  "Can we practice in our own area?",
+  "Can we practice in the special areas for the event?",
+  "Can we practice during the actual competition?",
+  "Can we set up our tools outside our pit?",
+  "What happens if the setup is unsafe or bothers others?",
+  "Does showing the robot to people count as practice?"
+ ],
+ "089593f538a2ef5a": [
+  "Can we make stuff at the competition?",
+  "Where can we build things?",
+  "Can we build in other teams' spots?",
+  "Can we build while waiting for a game or practice?",
+  "Can we build in special areas set up by staff?",
+  "Can we use the shop if it's open to everyone?",
+  "What's the penalty if we build?"
+ ],
+ "a0ba10b43981e180": [
+  "Can we bring skateboards to the event?",
+  "Are drones allowed at the competition?",
+  "Can we use noisy things like air horns?",
+  "What about scooters?",
+  "Can we use things with bright flashing lights?",
+  "Can we bring bottled gas?",
+  "What kind of loud noises are not okay?"
+ ],
+ "dfdd3bd8af043f51": [
+  "Can we get our own electricity?",
+  "Can we ask the venue for internet?",
+  "Can we use the venue's internet for our own stuff?",
+  "Can we set up our own phone lines?",
+  "Can we buy power from the place?",
+  "Can we use the internet for things the event needs?",
+  "What happens if we try to set up our own power?"
+ ],
+ "8c635a5268ebf687": [
+  "Can we sell stuff at the event?",
+  "Who lets us sell things?",
+  "What kinds of things can't we sell?",
+  "Can we sell food or drinks?",
+  "Do we need a special okay to sell?",
+  "What happens if we sell without permission?",
+  "Can the Event Director say yes to selling?"
+ ],
+ "bc7fd6cbec7b6ad4": [
+  "Can we play loud music at the event?",
+  "Are live bands allowed to be in the audience?",
+  "Can we use whistles or air horns?",
+  "Can the robot carts have music or sound?",
+  "What happens if we play loud music?",
+  "Are loud noises like music okay?",
+  "What are the rules about noise?"
+ ],
+ "5dc038e43d581719": [
+  "Can we put up signs or banners?",
+  "What can't we do with signs that are already there?",
+  "How should we share the space with other teams?",
+  "Can we block people from seeing the event?",
+  "Do we need to ask the event boss first?",
+  "How big can our signs be outside our pit?",
+  "What do we have to do when the event is over?"
+ ],
+ "ebb2b252a22371fb": [
+  "How big can a flag be?",
+  "How heavy can a flag be?",
+  "How tall can a flagpole be?",
+  "How heavy can a flagpole be?",
+  "What are the size limits for flags?",
+  "What are the size limits for flagpoles?",
+  "What happens if we use a flag that is too big or heavy?"
+ ],
+ "b03ff00f579662f1": [
+  "Can we bring guns to the competition?",
+  "Are fake weapons allowed?",
+  "Who can bring weapons?",
+  "What happens if someone brings a weapon?",
+  "Can we bring things that look like weapons?",
+  "Are police and security allowed to have weapons?",
+  "What happens if someone breaks the rules about weapons?"
+ ],
+ "5808611be8733650": [
+  "Can we use the robot on the practice field right away?",
+  "Do we have to check the robot before we use it on the practice field?",
+  "What happens if we don't check the robot first?",
+  "Does this rule matter if we have set times for checking the robot?",
+  "When can we use the robot on the practice field?",
+  "What needs to happen before we can use the robot on the practice field?",
+  "What is the penalty if we don't check the robot first?"
+ ],
+ "09a730011af1e725": [
+  "Can we film people without asking them first?",
+  "What happens if someone records a conversation without permission?",
+  "If a staff member says no to being filmed, can they leave the conversation?",
+  "Are we allowed to film things at an event if the person doesn't agree?",
+  "Does the fact that FIRST lets them film mean we can film other people?",
+  "What are the rules about filming when the law might be different?",
+  "Is it a good idea to bring up filming to argue with someone?"
+ ],
+ "d25c1d2c1c5a9876": [
+  "How many robots can our team bring to a competition?",
+  "Can we use more than one robot at a single event?",
+  "Can we only compete with one robot at a time?",
+  "Can we bring different robots to different events?",
+  "Can we change our robot between competitions?",
+  "What happens if we bring too many robots?",
+  "Can we use other robots for things other than playing?"
+ ],
+ "6b1a731a696f626a": [
+  "Can we save spots for people who aren't sitting there?",
+  "Can we use flags or ropes to claim seats?",
+  "What should we do if there are not enough seats?",
+  "Can we come back later if it's too crowded?",
+  "Can the boss keep some seats for special needs or for watching games?",
+  "What happens if we try to save seats?",
+  "What are the rules about using seat markers?"
+ ],
+ "7ae942554e8ec2fd": [
+  "Do events have places to fix robot parts?",
+  "Can we use a workshop at the event?",
+  "When is the workshop open?",
+  "Who pays for the workshop?",
+  "Can other teams use the workshop?",
+  "Is the workshop easy to get to?",
+  "Do we get to use the workshop?"
+ ],
+ "6ae67e0858e913c8": [
+  "Can we use our own Wi-Fi at the event?",
+  "Are phone hotspots allowed?",
+  "Can we use Bluetooth at the competition?",
+  "What about wireless things like drones?",
+  "Can we use any signal on 2.4GHz or 5GHz?",
+  "Should we turn off smart TVs before we bring them?",
+  "What happens if we use these things?"
+ ],
+ "44f453519cba51cb": [
+  "Can we mess with other teams' Wi-Fi?",
+  "What happens if we try to connect to someone else's network?",
+  "Can we use other teams' Wi-Fi without asking?",
+  "What should we do if we think we found a security problem?",
+  "Who do we tell if we find a Wi-Fi issue?",
+  "Where do we report a security problem after the event?",
+  "What is the penalty for messing with Wi-Fi?"
+ ],
+ "1f1481b8495a836a": [
+  "What is load-in?",
+  "What are the times we can bring our robot and gear in?",
+  "Can load-in be stressful?",
+  "What can change when we get there?",
+  "What should we do when we arrive?",
+  "What should we be when we arrive?",
+  "What is the most important thing for load-in?"
+ ],
+ "b1259319fa352d5c": [
+  "How big is the work area for the team?",
+  "Does the team's spot have electricity?",
+  "What size is the pit usually?",
+  "Can we get power in our pit?",
+  "What happens to power when the event is long?",
+  "How do we find our team's spot?",
+  "Is there usually a table in the pit?"
+ ],
+ "33fbfb33214086a2": [
+  "What is the pit area?",
+  "Does the pit area include the aisles?",
+  "Can robots be worked on in the pit area?",
+  "Do the rules apply everywhere around the pits?",
+  "Can the event director change the pit rules?",
+  "When will the event director tell us the new rules?",
+  "Are the new rules fair for all teams?"
+ ],
+ "e637ac96a87f584d": [
+  "Can we go to the pit area when it's closed?",
+  "When are we allowed to use the pit area?",
+  "What happens if we go to the pit when it's shut?",
+  "Are there times we can use the pit?",
+  "Do we have to bring stuff in before the pits open?",
+  "Where can we go if the pits are closed?",
+  "What's the penalty if we go to the pit when it's closed?"
+ ],
+ "f69dd3485ea957ef": [
+  "Where should we keep our tools?",
+  "Can we run wires from our spot to another area?",
+  "Can we switch spots with another team?",
+  "Can we move to a pit that isn't ours?",
+  "What happens if we don't follow the pit rules?",
+  "Who gives us permission to change where we are?",
+  "What are the rules for using the pit space?"
+ ],
+ "40bbacbb515c5ad3": [
+  "Can we block the walking paths?",
+  "Where should we keep our stuff?",
+  "What should we do with the robot cart when we aren't using it?",
+  "Can people stand in the way of the robot?",
+  "Where should we put our tools and carts?",
+  "What happens if we block the way?",
+  "Do we need to keep the robot cart in the pit when it's not working?"
+ ],
+ "90f990e0bcecfcf9": [
+  "Can we use a lighter to melt string?",
+  "Can we use a sander to cut a bolt?",
+  "Can we use a grinder that makes sparks?",
+  "Can we use a gas torch?",
+  "What kind of tools are totally banned?",
+  "What are some safe ways to use a lighter?",
+  "Can the event director change these rules?"
+ ],
+ "490f90f54807a3d6": [
+  "What kinds of tools can we bring to the pit?",
+  "Can we use big power tools?",
+  "What size machines are okay?",
+  "Can we have a tall drill press?",
+  "What about a small sander?",
+  "What are the examples of allowed tools?",
+  "What is the rule about lifting things?"
+ ],
+ "a2f430272239170b": [
+  "Can we weld or use a torch?",
+  "Is soldering okay if we use an iron?",
+  "What is the penalty for welding?",
+  "Are gas torches allowed?",
+  "Can we use a welder?",
+  "What about soldering with an electric iron?",
+  "Are there any exceptions to the no welding rule?"
+ ],
+ "c9c283f08761f9dc": [
+  "What can I use to put the wires together?",
+  "Can I use a regular lighter or a torch?",
+  "What tools are okay for soldering?",
+  "Do I need a special soldering iron?",
+  "What happens if I use the wrong tool?",
+  "Can I use a gas torch?",
+  "What kind of heat tool is allowed?"
+ ],
+ "5e5a74d397426f5a": [
+  "Can we build a stand that holds people?",
+  "Can we put heavy stuff on top of our building?",
+  "Can our setup block the fire sprinklers?",
+  "What about the pop-up tents?",
+  "Can the tent cover mess up the fire safety?",
+  "Can the event director change these rules?",
+  "What makes a pit structure safe?"
+ ],
+ "79298eb6cabfee04": [
+  "Can we use spray paint or sprays?",
+  "Where can we use spray paint?",
+  "Do we need to ask staff before using chemicals?",
+  "What about things that make bad smells?",
+  "Are there any rules about fumes?",
+  "What happens if we use the wrong stuff?",
+  "Can we use chemicals anywhere on the site?"
+ ],
+ "58b3723e28c163c7": [
+  "Can we make the robot parts hotter or colder than the room temperature?",
+  "What happens if we try to make the robot parts too hot or too cold?",
+  "Should we try to make the robot parts act like they've been there a long time?",
+  "Can we heat up the robot parts just to get a better score?",
+  "Can we cool down the robot parts to help other parts?",
+  "Is it okay if the robot parts are a little warm from charging?",
+  "What kind of stuff is not allowed when it comes to heating or cooling the robot?"
+ ],
+ "8af40e7a1c7146a4": [
+  "What is the maximum charge rate for the battery?",
+  "What happens if we charge it too fast?",
+  "What kind of charger can we use?",
+  "What is the limit for the current going into the battery?",
+  "What kind of plugs should we use?",
+  "Can we use wires with clips to charge the battery?",
+  "What is the penalty if we charge it too fast?"
+ ],
+ "924bcad8ae6894e0": [
+  "Can we use a cart to move the robot?",
+  "What kind of cart should we use?",
+  "Can the cart hurt people?",
+  "Does the cart fit through the door?",
+  "Where should the cart stay when we aren't using it?",
+  "Can the cart have music or loud noises?",
+  "Can the cart move itself with power?"
+ ],
+ "8fe5eaf2149b0fd8": [
+  "What happens at the start and end of the competition?",
+  "Who gets honored at the opening and closing events?",
+  "When does the closing ceremony happen?",
+  "What does FIRST give out at the awards?",
+  "Should all team members come to the events?",
+  "What should team members do at the events?",
+  "What is the order of the closing ceremony?"
+ ],
+ "9227abe9a12b3385": [
+  "Can we talk loudly in the pits during shows?",
+  "What can't we use during shows?",
+  "Can we use power tools during shows?",
+  "Can we use loud tools like hammers during shows?",
+  "Can we shout during shows?",
+  "What happens if we are too loud during shows?",
+  "When can we be loud in the pits?"
+ ],
+ "32b1a61b6246b799": [
+  "How many people can be in the pit during shows?",
+  "Can more than five people from one team be in the pit?",
+  "What happens if too many people are in the pit?",
+  "Can teams have more than five people in the pit during shows?",
+  "Who needs to watch the show and tell the team what's important?",
+  "Should we try to fill the stands with our team members?",
+  "What's the rule for pit attendance during non-playoff events?"
+ ],
+ "efe07927edacee94": [
+  "What should we do when the national song plays?",
+  "Can we skip singing the national song?",
+  "What is the penalty for not being respectful?",
+  "Should we be quiet during the anthem?",
+  "What if someone doesn't want to sing?",
+  "What is the rule about being calm?",
+  "What happens if we make noise?"
+ ],
+ "49d47de67fb78623": [
+  "What kinds of awards are there?",
+  "Who wins the awards?",
+  "Do we get awards at every event?",
+  "What happens at a regular league meet?",
+  "What are the different types of awards?",
+  "Can the local partner add their own awards?",
+  "How are the awards decided?"
+ ],
+ "cb6de73350fe4ab2": [
+  "Who are the people who give out awards?",
+  "Who teaches and watches the award givers?",
+  "What do the award givers do?",
+  "Can we read the rule books?",
+  "What should we read about how to talk to people?",
+  "Who picks the winners?",
+  "What are the rules for judging?"
+ ],
+ "7a3b314bb2826655": [
+  "How can judging happen?",
+  "Can judging be done in person?",
+  "Can judging be done online?",
+  "What is the difference between in-person and hybrid judging?",
+  "What is hybrid judging?",
+  "What is remote judging?",
+  "What are the rules for remote judging?"
+ ],
+ "88aecc8d9f8cac25": [
+  "What are the different awards we can win?",
+  "What does the Machine, Creativity, and Innovation award cover?",
+  "What does the Team Attributes award cover?",
+  "What is the Think Award for?",
+  "What is the Inspire Award?",
+  "What is the Judges' Choice Award for?",
+  "What does the documentation part of the awards mean?"
+ ],
+ "a0905a01291603a8": [
+  "Can we win an award without a robot?",
+  "Can we win an award before the robot is checked?",
+  "Can we win an award even if we don't bring a robot?",
+  "What can judges use to decide who wins an award?",
+  "Does winning mean our robot has to be the best?",
+  "Can we show judges things that help us win an award?",
+  "What should we include in our portfolio for awards?"
+ ],
+ "d8f5743e11505c67": [
+  "What can the judges look at?",
+  "What can the judges NOT look at?",
+  "What three things can judges use to judge?",
+  "Can judges use old team results?",
+  "Can judges use things outside of what they see at the event?",
+  "Can judges use what a judge knows about the team personally?",
+  "Can judges use how the robot scored points in a game?"
+ ],
+ "63ddba4f9bc42267": [
+  "What is the first meeting with the judges called?",
+  "What are the three ways the meeting can happen?",
+  "Can we give a speech before the judges ask questions?",
+  "Can we ask the judges questions after our talk?",
+  "Can the meeting happen in person at a set time?",
+  "Can the meeting happen in person without a set time?",
+  "Can the meeting happen online?"
+ ],
+ "80beba00b9f74477": [
+  "What is the first thing the judges do?",
+  "How long can the team present?",
+  "What happens after the presentation?",
+  "How long do the judges talk to the team?",
+  "How long is the whole interview for each team?",
+  "How much time is set aside for the presentation?",
+  "What do the judges do at the end?"
+ ],
+ "854fa0ab24b7cd85": [
+  "What's it like when you talk to the judges?",
+  "Can it be noisy in the pit area?",
+  "How can we still talk to the judges?",
+  "What happens when there are lots of people around?",
+  "Can we still get to our robot work?",
+  "Who helps the judges with the matching process?",
+  "What should we do if it's too loud?"
+ ],
+ "fd5a383ef3b457b6": [
+  "What kind of questions will the judges ask?",
+  "What questions will the judges pick for us?",
+  "Do we get the same two questions every time?",
+  "What are the two main topics the judges will talk about?",
+  "Can the judges ask us more questions?",
+  "Will the judges ask questions we haven't seen before?",
+  "What are the rules for the judging part?"
+ ],
+ "fe0ddb28d391fc35": [
+  "Can judges visit our team in the pit after the first interviews?",
+  "What can we show the judges if they visit?",
+  "Do we have to give another presentation?",
+  "Can we answer questions if the judges visit?",
+  "Can judges read extra stuff while they are in the pit?",
+  "Can judges use what they read in the pit for judging?",
+  "What should we prepare if judges visit?"
+ ],
+ "ecc0d95a0d047e54": [
+  "What kind of outreach do judges like best?",
+  "Do judges want to see if your outreach actually worked?",
+  "What are the specific ways you can describe your outreach?",
+  "Are there certain things you need to mention when you talk about your outreach?",
+  "Should we use the right words when we talk about our outreach?",
+  "What should we check before we use words about our outreach?",
+  "What should we do if we use a special word about our outreach?"
+ ],
+ "ae5b736bde2efc1f": [
+  "How many pages can the project report be?",
+  "What size paper can we use for the report?",
+  "If we submit it online, how big can the file be?",
+  "What kind of information must be on the first page?",
+  "What kind of things must be included in the report?",
+  "What is the deadline for what we can write about?",
+  "What kind of things should we only write about?"
+ ],
+ "92c7c3a638985d18": [
+  "Can we use the cover page?",
+  "What should be on the cover page?",
+  "What happens if we forget the cover page?",
+  "Do judges need the team number on the cover?",
+  "Can we put award pictures on the cover?",
+  "What happens if the cover is missing?",
+  "What happens if judges can't tell which team it is?"
+ ],
+ "ac7d257a2d55819a": [
+  "What kind of personal info should I keep out of my portfolio?",
+  "What size font should I use for my portfolio?",
+  "Can I put links to websites or videos in my portfolio?",
+  "What should I put in my portfolio instead of links?",
+  "Can I talk about what we did last season?",
+  "What should I focus on in my portfolio?",
+  "What kind of pictures can I use in my portfolio?"
+ ],
+ "04c7c61f50a6be9d": [
+  "Can we use AI like ChatGPT for our project report?",
+  "Do we have to give credit if we use AI for our report?",
+  "What should we say in the credit if we use AI?",
+  "Can we use AI to help write our final presentation?",
+  "What are the rules for using AI in our project documents?",
+  "Do we need to follow any rules when using AI for our work?",
+  "How do we show we used AI if we use it?"
+ ],
+ "1c7adf9bbef93095": [
+  "How should we turn in our project file?",
+  "What is the deadline for the project file?",
+  "Do we need to follow the Event Director's directions for the file?",
+  "If there are no other rules, should we bring a paper copy to the first meeting?",
+  "Will the Event Director tell us how and when to submit everything?",
+  "What if something stops us from following the rules?",
+  "Can the Event Director help us if we have a problem with the rules?"
+ ],
+ "fbbf771d1b5275df": [
+  "Do we have to do a first chat to win a prize?",
+  "What happens if we don't do the first chat?",
+  "Who tells us when the chats are happening?",
+  "What if our time doesn't work out?",
+  "Can we get a different chat if something unexpected happens?",
+  "What should we do if we can't make our scheduled chat?",
+  "Is the first chat really needed for a prize?"
+ ],
+ "c4d641627efd58de": [
+  "How many student representatives do we need to bring?",
+  "Do we need to bring a list of our past work?",
+  "Can we bring our robot to show people?",
+  "Can we bring someone to watch quietly?",
+  "Can we bring someone to help if we need it?",
+  "Does the robot have to be shown for judging?",
+  "What should we bring to the first meeting?"
+ ],
+ "563f18d0f9e91798": [
+  "How long is the first meeting?",
+  "What is the minimum time for the first talk?",
+  "How much time is set aside for the presentation?",
+  "How much time is left for questions?",
+  "Can we get more time if we need a translator?",
+  "How much extra time can we ask for with a translator?",
+  "What are the rules for the first meeting time?"
+ ],
+ "33fa846e8c0bb93b": [
+  "When does the clock start for the first part?",
+  "What makes the timer begin?",
+  "What happens if the team is slow to start?",
+  "Do we have to be ready to start for the timer to run?",
+  "When does the time start if we are not ready?",
+  "What is the rule about starting on time?",
+  "When does the judging time actually begin?"
+ ],
+ "9ce6c3c1113c565a": [
+  "How long do we get to talk?",
+  "Can we use the first part of the interview for our talk?",
+  "Can we stop early?",
+  "What happens after our talk?",
+  "Who will ask us questions?",
+  "What should we do if we finish early?",
+  "Can we use the first part of the interview for our talk?"
+ ],
+ "ed5aa829022bf5ed": [
+  "Can a grown-up watch the judging interview?",
+  "Can an adult be there quietly watching the judging?",
+  "Can a coach be there when judges talk to the students?",
+  "Can the observer and coaches talk to each other?",
+  "Can the adult help the students during the judging?",
+  "Can an adult be in the pits when judges are talking?",
+  "What can the adult do during the judging interviews?"
+ ],
+ "0a122644890fbabb": [
+  "Can we bring someone to help us understand the judges' language?",
+  "Can the helper be an adult?",
+  "Does the helper take up a special spot for an observer?",
+  "Do we need to tell the event leader ahead of time if we plan to use a helper?",
+  "How much extra time can we ask for if we use a helper?",
+  "Who usually has to provide the helper?",
+  "If we need other kinds of help, who should we talk to?"
+ ],
+ "7616a9d3070ffdd3": [
+  "Can we take pictures during the first chat?",
+  "Can we film or record anything during the first chat?",
+  "Is it okay to use a camera during the first interview?",
+  "Can we record sound during the first interview?",
+  "What about taking videos during the first chat?",
+  "Are there any rules about pictures during the first interview?",
+  "Does this rule stop us from taking photos?"
+ ],
+ "8d6c254f8691f268": [
+  "How many awards do we get based on how many teams show up?",
+  "Can we get the best award in every event size?",
+  "What awards can we use to get points for moving up?",
+  "What awards are available for small events (4-10 teams)?",
+  "What awards are available for medium events (11-20 teams)?",
+  "What awards are available for big events (21-40 teams)?",
+  "Can judges pick extra awards for any event size?"
+ ],
+ "556ab71d5dd4388f": [
+  "Who gives feedback to the teams?",
+  "Do judges use the first form for later talks?",
+  "Can the form be changed after talking to the team?",
+  "What happens if judging is in person?",
+  "Who gets the digital form after the event?",
+  "Is the first form used when the teams discuss the competition?",
+  "What is the first thing judges write down?"
+ ],
+ "5bbe5b01b31953e2": [
+  "Can we get the Inspire Award if we only play in our area?",
+  "What about the big FIRST Championship and Premier Events?",
+  "Can teams from other areas get the Inspire Award?",
+  "Does the Inspire Award only count for tournaments in our home area?",
+  "What are the rules for getting the Inspire Award?",
+  "Is there a special rule for the big FIRST events?",
+  "Who can get the Inspire Award?"
+ ],
+ "c826b5361867abef": [
+  "Can we win the Inspire Award more than once this season?",
+  "Can we win the top prize more than once?",
+  "If we win first place, can we win again later?",
+  "Can we still get second or third place after winning first?",
+  "Can we win the top prize at the Regional Super Qualifying and Regional Championship?",
+  "Can we win the top prize at the Regional Super Qualifying Tournament?",
+  "Can we win the top prize at the Regional Championship?"
+ ],
+ "6d70f5a0a0963cba": [
+  "Can we win two judging awards at the same competition?",
+  "Can a team get two judging awards for one event?",
+  "Can we win a judging award and another one at the same event?",
+  "Can we win a judging award and a runner-up spot at the same event?",
+  "Can we win a judging award and an individual award at the same time?",
+  "Can we win a judging award and a team award at the same event?",
+  "What can a team win at one event?"
+ ],
+ "8c2e0497a2abeaf4": [
+  "What do we need to show to win the Inspire Award?",
+  "What kind of team should we be to win this award?",
+  "What are the different awards we need to try and win?",
+  "What does it mean to be a good team member?",
+  "Can we tell the judges what we know?",
+  "What are the limits on how many times we can win?",
+  "What are the main things we need to do for this award?"
+ ],
+ "01ec33b4d9782d15": [
+  "What kind of proof do we need to show our work?",
+  "Can we show how we used the steps to build our robot?",
+  "Can we share what we learned and how we used that knowledge on the robot?",
+  "Can we show what ideas we thought about and why we picked one?",
+  "Can we show the math we used for the robot or the code?",
+  "How should we make our report easy to look at?",
+  "What are the different ways we can show our engineering story?"
+ ],
+ "1af400705619b831": [
+  "What is the plan for making the team members better at their jobs?",
+  "How will the team learn new things and what are the steps to get there?",
+  "How will the team make good connections with people in science, tech, engineering, and math?",
+  "How will the team get more knowledge and tools from experts?",
+  "How will the team plan how to reach its goals?",
+  "How will the team build strong friendships with STEM people?",
+  "How will the team work with other engineers to learn and help each other?"
+ ],
+ "8f0d6926857794ff": [
+  "What do we need to show about getting new people into FIRST?",
+  "How should we explain our plan for reaching new people?",
+  "How does our work help the FIRST group get bigger and better?",
+  "Can we show examples of bringing in new teams, coaches, or helpers?",
+  "How can we be a good example for FIRST and tell people about it?",
+  "Can we make cool things to show people what our team and FIRST are all about?",
+  "What are the main things we need to prove for this award?"
+ ],
+ "76dd2f8c35376943": [
+  "How will the team keep going for a long time?",
+  "What are your main goals for the team's future?",
+  "How will you check if you are meeting those goals?",
+  "What are the team's main jobs, and how will you train new leaders?",
+  "What are the limits or problems you face, and how will you handle them?",
+  "How will you make sure the team stays strong over many seasons?",
+  "What is your plan for the team's success in the future?"
+ ],
+ "f23f04015be734ef": [
+  "What kind of proof do we need to show how we made the design?",
+  "Does the robot or part we made have to be new or different?",
+  "How well does the design actually work?",
+  "Does the design need to be strong and dependable?",
+  "How does the design help us win most of the time?",
+  "Can we tell how we lowered the chances of things going wrong?",
+  "What should we show about how we came up with the idea?"
+ ],
+ "79718971eca79bd1": [
+  "What kind of cool stuff should I show for the award?",
+  "What parts of the robot should I include in my pictures?",
+  "What problem does each part of my robot solve?",
+  "What does each part actually do?",
+  "Can I use things outside the robot to help it work better?",
+  "Does my idea work well in most games?",
+  "How can I show that my idea is good and how I learned to make it?"
+ ],
+ "bafd4ad87299875a": [
+  "How do we show our robot is good looking and works well?",
+  "Does the whole robot design matter, not just one part?",
+  "Is the robot easy to build and fix?",
+  "Does the robot look nice and perform well?",
+  "Why did we choose certain designs for the robot?",
+  "Does the robot's design match our game plan?",
+  "How do we prove our robot is smart and practical?"
+ ],
+ "5fc893dbbce8760f": [
+  "Can we get this special award?",
+  "Does every competition give this award?",
+  "What makes a team get this award?",
+  "Does this award have to be given?",
+  "Can the judges pick this award?",
+  "What kind of team deserves this award?",
+  "Is this award for when no other award fits?"
+ ],
+ "a0bf7085caafd8b5": [
+  "Which awards need a collection of work?",
+  "Which awards don't need a collection of work?",
+  "Does the Judges' Choice Award need a collection of work?",
+  "What awards need a portfolio?",
+  "What awards don't need a portfolio?",
+  "Does every award need an initial interview?",
+  "What is the rule about the initial interview?"
+ ],
+ "e7e10d2716363257": [
+  "Who gets the \"Winning Alliance Award\"?",
+  "Does the award go to the teams picked by the judges?",
+  "What is the \"Finalist Alliance Award\" for?",
+  "What happens at a big tournament final match?",
+  "If there are multiple divisions, how are the awards given?",
+  "Can a team get both an alliance award and a judge's award?",
+  "What are the rules for getting the alliance awards?"
+ ],
+ "0c5e487e122a5398": [
+  "Who does this award recognize?",
+  "What kind of student behavior does this award look for?",
+  "What are the main ideas this award wants to see?",
+  "What are the different stages of this award?",
+  "Where can I find more info about this award?",
+  "What does FIRST want to do for these students later?",
+  "What are some examples of past winners?"
+ ],
+ "0ec73c7abe56fcd2": [
+  "Who can get this award?",
+  "What does this award recognize?",
+  "How do we nominate someone for this?",
+  "What kind of video do we need to make?",
+  "How long should the video be?",
+  "Is this award required?",
+  "Can we get this award at the big championship?"
+ ],
+ "2e4eace6f4ea33a8": [
+  "How long should the video be?",
+  "What file types are okay for the video?",
+  "When do we need to send the video in?",
+  "Can we use a streaming link instead of a file?",
+  "How many videos can our team submit?",
+  "Do we need to list the music in the video?",
+  "What is the maximum time for the video?"
+ ],
+ "64ce1743c0ac2c4b": [
+  "Can all teams enter the big project awards?",
+  "Is the animation award a must-do?",
+  "What is the Digital Animation Award about?",
+  "What does the animation award celebrate?",
+  "Who can enter the animation award?",
+  "Where can I find more info on the animation award?",
+  "Does this award help a team win?"
+ ],
+ "443960038fd06e80": [
+  "Who pays for the robot competition?",
+  "What company is the main supporter for the 2026-2027 season?",
+  "What is the name of the main company sponsoring the season?",
+  "Does RTX also support the special award?",
+  "What is the name of the award that gets sponsored?",
+  "Who is the sponsor for the Innovate Award?",
+  "What is the name of the competition season?"
+ ],
+ "be79deb045772fef": [
+  "What are the two teams called?",
+  "What are the two things they use to score points?",
+  "How do the robots get the balls into their hive?",
+  "How long can the drivers control the robots?",
+  "What happens at the end of the match with flowers?",
+  "Can the robots move balls to a garden?",
+  "What do the teams win with?"
+ ],
+ "51dc7c03827c8135": [
+  "What are the points for each action?",
+  "How many points is leaving a spot worth?",
+  "What are the points for parking?",
+  "How many points for a hive tip?",
+  "What are the points for pollen or nectar in a cell?",
+  "What are the points for nectar in a flower your team owns?",
+  "What are the points for pollen or nectar in your garden?"
+ ],
+ "7e39c5c40cb7f1e6": [
+  "How many points can we get in AUTO?",
+  "What counts as a point in AUTO?",
+  "What gets 3 points in AUTO?",
+  "What gets 5 points in AUTO?",
+  "What is the big point for a HIVE TIP?",
+  "Do balls in a cell or flower points count in AUTO?",
+  "When does the AUTO scoring stop?"
+ ],
+ "8bed0ab5755c68f2": [
+  "How do we get points for a match?",
+  "What do we get for winning a match?",
+  "What do we get for a tie?",
+  "What is the special point for when our alliance leaves and parks together?",
+  "What is the point for getting the first tip threshold?",
+  "What is the point for getting the second tip threshold?",
+  "How many points do we get if we win and get all the bonuses?"
+ ],
+ "6c2ec0634a70aee3": [
+  "What are the points needed for the SWARM bonus?",
+  "How many tips do we need for POLLINATOR 1?",
+  "How many tips do we need for POLLINATOR 2?",
+  "Are these point goals the same for the big regional games?",
+  "When will we know the point goals for the first championship?",
+  "Can the Premier Events change these point goals?",
+  "Where can we find the newest point goals?"
+ ],
+ "10f46c2938a38c6e": [
+  "What is a \"tip\"?",
+  "How many points is a tip worth in AUTO?",
+  "How many points is a tip worth in TELEOP?",
+  "What two things must happen for a tip to count?",
+  "What happens after the swing for a tip?",
+  "Does the first touch of the damper count for a tip?",
+  "How do we count the tips?"
+ ],
+ "92428d12a66435fe": [
+  "How can we get a reward for the HIVE?",
+  "What is the only way to earn a HIVE reward?",
+  "Can robots mess with the HIVE in other ways?",
+  "What should we do if we shoot at the wrong side of the HIVE?",
+  "What happens when the HIVE is waiting for more stuff?",
+  "How many balls does it take for the HIVE to move?",
+  "What does getting a HIVE reward let the team do?"
+ ],
+ "471eb67f7b11a2ea": [
+  "How many points are left for pollen and nectar in a cell?",
+  "What counts as a point for pollen or nectar?",
+  "Does the cell have to be facing up to get points?",
+  "When are the points for pollen and nectar counted?",
+  "Are there any automatic points for pollen or nectar?",
+  "Do balls in a cell facing down count for points?",
+  "How many times is the pollen or nectar score counted?"
+ ],
+ "89672c9363fc3bbe": [
+  "When does a ball count for a flower?",
+  "Does pollen or nectar count if some of it is in the scoring area?",
+  "If a ball is low in the opening, does it count?",
+  "If a ball is above the top ring and doesn't go in, does it count?",
+  "Can balls only be scored through the top of the flower?",
+  "When does the scoring start for a flower?",
+  "How are flowers checked during the match?"
+ ],
+ "f43a60a6c26b68ac": [
+  "Who gets to keep the flower?",
+  "What makes a flower worth more?",
+  "Does the pollen matter for ownership?",
+  "Can a flower be owned if it has no nectar?",
+  "What happens if nectar is outside the scoring area?",
+  "How do we know which team owns the flower?",
+  "When should we start placing things on the flower?"
+ ],
+ "d6a1d84a21ce1b66": [
+  "What is the bonus for the lowest nectar?",
+  "How do we decide which nectar to look at?",
+  "If a nectar is way down, does it count?",
+  "Can one team win both the lowest and highest nectar?",
+  "Can different teams get the bonus and own the flower?",
+  "What happens if one nectar is the lowest and highest?",
+  "What do we compare when finding the lowest nectar?"
+ ],
+ "0eda4d1da66bcc66": [
+  "How do we score the flowers?",
+  "What happens when one team has the lowest and highest flower?",
+  "What happens when one team has the lowest and highest flower with some pollen in between?",
+  "What happens if one flower is at the very top over pollen?",
+  "What happens if a flower is on top but doesn't go inside the ring?",
+  "Can a flower that just barely touches the top ring count?",
+  "How do we figure out who gets the points in these flower situations?"
+ ],
+ "0e7f92b609f2f66e": [
+  "How many points is a pollen or nectar in a garden worth?",
+  "Do we get points for both red and blue nectar in a blue garden?",
+  "Can a team take balls out of a garden during the match?",
+  "What happens if a ball is right next to the tape but doesn't cross it?",
+  "How many pollen balls start in each garden at the beginning of the match?",
+  "Which team gets the points for a garden, even if the other team put the ball there?",
+  "Do we count pollen and nectar of both colors?"
+ ],
+ "3c1fa5b4b34b4643": [
+  "How do we get the 3 points for LEAVE?",
+  "Can we only get LEAVE points in AUTO?",
+  "What does the robot need to do to score a LEAVE?",
+  "When is the robot judged for LEAVE?",
+  "Do LEAVE points count for the SWARM RP?",
+  "How many LEAVE points can we get in total?",
+  "What are the rules for LEAVE?"
+ ],
+ "95a74c61e7af72db": [
+  "How many points is parking worth in AUTO?",
+  "How many points is parking worth in TELEOP?",
+  "What does the robot need to do to score points for parking?",
+  "Does the robot have to be fully inside the parking area?",
+  "Can just a corner or tape touching the zone count?",
+  "What counts as being in the loading zone?",
+  "When is the parking score for AUTO counted?"
+ ],
+ "8b400af2de10ce2d": [
+  "When do we count a point for a match?",
+  "What happens with the things left in a cell after everything stops?",
+  "When do we check the flowers?",
+  "When do we check the garden?",
+  "When do we park the robot after the automatic mode?",
+  "When do we park the robot after the remote control mode?",
+  "Can we get a penalty for scoring before the match starts or when the timer hits zero?"
+ ],
+ "0a60dd8b2a5fa0b3": [
+  "How long is a game?",
+  "What happens when the robot runs by itself?",
+  "How long is the time between the robot running by itself and the driver taking control?",
+  "How long does the driver have to control the robot?",
+  "What are the important time points during the match?",
+  "When does the robot stop running automatically?",
+  "When does the driver get to control the robot?"
+ ],
+ "fae2d474a5237696": [
+  "What sound means we start the match?",
+  "What sound means the automatic part stops?",
+  "What sound tells us to get our controllers?",
+  "What sound means we start controlling the robot?",
+  "What sound unlocks the flower part?",
+  "What sound signals the end of the match?",
+  "What sound means the match has stopped?"
+ ],
+ "f8813c7de817567c": [
+  "When can we get more of our colored stuff during the game?",
+  "How many of each color do we start with?",
+  "Can we get more if the Hive is tipped?",
+  "What happens if we have less time left?",
+  "Can we get all our stuff if the time is almost up?",
+  "What is the rule for getting extra stuff?",
+  "What are the starting amounts of the colored items?"
+ ],
+ "73dfc4a220a71129": [
+  "What happens when the timer gets to one minute?",
+  "What can teams do when the timer is almost up?",
+  "What happens when the timer gets to twenty seconds?",
+  "What happens when the match is over?",
+  "How do we score points at the end?",
+  "What do robots do at the very end?",
+  "What are the rules for scoring at the end?"
+ ],
+ "37726522cfcd8c15": [
+  "How many yellow things do we need for a match?",
+  "How many red and blue sticky things are needed?",
+  "What size is the yellow stuff?",
+  "What size is the red and blue stuff?",
+  "What are these things called?",
+  "What are these things made of?",
+  "How do we make sure the robot can handle them?"
+ ],
+ "03c6a6bad88c2265": [
+  "Where do the yellow stuff start?",
+  "How many yellow things are in each flower?",
+  "How many yellow things are in the red and blue gardens?",
+  "How many yellow things are loaded in each robot?",
+  "Where do the red and blue sticky stuff go in the hive?",
+  "How many red and blue sticky things are in the hive?",
+  "How do the garden yellow things line up?"
+ ],
+ "82cf2571de263e12": [
+  "Which way does the HIVE start tilted?",
+  "What does the cell pointing at a flower show?",
+  "Where is the red HIVE's top cell?",
+  "Where is the blue HIVE's top cell?",
+  "How much nectar does each top cell have?",
+  "What does the cell pointing at a flower tilt down?",
+  "What is the starting position of the HIVE?"
+ ],
+ "2cc83dee9e1dd846": [
+  "How many starting items does the robot need?",
+  "What must the robot touch at the start?",
+  "Can the robot hold the starting items?",
+  "Can the starting items be on the floor?",
+  "Where must the starting items be on the floor?",
+  "What happens if a robot is not at its match?",
+  "What are the rules for the starting spot?"
+ ],
+ "0befb14db15665e0": [
+  "Can the game rules change for the big championship?",
+  "Can they change what things you score with at the first big competition?",
+  "Can the number or kind of scoring items change for the first big event?",
+  "When will we know if the championship scoring is changing?",
+  "Can the rules for the smaller events change too?",
+  "Can the organizers of the smaller events set their own scoring goals?",
+  "What happens if the rules for the first big event change?"
+ ],
+ "0b978cc4736dafa8": [
+  "How big is the playing area?",
+  "What are the measurements of the playing area?",
+  "What is the floor made of?",
+  "How many floor pieces are there?",
+  "What are the sizes of the floor pieces?",
+  "What structures are on the floor?",
+  "What parts do we need for the whole field?"
+ ],
+ "e23416497a7271e0": [
+  "How big is the field supposed to be?",
+  "How much can the field be off from the design?",
+  "Where can I find the official drawing of the field?",
+  "What are the important measurements in the guide?",
+  "What do I need to check on the field before an event?",
+  "How do we make sure the field stays correct?",
+  "Where can I find all the rules about the field?"
+ ],
+ "f8629008026f96ea": [
+  "Can they change the playing area at a competition?",
+  "Can the playing field be built on something else at an event?",
+  "Can the edges of the playing area be fixed in place?",
+  "Does the local partner decide what kind of playing field to use?",
+  "Do all fields at one event have to be the same size?",
+  "What else is included in the big playing area besides the field?",
+  "What are the rules for the playing area setup?"
+ ],
+ "fcbe07eff3593b6a": [
+  "How big is the loading zone?",
+  "Where is the loading zone located?",
+  "Who owns the loading zone?",
+  "What earns points for a robot in the loading zone?",
+  "What colors are used to mark the loading zone?",
+  "How is the width of the loading zone determined?",
+  "Which team's area is next to the loading zone?"
+ ],
+ "8bbef8acb5690de6": [
+  "How big is a garden?",
+  "What is the width of a garden?",
+  "How long is a garden?",
+  "Where are the two gardens located?",
+  "Which garden is in tile A1?",
+  "Which garden is in tile F6?",
+  "What are the gardens made of?"
+ ],
+ "f0a141a96d119516": [
+  "Where do the drive teams stand during a match?",
+  "How big is the area where the drive teams stand?",
+  "What color tape marks the area for the drive teams?",
+  "Which side is the red area?",
+  "Which side is the blue area?",
+  "Can teams move the tables or stools near the edge?",
+  "Who needs to give permission to move the tables or stools?"
+ ],
+ "58722940972efc82": [
+  "What's the difference between a \"zone\" and an \"area\"?",
+  "How wide should the lines on the field be?",
+  "What color tape should we use for the lines?",
+  "Can we use different tape outside the field?",
+  "Do tape lines have to be one long piece?",
+  "What kind of tape is allowed for the field lines?",
+  "What happens if a tape line crosses a tile seam?"
+ ],
+ "33b2a11ae3da0e9f": [
+  "What are the names for the boxes on the floor?",
+  "How are the lines between the boxes named?",
+  "What are the names for the rows and columns?",
+  "What is the starting spot, like the front left corner?",
+  "What are the names for the lines going across and down?",
+  "Where is the main structure located on the floor?",
+  "What are the names for the specific spots where the main parts are?"
+ ],
+ "c5c94e678f61ecfc": [
+  "Where are the four flowers on the field?",
+  "How many flowers are on each side of the field?",
+  "Where is the flower on the audience wall?",
+  "Which spot on the audience wall has a flower?",
+  "Where is the flower on the back wall?",
+  "Which spot on the red wall has a flower?",
+  "Which spot on the blue wall has a flower?"
+ ],
+ "980071b4ca5c3642": [
+  "How tall is the flower?",
+  "How big is the top opening?",
+  "Where do the pollen and nectar go?",
+  "Can you take the pollen out from the bottom?",
+  "How tall is the backstop on top?",
+  "How big is the bottom opening for the robot to get balls out?",
+  "What is the size of the ring on the tiles?"
+ ],
+ "9474430e7be7f637": [
+  "What is the HIVE?",
+  "How many HIVE frames are there?",
+  "What does each HIVE have?",
+  "What are the two parts on each HIVE?",
+  "How does the HIVE move?",
+  "When does the HIVE stop moving?",
+  "What is on the bottom of each part of the HIVE?"
+ ],
+ "167039c8c20d221c": [
+  "How tall is the top of the cell opening?",
+  "How tall is the bottom of the cell opening?",
+  "What is the lowest point of the hive?",
+  "Where is the pivot point located?",
+  "What angle is the hive tilted?",
+  "How far apart are the red and blue hives?",
+  "What is the general allowed size difference?"
+ ],
+ "eaf359868e25cf96": [
+  "How big is the hole in the cell?",
+  "What are the width and height of the opening?",
+  "How high is the roof above the floor?",
+  "How deep is the cell?",
+  "How far apart are the two cells in a hive?",
+  "How long is the whole hive from one end to the other?",
+  "What are the measurements for the hive?"
+ ],
+ "4c615161e32ca56a": [
+  "How wide is the frame?",
+  "How deep is the frame?",
+  "How high is the frame's pivot point above the tiles?",
+  "What are the measurements for the width?",
+  "What are the measurements for the depth?",
+  "What is the height of the pivot points?",
+  "What is the size of the frame?"
+ ],
+ "ae48856e5d30fb8a": [
+  "Which tags are on the field?",
+  "Where are the red tags?",
+  "Where are the blue tags?",
+  "What are the numbers for the red tags?",
+  "What are the numbers for the blue tags?",
+  "What are the tags on the far side?",
+  "What are the tags on the audience side?"
+ ],
+ "d763eced66183129": [
+  "What size are the AprilTags?",
+  "What kind of tags are they?",
+  "How many tags are on one sticker group?",
+  "How far apart are the inner tags from the center?",
+  "How far apart are the outer tags from the center?",
+  "Where are the holes located on the sticker?",
+  "How far are the hole centers from the front of the robot?"
+ ],
+ "eab6a29998f5242b": [
+  "How many people can be on the driving team?",
+  "Can there be an adult helper on the team?",
+  "What are the different jobs on the driving team?",
+  "Who can be the coach?",
+  "Who can drive the robot?",
+  "How many people can handle the scoring parts?",
+  "What makes someone a student for the team?"
+ ],
+ "255f9179fa42d531": [
+  "Can someone from another team be on our driving crew?",
+  "Can a person from another team help with driving?",
+  "Can we let someone from another team join our driving group?",
+  "Can we use a driver from another team for a big advantage?",
+  "Is it okay if a driver from another team helps us in a special way?",
+  "What's the rule about having drivers from other teams?",
+  "Can a driver from another team help if there's an emergency?"
+ ],
+ "60c2ab3de9ce4056": [
+  "Where do the driving team go before a game?",
+  "Who can be at the meeting before a match?",
+  "What needs to be checked on the robot before a match?",
+  "Where should the team be located?",
+  "How should team members show their ID?",
+  "What needs to be visible on the captain in the playoffs?",
+  "What can cause a problem if the team is late?"
+ ],
+ "b4ed047dc59a09c4": [
+  "Where do we set up the control screen?",
+  "What do we need to do with the control screen?",
+  "If we use the automatic mode, what should we do with the timer?",
+  "If we don't use the automatic mode, what mode should we pick?",
+  "What is the first step to get the control screen ready?",
+  "What button do we press to start the control screen?",
+  "What can happen if we don't set up the control screen right away?"
+ ],
+ "3ba73fbdf35ce041": [
+  "Who puts the robots down first?",
+  "Does the order we put them down matter for a team?",
+  "If the order matters, who needs to tell the main judge?",
+  "How do teams take turns setting up?",
+  "Who gets to go first in a team?",
+  "Who goes first in a qualification game?",
+  "Who goes first in a playoff game?"
+ ],
+ "fe0b80b85cc32808": [
+  "Can we still get points if our robot is broken?",
+  "What do we need for a broken robot to still get points?",
+  "Do we need the robot to pass the check?",
+  "Does a team member need to be in the right spot?",
+  "Can a robot that's broken before the game still get points?",
+  "What happens if a robot is broken before the match?",
+  "What happens if a robot is missing?"
+ ],
+ "197f17538738a887": [
+  "How many points for a small mistake?",
+  "How many points for a big mistake?",
+  "What is a warning?",
+  "What happens with a small mistake?",
+  "What happens with a big mistake?",
+  "What happens if someone does something really bad?",
+  "What happens if a team gets totally kicked out?"
+ ],
+ "fca5c6e290442c58": [
+  "How long is a \"momentary\" thing?",
+  "How long is a \"continuous\" thing?",
+  "How often is a \"repeated\" thing?",
+  "What does \"momentary\" mean in seconds?",
+  "What does \"continuous\" mean in seconds?",
+  "What does \"repeated\" mean in a game?",
+  "Can the referee count these things?"
+ ],
+ "0123c86d58769bf9": [
+  "What counts as a strategic move?",
+  "Can you use a lucky accident to your advantage?",
+  "What makes an action strategic?",
+  "What if a team gets warned a few times for the same thing in one game?",
+  "What if a team gets warned a few times over many games for the same thing?",
+  "Does a warning count if the action seems accidental?",
+  "What is the difference between a planned move and using an accident?"
+ ],
+ "ffb532c1288ad275": [
+  "What is a yellow card?",
+  "What happens if you get a second yellow card?",
+  "What does a red card mean?",
+  "Can a team get disqualified with a red card?",
+  "What happens if a team gets a yellow card in a later game?",
+  "What happens if a card was for a mistake in the arena?",
+  "How does a yellow card turn into a red card?"
+ ],
+ "e9cd89c55c9ebecd": [
+  "When are the yellow cards and verbal warnings erased?",
+  "When are the warnings cleared after practice games?",
+  "Are warnings cleared after the qualification games?",
+  "Are warnings cleared after the playoff games?",
+  "Can a warning from before qualification be carried into the first qualification game?",
+  "Can a warning from before qualification be carried into the first qualification game if the event staff says so?",
+  "What happens to warnings from the head referee after practice?"
+ ],
+ "f3f2a4ad6930d22e": [
+  "What does a yellow card look like on the big screen?",
+  "What does a second yellow card look like?",
+  "What does a red card look like?",
+  "If a team gets a yellow or red card, what happens to their number on the screen for future games?",
+  "How do we know a team has a yellow card later on?",
+  "What does the screen show for a red card?",
+  "What does the screen show for a second yellow card?"
+ ],
+ "e7546ef91308981d": [
+  "What kind of match can get a yellow or red card?",
+  "Can a card from before the main games be used?",
+  "What happens if a team gets a card during a game?",
+  "If a game is a substitute, where does the card go?",
+  "When does a card count for the next game?",
+  "What kind of game gets a card after the main games?",
+  "When does a card count during the playoff games?"
+ ],
+ "c57c18245a6c61e8": [
+  "Can the whole team get a penalty if one person breaks a rule?",
+  "If a team gets two yellow cards, does the whole group get a red card?",
+  "What happens if a team gets a red card?",
+  "Does the whole group get the penalty, or just the person who broke the rule?",
+  "How many yellow cards does a team need to get disqualified?",
+  "What happens to the team's points if they get disqualified?",
+  "Does the whole group get the penalty, or just the team that broke the rule?"
+ ],
+ "fe02bfe653174c5c": [
+  "What are the point costs for a small mistake?",
+  "How many points does a big mistake cost?",
+  "What does \"MINOR FOUL\" mean for the team?",
+  "What happens if a small mistake happens on every scoring part?",
+  "What happens if a big mistake happens again in the same game?",
+  "What happens if a big mistake happens twice in one game?",
+  "What happens if a big mistake happens many times?"
+ ],
+ "bf8e660a62c795ed": [
+  "How many big fouls happen if something keeps happening?",
+  "What happens if a big foul keeps happening every three seconds?",
+  "How do I count the extra big fouls?",
+  "What is the starting big foul?",
+  "How many extra big fouls are added for every three seconds?",
+  "What happens if the situation doesn't get fixed?",
+  "What is the point total for a long count?"
+ ],
+ "8a25b1d558c4091e": [
+  "What happens if the referee thinks a warning is a big deal?",
+  "If a warning is strategic, what does it become?",
+  "If a big foul happens, how many times can it happen in one game?",
+  "If a big foul is strategic, what happens to the team?",
+  "How many big fouls and yellow cards can a team get in one game?",
+  "What happens if you break the same rule again later?",
+  "How does getting a yellow card work if you keep breaking the same rule?"
+ ],
+ "b7f4e8e46fca6b5b": [
+  "What's the first thing that happens when someone breaks a rule?",
+  "What happens if a rule break is a big deal and it's about strategy?",
+  "What happens if a big rule break happens and the other team's robot can't move or something lasts a long time?",
+  "How many big rule breaks can you get in one game?",
+  "Can one big rule break give you two things at once?",
+  "What does it mean if a rule break is strategic?",
+  "What are the different levels of punishment for breaking rules?"
+ ],
+ "ee36904977699b40": [
+  "Can we show a video to the judge?",
+  "Who makes the last call?",
+  "Can the main judge look at pictures or videos of the match?",
+  "Does the main judge have the final word?",
+  "Can other staff give advice to the main judge?",
+  "Who has the most power in the arena?",
+  "Can we use videos from outside the match?"
+ ],
+ "cba1897bcd20f781": [
+  "Who are the people who help run the games?",
+  "What does the main referee do?",
+  "What does the technical advisor do?",
+  "What does the field supervisor do?",
+  "Can the FTA or Head Referee do the field supervisor job?",
+  "What are the three main roles for the field staff?",
+  "What are the three main things the field staff make sure of?"
+ ],
+ "b974833f20b59f42": [
+  "What is the main computer system for the event?",
+  "What does this system do with scores and other event info?",
+  "What devices does this system control?",
+  "What things are connected to this system?",
+  "Does this system make the match sounds?",
+  "What happens if the sound and the screen time don't match?",
+  "What is the official time if the sound and screen time disagree?"
+ ],
+ "549b9d51cc9b189c": [
+  "What do we do if a ball leaves the playing area?",
+  "Who puts the ball back if it leaves the field?",
+  "Where does the ball go if it leaves the field?",
+  "Can the ball go back to the team that owns it?",
+  "Can the team bring the ball back later?",
+  "Is it okay if it takes a little time to put the ball back?",
+  "What happens if the ball is left out for a while?"
+ ],
+ "1c22f2535c879619": [
+  "Can we get a do-over if the balls are set up wrong or broken?",
+  "Does a match get canceled if the scoring parts are messed up, like wrong numbers or wrong spots?",
+  "What happens if the balls are broken?",
+  "Do we have to reset the whole area for the next game if balls are damaged?",
+  "Should the driving teams check for missing, misplaced, or broken balls before the game begins?",
+  "What should the driving teams tell the field staff about the balls?",
+  "What is the rule about damaged balls staying in play?"
+ ],
+ "4267025a72b31171": [
+  "Can the judges stop a team from playing if their robot is too dangerous?",
+  "Can the people in charge of the field fix some problems during a match?",
+  "What happens after a match is over?",
+  "Who tells everyone it's time to start the reset?",
+  "What happens to the old robots and control stations during the reset?",
+  "Who loads the new robots onto the drive teams during the reset?",
+  "What does the field staff do during the reset?"
+ ],
+ "1ebda287ff5c5429": [
+  "Can we go into the playing area during a game?",
+  "What counts as going into the playing area?",
+  "Can we point our arms during a game?",
+  "Can we lean over the outside wall?",
+  "What happens if we step on the playing area?",
+  "What's the punishment if we go in there?",
+  "What are the rules about staying outside the playing area?"
+ ],
+ "3a6ad9b640716aad": [
+  "Can we climb on the arena parts?",
+  "Can we hang from the arena parts?",
+  "Can we change the shape of the arena parts?",
+  "Can we break the arena parts?",
+  "Can we push the field edge?",
+  "What happens if we touch the arena parts wrong?",
+  "What is the penalty for touching the arena parts wrong?"
+ ],
+ "e2d400c64059167c": [
+  "What do we need to be nice to people at the event?",
+  "What happens if we are rude?",
+  "What is the first warning for bad behavior?",
+  "What is the second warning for bad behavior?",
+  "Can we get kicked out of the arena for being really bad?",
+  "Can a whole team be disqualified?",
+  "What are the rules about being respectful to other teams and their stuff?"
+ ],
+ "51d6adaa1d05b9a6": [
+  "What is the main rule about following the contract?",
+  "Can we throw matches?",
+  "What happens if we break the rules?",
+  "What are some ways to break the rules?",
+  "Can we make a team play badly to change the rankings?",
+  "Can we ask another team not to play?",
+  "What is an alliance allowed to do?"
+ ],
+ "e73ce41f47091c85": [
+  "Who has to be there for the matches?",
+  "What happens if the robot can't play?",
+  "What if no one can make it to a match?",
+  "What should we do if we can't send a person?",
+  "What if there are special reasons we can't send someone?",
+  "What is the penalty if we don't show up?",
+  "What does this rule mean for our team?"
+ ],
+ "912ecca8e6d37521": [
+  "What happens if we try to make the other team break a rule?",
+  "Can we try to trick the other team into breaking a rule?",
+  "What is the penalty if we try to make the other team break a rule?",
+  "If we keep trying to make them break a rule, what happens?",
+  "What kind of actions are not allowed?",
+  "What is an example of a bad move?",
+  "What is the difference between a normal move and a bad move?"
+ ],
+ "44167d73a2568da8": [
+  "What is a big rule-breaking action?",
+  "Can the main judge give a yellow or red card?",
+  "Can a card be for one mistake or many mistakes?",
+  "Can any rule get a card?",
+  "Who makes the final decision on rules?",
+  "What happens if someone keeps breaking rules?",
+  "What is the main reason for these cards?"
+ ],
+ "b1154db7de773eaf": [
+  "Can we break a rule on purpose if it's worth the punishment?",
+  "What happens if we break a rule on purpose and it's worth more than the fine?",
+  "What counts as really bad behavior if we keep breaking rules that don't get worse?",
+  "What happens if we get a yellow card for breaking a rule?",
+  "When is breaking a rule a big deal, like in the last game before the cards are cleared?",
+  "What kind of games make breaking a rule extra serious?",
+  "What are the punishments for breaking rules?"
+ ],
+ "7afb7920585aa51a": [
+  "What happens if the team is late starting the match?",
+  "When does the rule about not delaying the match start kick in?",
+  "What counts as a big delay?",
+  "What are the penalties for being late?",
+  "What happens if the team isn't ready after a warning?",
+  "What counts as being ready if only one person is there?",
+  "How long does the team have to get ready after a warning?"
+ ],
+ "9a4b0fbcd4a8cb86": [
+  "When should a game start?",
+  "How long should a game wait if it's a first-round game?",
+  "How long should a game wait if it's a playoff game?",
+  "What happens if a team is late?",
+  "Should we start the game if a team isn't ready?",
+  "How should teams tell the referee if they are having trouble getting ready?",
+  "What rules apply if there are two games right after each other?"
+ ],
+ "20aa1c639e461dfa": [
+  "What counts as a good effort to get the robot ready?",
+  "Can we change what the robot can do a lot?",
+  "What are some examples of a good effort?",
+  "Is it okay to use tape or ties to meet the starting setup?",
+  "Can we wait for a driver station thing to start up?",
+  "What should we do if we have a problem with the field tech?",
+  "Is a quick test to check if the robot and driver station talk okay allowed?"
+ ],
+ "3ce1414f5ad4c3f2": [
+  "What can we bring to the field besides the robot and the driver's seat?",
+  "What can we bring to the field that isn't the robot or the driver's seat?",
+  "Can we bring things that fit in our team's spot?",
+  "Can we bring things that team members can wear or hold?",
+  "Can we bring things for help, like a stool or a mat?",
+  "What's the size limit for a stool we can bring?",
+  "Can we use a tool to set up the robot before the match?"
+ ],
+ "c6aa2a8174f469cb": [
+  "Can I bring things that are too tall?",
+  "Can I use things that send signals wirelessly?",
+  "Can my stuff cause a safety problem?",
+  "Can I put things too high up?",
+  "Can my items talk to people outside the area?",
+  "Can my stuff block what the audience sees?",
+  "Can I mess with other teams' sensors?"
+ ],
+ "d9872b3fa72c077a": [
+  "What does the robot need to be ready to play?",
+  "What are the four things a robot needs to meet to start a match?",
+  "What are the rules for a robot to be ready to play?",
+  "What happens if a robot has a quick fix?",
+  "What happens if a robot can't be fixed quickly?",
+  "What happens if a robot doesn't meet the basic rules?",
+  "What color must the robot's sign be?"
+ ],
+ "608df5a8c32386e9": [
+  "Where does the robot have to be on the field?",
+  "What are the side boundaries for the robot?",
+  "Can the robot be stuck to anything on the field?",
+  "Does the robot need to touch the field edge?",
+  "Can the robot touch any flowers?",
+  "Where is the robot not allowed to be?",
+  "How many pollen spots must the robot touch?"
+ ],
+ "b03a80cb184c4ff9": [
+  "How many starting pollen does each robot get?",
+  "Where do the starting pollen pieces go?",
+  "Can the pollen be on the robot or the floor tiles?",
+  "Must the starting pollen be on the robot's own side of the playing area?",
+  "Can the robot touch other pollen on the floor?",
+  "What happens if a robot doesn't show up for its match?",
+  "Where does the pollen go if a robot misses its match?"
+ ],
+ "c428675e158fc82b": [
+  "What do we have to do before a match starts?",
+  "Do we have to pick a plan in the app?",
+  "What happens if we don't pick a plan?",
+  "If we pick an automatic plan, what should we do?",
+  "What does the team do when they are ready?",
+  "What happens if the robot can't start a plan?",
+  "What should we do if we don't have an automatic plan?"
+ ],
+ "e47c1d224697911b": [
+  "How long does the automatic mode last?",
+  "Can the drivers change what the robot does in auto mode?",
+  "What rules are in effect while the robot is in auto mode?",
+  "What are the rules about not touching the robot or the control panel in auto mode?",
+  "What are the rules about not messing with the other teams' auto mode?",
+  "What happens after the match starts in auto mode?",
+  "What rules are there for after the match starts?"
+ ],
+ "a02ed28829962630": [
+  "Can we touch the robot or the control panel while it's running automatically?",
+  "What are the rules about touching the robot or the control panel?",
+  "Can we press the start button right when the match begins?",
+  "Can we press the stop button whenever we want?",
+  "What happens if we touch the robot or the control panel?",
+  "If we don't want to run an automatic program, do we still have to pick one?",
+  "What is the penalty if we touch the robot or the control panel?"
+ ],
+ "a974a9eb3ff3cba3": [
+  "What can't we do while the other team is driving their robot?",
+  "What happens if we mess with the other team's scoring parts?",
+  "What are the red and blue areas for each team?",
+  "Who gets to control the scoring things on their own side?",
+  "What counts as messing with the other team's robot?",
+  "Is it risky to drive over to the other team's side while driving?",
+  "What are the penalties for breaking these rules?"
+ ],
+ "4bccd4b590cac9cb": [
+  "Can we move the robot while switching from AUTO to TELEOP?",
+  "What happens if the robot moves when we switch modes?",
+  "Can we use the app to switch between modes?",
+  "What should we do if the robot twitches when we press the start button?",
+  "Is it okay if the robot moves because of gravity or losing power?",
+  "What is the penalty for moving between modes?",
+  "What happens if we move between modes for a good reason?"
+ ],
+ "5909396cc18e2b65": [
+  "What happens when the remote control stops working?",
+  "Can we move the robot after the remote is done?",
+  "What counts as not moving the robot?",
+  "How do we make sure no one is driving at the end?",
+  "What is the penalty for stopping too late?",
+  "What happens if we stop moving because the battery died?",
+  "What do we need to do at the end of the game?"
+ ],
+ "c425e4f942b67abe": [
+  "Can we throw scoring things out of bounds?",
+  "What happens if we throw a scoring item out of the field?",
+  "Does it matter if a robot pushes a scoring item out?",
+  "Can a robot block another robot's scoring try?",
+  "What counts as throwing something out of bounds?",
+  "How many points do we lose for throwing something out?",
+  "What if two robots bump each other and something goes out?"
+ ],
+ "084b2a87aeee6d20": [
+  "Can we break the playing area or make a big mess?",
+  "What counts as damaging the field or scoring parts?",
+  "Is it okay to scratch or wear down the scoring things?",
+  "What happens if we cause a big problem?",
+  "Can a robot get a penalty if it messes up?",
+  "Can a robot get a serious penalty if it causes a big problem?",
+  "What needs to be fixed on a robot after a problem?"
+ ],
+ "8039ad9bd0778e9c": [
+  "How many things can the robot handle at the same time?",
+  "What is the limit for how many scoring items the robot can manage?",
+  "Can the robot control more than four scoring items?",
+  "What happens if the robot tries to control too many items?",
+  "What counts as controlling an item?",
+  "What actions don't count as controlling an item?",
+  "Can we put guards on the robot to stop things from getting stuck?"
+ ],
+ "eb408161dcf0cb17": [
+  "When is it a big deal to control five or more scoring parts?",
+  "What makes controlling five or more parts a big deal?",
+  "What are some examples of when controlling five or more parts is a big deal?",
+  "What counts as controlling five or more parts for a long time?",
+  "What if the robot keeps controlling five or more parts even if it drops some?",
+  "What if the robot only controls five or more parts for a split second?",
+  "What should we do if the robot is controlling five or more parts a lot?"
+ ],
+ "bd2a87e7372de04a": [
+  "Can we touch the other team's stuff?",
+  "What happens if we keep doing it?",
+  "Is it a big problem if we do it?",
+  "What counts as a big problem?",
+  "Does the robot have a way to fix this?",
+  "What is the penalty for doing it?",
+  "Can we get a yellow card for this?"
+ ],
+ "c798b025844b103a": [
+  "What happens if a robot tries to grab something falling from a tipped hive?",
+  "Can a robot catch falling scoring items right away?",
+  "When can a robot safely grab something that fell from a tipped hive?",
+  "What is the penalty for catching something that fell from a tipped hive?",
+  "Is it a big problem if a robot accidentally catches something?",
+  "How can we make sure robots don't accidentally catch things?",
+  "What is the difference between catching something by accident and catching it on purpose?"
+ ],
+ "4afa71e04f745fb5": [
+  "When is catching under the HIVE a good idea?",
+  "What counts as a strategic catch?",
+  "Can I get a warning card for certain catching actions?",
+  "What actions are definitely not strategic?",
+  "What is one example of a strategic catch?",
+  "What is another example of a strategic catch?",
+  "What is an example of a non-strategic catch?"
+ ],
+ "cfe7068605415213": [
+  "When can we put NECTAR in a FLOWER?",
+  "How long can NECTAR stay in a FLOWER before it's a problem?",
+  "What happens if we put NECTAR in a FLOWER too soon?",
+  "What tells the referees when we have 60 seconds left?",
+  "What are the rules about putting NECTAR in a FLOWER?",
+  "What is the penalty if we put NECTAR in a FLOWER too early?",
+  "How do we show the referees we aren't putting NECTAR in a FLOWER too early?"
+ ],
+ "793eab9b0162f59b": [
+  "Can we keep too many scoring things for ourselves?",
+  "What is the limit on how many scoring things we can keep?",
+  "Can we stop the other team from getting more than eight scoring things?",
+  "Is it okay to keep a lot of scoring things in one spot?",
+  "What happens if we keep too many scoring things in one spot?",
+  "Can we use our own stuff to get points without breaking the rules?",
+  "What counts as keeping too many scoring things in one spot?"
+ ],
+ "32e23f86817f1f44": [
+  "What happens if the robot is too dangerous?",
+  "What can't the robot do during a match?",
+  "What counts as a dangerous robot?",
+  "Can the robot touch things outside the playing area?",
+  "What are some examples of bad robot behavior?",
+  "What is the penalty for being too dangerous?",
+  "What should we watch out for near the robot?"
+ ],
+ "e92f6f5fe7baa0f2": [
+  "What happens if the judge tells us to stop?",
+  "What do we have to do if the judge tells us to stop?",
+  "What is the penalty if we don't stop when told?",
+  "What happens if the judge tells us to turn the robot off?",
+  "What must a driver do when told to stop?",
+  "What is the penalty if we ignore the judge's stop command?",
+  "What is the penalty if ignoring the stop command is a bad idea?"
+ ],
+ "554fb8db87b0a0e4": [
+  "What do we need to show our team number and color?",
+  "How can the main judge tell which robot is which?",
+  "Where should we put the team number and color signs?",
+  "Can we change our robot signs before a later game?",
+  "What happens if the judge can't tell our team number or color?",
+  "What is the penalty if the judge can't tell our team number or color?",
+  "What is the penalty if the judge can't tell our team number or color and it's a big problem?"
+ ],
+ "02c98392d7d410bf": [
+  "Can we touch the arena parts?",
+  "What is a penalty if we touch an arena part?",
+  "Can we hold onto the arena parts?",
+  "What if we get caught in the arena parts?",
+  "Can we wrap around a flower?",
+  "What happens if we touch the arena parts strategically?",
+  "Can the robot get stuck with the arena parts?"
+ ],
+ "94e04bf2cf8b63b7": [
+  "Can we go too far with our robot's parts?",
+  "Can we take parts off on purpose?",
+  "What happens if we go too far or take parts off?",
+  "Do the size limits still matter during the game?",
+  "Can the parts move after the game starts?",
+  "Do the parts have to stay in the right size area?",
+  "What's the penalty for breaking these rules?"
+ ],
+ "246dcf5dbeecdfc4": [
+  "How can the robot move the hive?",
+  "What kind of cell can the robot launch into?",
+  "What happens if the robot tries to push the hive?",
+  "Can the robot hit the hive to make it tip?",
+  "What are the things the robot can launch into a cell?",
+  "What is the penalty for breaking this rule?",
+  "What happens if the robot tries to stop the hive from tipping?"
+ ],
+ "d30f1f61c389cc56": [
+  "What is considered cheating with a hive?",
+  "What actions are considered major fouls?",
+  "What actions get a yellow card?",
+  "Can you ram the hive frame fast?",
+  "Can you hit the hive frame many times quickly?",
+  "Is it cheating to spray stuff on the outside of a cell?",
+  "Is it cheating to block another team's hive tip?"
+ ],
+ "0458f41e198fa809": [
+  "How can we put stuff into the flower?",
+  "What's the only way to put pollen and nectar in?",
+  "Can we take stuff out of the flower?",
+  "What can we take out of the flower?",
+  "Can we take pollen out?",
+  "Where can we take pollen out from?",
+  "What happens if we touch the flower while moving stuff?"
+ ],
+ "b0d29b4729eb1de9": [
+  "What is strategic messing with a flower?",
+  "What actions are considered a major foul with a flower?",
+  "What actions are considered a yellow card with a flower?",
+  "Can you pull pollen out of a flower?",
+  "Can you shake a flower?",
+  "Can you use a machine to get nectar out of a flower?",
+  "Can you hit a wall fast enough to make a flower part fall out?",
+  "Can you hold nectar against a pipe to score a flower?",
+  "What actions are not considered strategic messing with a flower?",
+  "Can you drive into a flower to pick up pollen from the tiles?",
+  "Can you knock out a scored pollen while trying to score another one?"
+ ],
+ "4c7c6b25f3e6a7eb": [
+  "Can one crash get you penalized by both rules?",
+  "If a robot hits another robot, which rule applies?",
+  "If a robot breaks more than one of these rules, what happens?",
+  "What does \"unable to drive\" mean?",
+  "If a robot can only move in circles, is that \"unable to drive\"?",
+  "If a robot moves too slowly, is that \"unable to drive\"?",
+  "Are the rules about hitting and getting stuck the same?"
+ ],
+ "1276696d5577f706": [
+  "Can we hit the other robot?",
+  "What happens if we break the other robot?",
+  "What's the penalty for hitting the other robot?",
+  "Can we stop the other robot from working?",
+  "What happens if we hit the other robot in a smart way?",
+  "What happens if we hit the other robot and it can't move?",
+  "Can the referee check if we really hit the robot?"
+ ],
+ "30af8d6611cbc53f": [
+  "Can we hit the other team hard?",
+  "What kind of damage is okay?",
+  "Is it okay to break things that are open, like wires?",
+  "Is it okay to smash the other robot really fast?",
+  "What counts as hurting the robot?",
+  "What happens if we break a part that needs to be safe?",
+  "Can we turn the robot off by hitting a safe switch?"
+ ],
+ "563f600bcd5c1c58": [
+  "Can we touch the other robot?",
+  "What happens if we try to hook the other robot?",
+  "Is it okay to tip over the other robot?",
+  "What's the penalty for touching the other robot?",
+  "What if we keep touching the other robot?",
+  "Is it okay if we get tangled with the other robot?",
+  "What if the other robot can't move?"
+ ],
+ "4f93e41e45466fe6": [
+  "Can we accidentally knock an opponent over?",
+  "Is it a big rule break if we tip someone by mistake?",
+  "What counts as a big rule break when we tip someone?",
+  "What kind of moves are considered a big rule break?",
+  "Can we get a yellow or red card for tipping someone?",
+  "What if we hit someone while they are trying to get up from a fall?",
+  "What if we touch someone after they start to tip and make them fall?"
+ ],
+ "22ca7660fa36d58b": [
+  "How long can we hold onto another robot?",
+  "What happens if we hold onto someone too long?",
+  "What counts as holding onto another robot?",
+  "What are the rules for holding onto an opponent?",
+  "When does the holding stop counting?",
+  "What are the ways the holding stops?",
+  "What happens if we don't fix the situation in time?"
+ ],
+ "fcdc9ef1e8ccf729": [
+  "When does the robot stop counting?",
+  "Does the count start over when the robots get far apart?",
+  "What happens if one robot moves too far away?",
+  "When can the robot start counting again after separating?",
+  "How long does it have to be apart before the count pauses?",
+  "What needs to happen for the count to start again after moving away?",
+  "How long does it have to be separated before the count stops for good?"
+ ],
+ "c5f7319432b99661": [
+  "Where can the drive team stay?",
+  "Can the drive team leave their spot?",
+  "What is the goal of staying in the area?",
+  "Can we leave the area to see better?",
+  "Can we pick up dropped stuff if we stay in the area?",
+  "What happens if we leave the area?",
+  "What happens if we leave the area for a smart reason?"
+ ],
+ "878afce00abb7623": [
+  "Can drive coaches use the game controllers?",
+  "What can a drive coach help the driver with?",
+  "What happens if a drive coach uses the controllers?",
+  "What are the penalties for using the controllers?",
+  "Can a team ask for special help if they have a big problem?",
+  "What should a team do if they have a big conflict?",
+  "What are the rules about using the driver's console?"
+ ],
+ "bba13a6c4465c74b": [
+  "Can drive coaches touch the scoring things?",
+  "What happens if a coach touches the scoring things?",
+  "Is it okay if a coach touches the scoring things for safety?",
+  "What is the penalty for touching the scoring things?",
+  "Does touching the scoring things count as a big foul?",
+  "What counts as a strategic touch?",
+  "What is the first thing that happens when a coach touches the scoring things?"
+ ],
+ "f280e20cbae0f798": [
+  "Can we touch the robot?",
+  "Can we touch things that score?",
+  "Can we mess up how things score?",
+  "Can we touch the playing area?",
+  "What happens if we touch the robot?",
+  "What happens if we touch scoring things?",
+  "What happens if we touch the field?"
+ ],
+ "e087bfbbcb7fdabb": [
+  "When can we go into the NECTAR area?",
+  "How many times can we enter NECTAR after a team's color is tipped?",
+  "Can we enter the NECTAR if the match time is almost up?",
+  "What happens if we enter NECTAR too early?",
+  "Can we put NECTAR back in the field later?",
+  "Do we have to show the judges we aren't entering NECTAR early?",
+  "What is the penalty for entering NECTAR?"
+ ],
+ "c337415a46dd0e43": [
+  "How do people get NECTAR into the game?",
+  "What is the only place people can put NECTAR?",
+  "What must be true for NECTAR to go on the field?",
+  "Can a robot put NECTAR on the field?",
+  "Does the team with the same color as the NECTAR get to put it on?",
+  "What needs to happen before NECTAR touches a robot or the field?",
+  "What happens if someone touches a scoring thing that is also on a tile?"
+ ],
+ "856b3b4555ba052c": [
+  "Can people score into the HIVE or FLOWER?",
+  "What happens if a person gets POLLEN or NECTAR off the field?",
+  "Who should a team member give pollen or nectar to if it leaves the field?",
+  "Can a team member bring back their own pollen or nectar that left the field?",
+  "Where can a team member bring back their own pollen or nectar?",
+  "What are the rules about scoring into the HIVE or FLOWER?",
+  "What should you do with pollen or nectar that gets off the field?"
+ ],
+ "5c521388b1e0dace": [
+  "Can we take the scoring things off the playing area?",
+  "What happens if a team member takes a scoring thing off the field?",
+  "What counts as something being on the field?",
+  "If a robot is on the field, does that count?",
+  "If one scoring thing touches another scoring thing, does that count?",
+  "What is the penalty for taking a scoring thing off the field?",
+  "What is the penalty for each scoring thing taken off the field?"
+ ],
+ "a87dece788de31ab": [
+  "What kinds of parts can we use on our robot?",
+  "What does the robot need to work?",
+  "What are the main goals of these rules?",
+  "What kinds of power and moving parts are allowed?",
+  "What do these rules cover about building and checking the robot?",
+  "What rules are about what happens during a game?",
+  "What do the R rules *not* cover?"
+ ],
+ "0fd3238ed8700035": [
+  "What is a single part called?",
+  "What is a group of parts called?",
+  "Can you take apart a part without breaking it?",
+  "Can you take apart a group of parts without breaking them?",
+  "What makes up a robot?",
+  "What is a big system for a whole game called?",
+  "What is the difference between a part and a system of parts?"
+ ],
+ "538333c328c4c717": [
+  "What is a COTS item?",
+  "Can we buy parts that are already made?",
+  "Can we change the software on a COTS part?",
+  "Does a part have to be brand new to be COTS?",
+  "If a part is old but still works the same, is it COTS?",
+  "Can we make a part from a design that is public?",
+  "What makes a part a COTS item?"
+ ],
+ "f97fc04a513fd652": [
+  "What counts as something we build or change for the robot?",
+  "Does making a part count as a fabricated item?",
+  "What kinds of changes make something a fabricated item?",
+  "Is just cutting a piece into smaller parts a fabricated item?",
+  "What is not a fabricated item?",
+  "Is a long piece of metal just for storage a fabricated item?",
+  "What is the difference between a bought part and a made part?"
+ ],
+ "d68040d1120532a4": [
+  "What makes a company a legal seller?",
+  "Does the company need a US tax ID number?",
+  "Can a team own the company?",
+  "Does the company need to have enough stuff to ship things quickly?",
+  "Can a company be excused if they are busy making special parts?",
+  "Does the company have to sell to every team?",
+  "What counts as a product they sell?"
+ ],
+ "44e0be8eab0098a6": [
+  "What makes a company a \"vendor\"?",
+  "Why do the rules for vendors exist?",
+  "Should teams only buy from a few specific companies?",
+  "What kind of things should teams be able to buy from?",
+  "How important is it that a vendor can deliver on time?",
+  "Why does where a vendor is located matter?",
+  "What should teams look for when picking a supplier?"
+ ],
+ "e0cc0ee49adaaa6e": [
+  "How do I know if a part is okay?",
+  "Can I show proof a part is allowed?",
+  "What should I do if I'm not sure about a part?",
+  "Who do I email if I have a question about a part?",
+  "Can I ask for a different part?",
+  "Can I ask for a part that might be okay later?",
+  "Where can I find the rules about parts?"
+ ],
+ "fa56d432b027b34b": [
+  "What do we have to build?",
+  "What counts as a big part of our robot?",
+  "What does a \"major mechanism\" mean?",
+  "What kinds of things are NOT major mechanisms?",
+  "Can we get help from other teams?",
+  "What should our robot show about our team?",
+  "What should we make sure our robot is like?"
+ ],
+ "c701dc678f14ce34": [
+  "How big can the robot be when it first starts a match?",
+  "What are the limits for the robot's width, length, and height?",
+  "Can the robot be bigger than 18 inches when it starts?",
+  "Does the whole robot have to be inside an 18-inch box?",
+  "Can the scoring parts stick out past the starting size?",
+  "What happens to the size limit after the match begins?",
+  "Do we need to show that the robot fits the size rule if we change parts?"
+ ],
+ "3b90b2876692bc96": [
+  "How does the robot stay put when it's turned off?",
+  "Can the robot hold itself without power?",
+  "What can the robot use to stay still when off?",
+  "Can the robot make its parts stop moving when it starts up?",
+  "What should we watch out for when the robot is holding still?",
+  "What should we tell the person checking the robot when it's running?",
+  "What does the robot need to do to be ready to start?"
+ ],
+ "3b4a16c641bd1972": [
+  "Can our robot be too heavy?",
+  "Does the rule say how much weight a robot can have?",
+  "What happens if our robot is too heavy?",
+  "Should we worry about how heavy our robot is?",
+  "Does the rule tell us about things a heavy robot can hurt?",
+  "Does the rule mention battery use when a robot is heavy?",
+  "Do we need to think about moving a heavy robot?"
+ ],
+ "754e5c7f2fa672a2": [
+  "What is the maximum size the robot can get?",
+  "What are the size limits for the robot?",
+  "Can the robot be bigger than its starting size?",
+  "What are the rules for how big the robot can get?",
+  "Can the robot use software to change its size?",
+  "What happens if the robot gets too big?",
+  "What are the rules about dropping parts?"
+ ],
+ "ab6a687c526b539b": [
+  "How do we check if the robot is in the right spot?",
+  "What does the robot look like when it's measured?",
+  "Can the robot lean a little when it hits things?",
+  "What do we need to show the judges during the check?",
+  "What's the biggest the robot can stretch?",
+  "If a part goes too far, is that a problem?",
+  "What happens if a part physically goes past the limit?"
+ ],
+ "6b48fb516624cf68": [
+  "Can my robot stick out on both sides?",
+  "Can I have parts come out from both sides at the same time?",
+  "Can I have a part swing around a joint?",
+  "If I have a part sticking out on one side, can I have another one sticking out on the other?",
+  "If I have several parts sticking out, can they all come out at once?",
+  "If a part turns on a hinge, can it still fit?",
+  "What is the size limit for sticking out?"
+ ],
+ "509a834d3cfec4a8": [
+  "Can we break things or make a mess in the arena?",
+  "What kinds of damage are we not allowed to cause?",
+  "What should we avoid touching or rubbing on the floor?",
+  "What makes a mess, like spills or loose stuff?",
+  "Can we use too much oil or sticky stuff?",
+  "What about things that could fall off and cause a problem?",
+  "What kinds of things are bad for the arena?"
+ ],
+ "6b8b294d2fe24b2a": [
+  "Can our robot or driver station be safe?",
+  "Can we use dangerous stuff on the robot?",
+  "Can we make noise that distract others?",
+  "Can our robot mess with other robots' sensors?",
+  "Can we use fire or things that can cause explosions?",
+  "Can we use toxic stuff like mercury or lead?",
+  "Can we make things that could hurt other robots?"
+ ],
+ "7f34df34efe3396a": [
+  "Can we have bright lights on our robot?",
+  "How long can we use bright lights?",
+  "What about lights that flash really fast?",
+  "Do we get extra attention if our lights are bright?",
+  "Can the referee tell us to turn off the lights?",
+  "Can we change the lights if they are too bright?",
+  "What kind of lights are okay?"
+ ],
+ "0bb4b4eed3a26b39": [
+  "How can we get the robot off the field fast when it has no battery?",
+  "Can we take the scoring parts off the robot when it's turned off?",
+  "Can we get the robot away from the field when it's off?",
+  "Does the robot need power to get off the field?",
+  "Can we use the robot's power during a field reset?",
+  "Should the robot need power to drive to the edge of the field?",
+  "How should we design the robot to be easily removed from the field?"
+ ],
+ "c2b3c1e4719b36e7": [
+  "Can we grab the floor?",
+  "Can we use suction to push down?",
+  "What is not allowed for making the robot heavier?",
+  "Can we use air to suck the robot down?",
+  "What about other air tools?",
+  "What are the rules for air things?",
+  "What can't we do with the floor?"
+ ],
+ "368f749a1b70a583": [
+  "Can we use parts from store-bought kits?",
+  "Can we use a ready-made solution for the whole game?",
+  "Can we use a store-bought frame?",
+  "Can we use a store-bought main part for the game?",
+  "Are there any exceptions to this rule?",
+  "Can we use a store-bought frame if it doesn't break other rules?",
+  "Can we use main parts from the official starter bots?"
+ ],
+ "823e37bcbafed337": [
+  "Can we change the parts we buy?",
+  "Can we cut or paint the stuff we use?",
+  "What kind of basic materials can we change?",
+  "Can we change the motors and electronics?",
+  "Are there other rules we have to follow?",
+  "What counts as raw building material?",
+  "Can we change the metal or plastic we use?"
+ ],
+ "603193cadb1fb231": [
+  "Can we only use parts that move in one way?",
+  "What kind of moving parts are okay if they have more than one way to move?",
+  "Are things like simple slides or single gears allowed?",
+  "Can we use things that move in a circle, like a turntable?",
+  "What about parts that let you connect things at different angles?",
+  "Are special parts that only work in a big system okay?",
+  "Can we use things that let you move in many directions at once?"
+ ],
+ "4aaa1f07be5a92e1": [
+  "How do I know if a part only moves in one way?",
+  "If I know where one part is, can I guess where the others are?",
+  "Is a four-wheel drive system counted as one movement?",
+  "Can I use a wheel that tracks its own movement as a single movement?",
+  "Is a simple claw that just closes counted as one movement?",
+  "What if a gripper has extra parts that twist or bend?",
+  "What makes a gripper too complicated to be a single movement?"
+ ],
+ "6be76df04be833e7": [
+  "Can we use old code?",
+  "Can we use old designs?",
+  "Can we use old parts?",
+  "Can we use custom stuff from last year?",
+  "Can we use things we made before the competition started?",
+  "Can we use the same custom work every year?",
+  "Are old things okay to use?"
+ ],
+ "b9d2249ef30f4e9f": [
+  "Can we use the things that score points?",
+  "Can we use copies of the scoring parts?",
+  "What parts can't we use to build the robot?",
+  "Are the scoring items allowed in the robot?",
+  "Can we use things that look like the scoring parts?",
+  "What is forbidden for the robot's build?",
+  "Should we use the scoring pieces?"
+ ],
+ "862b639404b51248": [
+  "How many signs does every robot need?",
+  "Where do the signs go on the robot?",
+  "What does the sign show about the team?",
+  "What color should the signs be?",
+  "What rules are there for making the signs?",
+  "Where can we get a template for the signs?",
+  "What do the sign rules cover?"
+ ],
+ "0c7e7cbd2a64ae72": [
+  "How many signs do we need?",
+  "Where should we put the signs?",
+  "How far apart should the signs be?",
+  "What kind of material should the signs be made of?",
+  "How big should the signs be?",
+  "How tall should the signs be?",
+  "How far away should people be able to see the signs?"
+ ],
+ "1102689b532b0bd5": [
+  "What color must the robot sign be?",
+  "How big does the main color part of the sign need to be?",
+  "What other small things can be on the sign besides the main color?",
+  "Can the sign use a shape other than a rectangle?",
+  "What can't the sign do with power?",
+  "How can you make the sign switch colors?",
+  "What can't the sign show to the field staff?"
+ ],
+ "6a507e1fc1c453ad": [
+  "What should the team number look like on the robot sign?",
+  "What size should the numbers be?",
+  "What color should the numbers be?",
+  "How tall should the numbers be?",
+  "Can the numbers be stacked on top of each other?",
+  "Can the sign be turned on its side?",
+  "Can the numbers be lit up by power?"
+ ],
+ "d399e7daed623c0c": [
+  "Can we use signs if we don't have the official ones?",
+  "Can we use decorations instead of signs?",
+  "What if we can't print the right signs?",
+  "Can we write the numbers on regular paper?",
+  "Do we still need our team numbers to be clear?",
+  "How big and clear do the numbers need to be?",
+  "Can we have small decorations or gaps in the numbers?"
+ ],
+ "1731dde2063729ec": [
+  "What motors are we allowed to use?",
+  "How many motors can we have?",
+  "What are the specific motor part numbers we can use?",
+  "Can we use the AndyMark NeveRest motors?",
+  "What are the goBILDA motor options?",
+  "What are the REV Robotics motors?",
+  "What are the other motor brands we can use?"
+ ],
+ "5ac2ab70337a332c": [
+  "Can we use a motor with or without its gear box?",
+  "Can we use a phone's rumble motor?",
+  "Can we take out a motor from a sensor?",
+  "Can we change a sensor just to put a motor on it?",
+  "Does a phone's rumble motor count toward our motor limit?",
+  "Does a sensor motor count toward our motor limit?",
+  "Can we add more motors later?"
+ ],
+ "29680d481975ba9a": [
+  "What kind of motors can we use?",
+  "What are the power and current limits for the motors?",
+  "Do we need to check the power and current for every motor?",
+  "What's the limit for a regular motor?",
+  "What's the limit for a motor that moves in a straight line?",
+  "How do we figure out the power limit?",
+  "What's the most current a motor can draw?"
+ ],
+ "f6704ae0180a2da2": [
+  "What kinds of servo motors are okay to use?",
+  "Can we use a servo that isn't in the list?",
+  "What do we need to show if we use a new servo?",
+  "Where can we find info about a servo's power?",
+  "Is there a tool to check if a servo is too strong?",
+  "What are some examples of good servos?",
+  "What kind of straight-moving motors are allowed?"
+ ],
+ "15f1eae45f35e1c0": [
+  "What power do the motors need?",
+  "Can I use 5 volts for the motors?",
+  "What power do the motors need if I use the 6V parts?",
+  "What parts give the motors 5 volts?",
+  "What parts give the motors 6 volts?",
+  "Do all motors work with 6 volts?",
+  "What is the voltage range for the motors?"
+ ],
+ "19b348dd429fbc36": [
+  "How many motors can our robot have?",
+  "Can we use more than 8 motors?",
+  "What about the 8 servos limit?",
+  "Do motors in computers count?",
+  "Do motors in sensors count?",
+  "If we change parts, does the total count matter?",
+  "Can we swap parts and still stay under the limit?"
+ ],
+ "d1b545d7030a08ed": [
+  "Can we change the motor itself?",
+  "Can we change how the motor is attached?",
+  "Can we change the wires going to the motor?",
+  "Can we change the motor's settings, like how fast it spins?",
+  "Can we add labels to the motor?",
+  "Can we fix the motor if it breaks, as long as it works the same way?",
+  "Can we change the motor if the instructions say we can?"
+ ],
+ "724a0579edf3694f": [
+  "What kind of power device can we use to control our motors?",
+  "Can we use certain things like servos or fans directly?",
+  "What are the approved power devices for our motors?",
+  "How many motors can we connect to a REV Control Hub?",
+  "What are the different approved power hubs listed?",
+  "What are the different approved power blocks for servos?",
+  "How do we figure out how to power these devices?"
+ ],
+ "53c5dff1d7fbf9b0": [
+  "Can we use electric switches to move things?",
+  "Are we allowed to use magnetic motors?",
+  "Can we use relays for anything?",
+  "Are electromagnets okay for moving parts?",
+  "What can't we use to make things move?",
+  "Can we use these parts for anything else?",
+  "Should we use these things to make the robot move?"
+ ],
+ "e21a45877d24b56b": [
+  "What kind of battery can we use for the main power?",
+  "Can we use any battery other than the ones listed?",
+  "How many main batteries does the robot need?",
+  "What are the specific battery models we are allowed to use?",
+  "Are batteries from other companies okay for the main power?",
+  "What are the different types of 12V NiMH batteries we can use?",
+  "Can we use batteries that are not for the main robot power?"
+ ],
+ "9dbf574c6b14fea2": [
+  "Can I swap the battery's fuse?",
+  "Can I use a different kind of battery plug?",
+  "What kind of fuse can I use instead of the original?",
+  "Can I use an XT30 plug instead of the original one?",
+  "Can I use an Anderson Powerpole plug?",
+  "What kind of power rating can I use for the connectors?",
+  "What must I keep about the battery?"
+ ],
+ "2a0ff4503bce19b4": [
+  "Can we use big USB power banks?",
+  "What kind of other batteries are okay?",
+  "Can we use batteries in things like cameras?",
+  "Can the battery power the robot's moving parts?",
+  "Can the battery power things that get signals from the robot's brain?",
+  "What about USB hubs and phones?",
+  "What happens if a hub sends signals?"
+ ],
+ "01d49479c0e3949b": [
+  "What kind of switch can we use for the main power?",
+  "How many main power switches do we need?",
+  "What are some approved switches we can use?",
+  "Where can we put the main power switch?",
+  "Can we use a switch after the main one?",
+  "What should we do to keep the switch safe?",
+  "Does the switch need to be easy to reach?"
+ ],
+ "b548de8cd6605e22": [
+  "What should we do with the fuses?",
+  "Can we change the fuses?",
+  "Can we use a fuse that trips later?",
+  "Can we use a fuse that resets itself?",
+  "How should we use the fuses?",
+  "What is the rule about the fuses?",
+  "Can we put in a different fuse?"
+ ],
+ "6750b02de7e9d744": [
+  "Can I use the robot body as a wire?",
+  "Can I connect the robot's power to the ground?",
+  "What special wires can I use for grounding?",
+  "What are the rules for connecting wires to the robot?",
+  "What needs to be true for grounding the robot?",
+  "What kind of grounding strap is allowed?",
+  "What does the robot need to be separated from the ground?"
+ ],
+ "4015389fd56ff81b": [
+  "Can we see all the power parts and wires?",
+  "Do we have to show the main computer's lights or screen?",
+  "Do we have to show the computer if we need to?",
+  "Can we hide the electronics when we start or play?",
+  "Should we keep the computer lights on during a match?",
+  "What happens if the computer lights are hidden during a match?",
+  "Can we show the electronics if a judge asks?"
+ ],
+ "4e60ffaa861943f6": [
+  "Can I use my own special circuits?",
+  "What is the maximum voltage my custom circuits can put out?",
+  "Can my custom circuits make the power go above 5 volts?",
+  "Can my custom circuits only power lights?",
+  "Can my custom circuits let the battery's voltage pass through?",
+  "Can my custom circuits change the main power or control lines?",
+  "What is the rule about my custom circuits messing with the main power?"
+ ],
+ "5cf250e7a8dde346": [
+  "What kind of power plugs do I need for the servo injector?",
+  "Where does the power for the control hub come from?",
+  "What kind of connection does the servo power module use?",
+  "What kind of connection does the main servo hub use?",
+  "What kind of plug does the SPARKmini need for power?",
+  "What kind of connector does the Studica power block use?",
+  "What is the main battery the power devices must use?"
+ ],
+ "d1c47584108164bb": [
+  "What wire thickness do I need for the main battery power?",
+  "What wire size is okay for the motors?",
+  "What wire size is good for the PWM and servo wires?",
+  "What wire size should I use for the lights (LEDs)?",
+  "What wire size is needed for things like I2C and encoders?",
+  "What wire size is okay for circuits that use a small fuse?",
+  "Are wires that came with the parts okay to use?"
+ ],
+ "ee865d6d28452470": [
+  "What colors should I use for the main power wires?",
+  "What colors should I use for the extra 5V power wires?",
+  "What colors can I use for the positive power wires?",
+  "What colors can I use for the negative power wires?",
+  "Do I have to use the same color for the whole wire?",
+  "What colors can I use for wires that go to motors or sensors?",
+  "What colors can I use for wires that come from the device itself?"
+ ],
+ "379a9f60a15671c2": [
+  "Where can we get power for the USB hub?",
+  "Can the hub use a regular USB battery pack?",
+  "Can the hub use the power port on the REV Expansion Hub?",
+  "Can the hub use the power port on the REV Control Hub?",
+  "What are the two ways to power the USB hub?",
+  "What kind of battery pack is allowed?",
+  "What power source can we use for the hub?"
+ ],
+ "bfb81acd3109fbb4": [
+  "Can we change how the battery connects to the main power switch?",
+  "Can we change how the main power switch connects to the device that regulates power?",
+  "Can we change how two power regulators connect to each other?",
+  "Can we change how power regulators connect to the parts that move things?",
+  "Can we change the wires or connections on these power paths?",
+  "Can we use a device that changes the battery's voltage to a steady one?",
+  "Can we make our own circuits to watch the power paths?"
+ ],
+ "9e0f3e38ea3c6d64": [
+  "Can I plug things into the same power spot?",
+  "Can I use a separate power box for my sensors?",
+  "Can I share power between different ports?",
+  "Can I connect multiple things to one power line?",
+  "Can I use the extra 5V port on a hub?",
+  "Can I power my servos with the 6V from the power module?",
+  "What can the 5V port on the hub power?"
+ ],
+ "27ff33ee9b9e2362": [
+  "What kind of main brain do we need to run the robot?",
+  "Can we use a REV Control Hub or a phone with a REV Expansion Hub?",
+  "If we use a phone, can we have more than one extra expansion hub?",
+  "Does the robot only officially work with the REV Control Hub?",
+  "What should we do if we use something other than a REV Control Hub?",
+  "Do we need to keep the control software updated?",
+  "Where can we find the newest software versions?"
+ ],
+ "d3d7075d8ea43bfa": [
+  "Can we change the software on the extra computer parts?",
+  "What about the Limelight 3A part?",
+  "Can we update the software on the extra computer parts?",
+  "Can we change the software on the extra computer parts?",
+  "What can we do with the software on the extra computer parts?",
+  "Is there a special rule for the Limelight 3A?",
+  "Can we change the software on the extra computer parts?"
+ ],
+ "3792501cde19b271": [
+  "Can we use the BNO055 sensor?",
+  "Can we use the SparkFun tracking sensor?",
+  "Can we use the Digital Chicken Labs sensor?",
+  "Can we use optical flow sensors?",
+  "Can we use the HuskyLens or Pixy2 camera?",
+  "Can we change the software on the Limelight 3A?",
+  "Can we use the OpenMV Cam?"
+ ],
+ "407db69631353baa": [
+  "What kind of phone can we use to control the robot?",
+  "Do we need a special cable to connect the phone to the hub?",
+  "Can we use different kinds of USB cables?",
+  "Can we use a USB hub to connect the phone?",
+  "Does the hub need to have power?",
+  "Can we use a cable that lets the phone act like a computer?",
+  "What is the best way to connect the phone to the hub?"
+ ],
+ "3d996a6767861fdc": [
+  "Can we use Wi-Fi nicely without bothering other teams or the arena?",
+  "Can the robot talk wirelessly to or from anything other than the official tools?",
+  "Should we mess with other teams' Wi-Fi?",
+  "Can other devices connect to our robot's Wi-Fi?",
+  "Do we need to turn off laptops and other gear from the Wi-Fi during a match?",
+  "How much data can we stream?",
+  "Do we have to use a specific Wi-Fi setting if the event staff tells us?"
+ ],
+ "8fb01d954014e42a": [
+  "Can we use the FTC Dashboard at the competition?",
+  "Can we stream video during the match?",
+  "What kind of data can we send over the robot's Wi-Fi?",
+  "Can we use extra tools or apps to send data?",
+  "Is continuous video streaming okay?",
+  "What is allowed to be sent over the robot's network?",
+  "Can we use things like FTControl Panels?"
+ ],
+ "cadf82dea1e7738d": [
+  "What should we call the main robot brain?",
+  "How do we name the control box?",
+  "What should we call the place where the driver sits?",
+  "Can we use our team number in the names?",
+  "What if we have extra parts?",
+  "How can we name spare parts?",
+  "What is the format for naming the robot brain?"
+ ],
+ "8a94707565e8abc6": [
+  "Can we change the main parts like hubs or batteries?",
+  "What can we do to the control box and software?",
+  "Can we drill or cut into the main parts?",
+  "What are the rules for connecting wires?",
+  "Can we use tape or glue to hold things together?",
+  "Can we update the software or change the power switches?",
+  "What about fixing things, and what about the batteries?"
+ ],
+ "3026db3b1c0d6577": [
+  "Can we fix the main computer part?",
+  "Can we change how the wires connect?",
+  "Can we make the computer bigger or change its shape?",
+  "Are we responsible if we break it while fixing it?",
+  "Is it hard to figure out how to fix these parts?",
+  "Can we use a different kind of battery?",
+  "Does the fix have to work exactly like the original?"
+ ],
+ "fd9cdd8f70f9c3f4": [
+  "What can I plug into the robot with a USB cable?",
+  "Can I use a USB hub or switch?",
+  "Can I plug in a webcam?",
+  "Can I plug in sensors that use optical vision?",
+  "Can I use a REV Expansion Hub with USB?",
+  "What are the only things that can connect via USB?",
+  "What are the allowed USB devices?"
+ ],
+ "176e22205798f990": [
+  "What kind of USB cameras can we use?",
+  "Can we use cameras with two lenses?",
+  "What kind of cameras are okay to plug in?",
+  "Can we use webcams like the Logitech C270?",
+  "What about special vision chips?",
+  "Can we ask for a new camera later?",
+  "How do we ask for a new camera for next year?"
+ ],
+ "0df75645ac818b0f": [
+  "Can we use a GoPro on the robot?",
+  "Can we film with a GoPro?",
+  "What can we film with a GoPro?",
+  "Can we use a wireless camera?",
+  "When can we use a GoPro?",
+  "What must we do with the camera's wireless?",
+  "Can we use the camera after the match?"
+ ],
+ "5c9fb64d810341f8": [
+  "Can we use lasers for sensing?",
+  "What kind of laser is okay?",
+  "Does the laser have to be part of a sensor?",
+  "What safety rating does the laser need?",
+  "Can we use lasers that we can't see?",
+  "What kind of light is allowed?",
+  "What are the rules for using lasers?"
+ ],
+ "3b6ccc8baa7e2385": [
+  "How do I change the Wi-Fi password on the main computer?",
+  "What should I do with my phone's airplane mode?",
+  "What settings should the robot controller and driver station have for Wi-Fi and Bluetooth?",
+  "What should I do with my driver station's saved Wi-Fi connections?",
+  "What should I do with my driver station's Wi-Fi Direct group?",
+  "What should I do with the REV Control Hub's Wi-Fi?",
+  "What should I do with my smartphones?"
+ ],
+ "bdb277156e0bffb6": [
+  "Can we use air pumps or blowers?",
+  "What kind of air systems are okay?",
+  "Can we store air under pressure?",
+  "Can the robot make air or a vacuum?",
+  "Are there any things that use air to move parts?",
+  "Can we use fans to move scoring things?",
+  "What about air in wheels?"
+ ],
+ "51d1bc0f200db9a2": [
+  "What kind of device can I use to control the robot?",
+  "Can I use a regular Android phone to control it?",
+  "Do I have to use the special REV Driver Hub?",
+  "Can I use a phone with a USB cable?",
+  "Can I use a USB hub to connect my controller?",
+  "Can I have more than one control device connected?",
+  "What happens if I use a phone instead of the REV Hub?"
+ ],
+ "07c8910461b948b0": [
+  "Can we see the driver's screen?",
+  "Does the driver's screen work okay?",
+  "Can we use the driver's screen without a mouse?",
+  "Where should the driver's screen be placed?",
+  "Is the driver's screen easy to reach?",
+  "Can the driver's screen be seen during a competition?",
+  "What parts make up the driver's control area?"
+ ],
+ "d708522fee15808e": [
+  "How big can the control station be?",
+  "What are the size limits for the control station?",
+  "Can the power pack be part of the size limit?",
+  "What about things the drivers carry?",
+  "Can we use a box to hold our station?",
+  "Can we use a hub if it only has one USB thing?",
+  "What's the weight limit for the control station?"
+ ],
+ "280c64c910babe1c": [
+  "Can we use a wireless game controller?",
+  "Can we use Bluetooth on the main control screen?",
+  "What wireless connection is allowed on the main control screen during a match?",
+  "Can we use a wireless network card?",
+  "Can we use a wireless gamepad?",
+  "What is the only wireless link allowed on the main control screen?",
+  "What is the only wireless connection allowed between the robot and the driver station app?"
+ ],
+ "9eaa85122eb31c2a": [
+  "What are the different kinds of matches in a tournament?",
+  "What is a practice match for?",
+  "What do teams earn in qualification matches?",
+  "What do teams get from qualification matches?",
+  "What do playoff matches decide?",
+  "What rules cover all the events?",
+  "Where can you find extra rules?"
+ ],
+ "dd5598d1b8958461": [
+  "When can a game be played again?",
+  "What kind of big problem lets a game be played again?",
+  "What two things have to happen for a game to be replayed because of a big problem?",
+  "What does \"affected the outcome\" mean for a replay?",
+  "Can the main referee order a replay?",
+  "What makes Headquarters order a replay?",
+  "What kind of big problem makes Headquarters order a replay?"
+ ],
+ "957b797ed3e0fd7f": [
+  "What makes a game a \"fault\"?",
+  "What counts as a broken part of the playing area?",
+  "Can a robot breaking something be a fault?",
+  "What if a robot messes with something and only hurts its own team?",
+  "What if something on the field moves too much without a robot causing it?",
+  "What counts as bad wireless signal for everyone?",
+  "What if the game clock screen stops working?"
+ ],
+ "9c73d3d3a3abfeb5": [
+  "Can we replay if our robot runs out of power?",
+  "If the robot breaks because of our mistakes, can we replay?",
+  "What if something in the arena is wrong but didn't change the game?",
+  "If a piece of plastic falls far away and doesn't matter, can we replay?",
+  "If a sound happens late, does it mean we can replay?",
+  "If a score gets changed late, can we replay?",
+  "What kind of robot problems are never a reason to replay?"
+ ],
+ "515df9d8d10c7027": [
+  "What happens if a match has to be played again because of a problem with the field?",
+  "If a robot wasn't there for the first match or was broken before it started, can it still play in the replay?",
+  "Does the replay use the same playing area unless the main referee says the damage is too bad?",
+  "Can the starting spots for the robots and the driving teams be different for the replay?",
+  "Can the score settings that are already loaded be different for the replay?",
+  "Can things like the lights in the changing room be changed for the replay?",
+  "What does the rule say about robots that were out or broken before the first match?"
+ ],
+ "6ac7329ef2294dfc": [
+  "Where do we ask questions about a game or the playing area?",
+  "How many people can ask questions about a match or the field?",
+  "Who do we talk to about rules and scores?",
+  "Who handles questions about the playing area or the robot?",
+  "Can we ask about things like why a foul was called?",
+  "Do we need to know the exact details of every foul?",
+  "Can the main referee wait until the next game to answer our questions?"
+ ],
+ "b393ed72d9036727": [
+  "Who can talk to the main judge?",
+  "How many people can talk to the main judge?",
+  "Does one of the people talking have to be a student?",
+  "What happens if the judge won't talk to extra people?",
+  "Can team members swap badges to get to the question box?",
+  "Should the student in the conversation be talking a lot?",
+  "Can the team record what they say without permission?"
+ ],
+ "8518a64cad691dcf": [
+  "When can we ask about a match score?",
+  "How long do we have to ask about a first round match?",
+  "What's the deadline for asking about a match before the next round?",
+  "If there are no final matches, when can we ask about the last first round match?",
+  "What's the deadline for asking about a match in the final round?",
+  "How soon should we ask about a match?",
+  "What happens if we wait too long to ask?"
+ ],
+ "d0a9f3e8a058fc82": [
+  "What kind of questions should we ask?",
+  "Should we think about our questions first?",
+  "Can we bring rule numbers to the Question Box?",
+  "Is it okay if we defend our team?",
+  "What should we remember when we ask questions?",
+  "Where can we see match scores?",
+  "What are the main ideas for asking questions?"
+ ],
+ "c74fa2bd2a59515d": [
+  "Who makes the final decision on the game?",
+  "Can they look at videos or pictures of the game?",
+  "Can other people change the Head Referee's decision?",
+  "What happens if a serious rule is broken?",
+  "Does the Head Referee have to watch every game?",
+  "What kind of judgment does the Head Referee use?",
+  "Can the Head Referee be overruled by others?"
+ ],
+ "ede068c229247107": [
+  "Who gets to say a robot is out of the game?",
+  "When can a robot be called out?",
+  "What counts as a robot being out?",
+  "Can a robot just stop working and be called out?",
+  "What is the only way a robot gets called out?",
+  "What can the judge tell the team to do before calling a robot out?",
+  "What is the robot's job when it's called out?"
+ ],
+ "e271c059c7581c2f": [
+  "Who makes the big calls that aren't about the actual game?",
+  "Who is in charge of all the non-game stuff?",
+  "What does the main person in charge of the game handle?",
+  "What can the person in charge of the game *not* decide?",
+  "What can the Event Director decide about where the event happens?",
+  "What can the Event Director decide about the space and power hookups?",
+  "What can the Event Director decide about keeping everyone safe?"
+ ],
+ "e67510ea9dc73cd4": [
+  "Do all the playing areas at a competition have to look the same?",
+  "If there are multiple playing areas, do they have to be the same?",
+  "What things need to match between different playing areas?",
+  "What needs to match between different playing areas?",
+  "If we don't have enough parts, what do volunteers try to make the same for teams on the same playing area?",
+  "If we don't have enough parts, what do volunteers try to make the same for teams on different playing areas?",
+  "What is the order for making things the same if we run out of parts?"
+ ],
+ "32b9734faba21f02": [
+  "Can we drive or test the robot during the official measurement time?",
+  "What happens if we drive the robot during the measurement time?",
+  "Can we run the robot's normal modes during the optional testing time?",
+  "Can the robot move around the field by itself during the optional testing time?",
+  "What is the penalty if we drive the robot during the measurement time?",
+  "What are some things we absolutely cannot do during the optional testing time?",
+  "Can team members practice putting scoring things in the right spot during the optional testing time?"
+ ],
+ "54a3d8a9a526bd48": [
+  "Can we use the time before the matches start to test our robot?",
+  "What can we do while we are calibrating and measuring the field?",
+  "Can we turn the robot on?",
+  "Can we set up the robot's main program?",
+  "Can we move parts outside the robot's main body?",
+  "Can we connect computers to the robot?",
+  "Can we have team members on the field with the robot?"
+ ],
+ "4693f7b1a5f8a370": [
+  "How long do we have to wait between games?",
+  "What's the minimum break time for regular games?",
+  "What's the minimum break time for playoff games?",
+  "When does the break start counting?",
+  "What happens if the game needs to be played again right away?",
+  "Who tells the teams when the next game is supposed to start?",
+  "Can we ask someone for the break time?"
+ ],
+ "1ba092d031ce404a": [
+  "What is the order for the matches?",
+  "Do we have to finish all the first matches before the next round starts?",
+  "Can the main referee change the order if something special happens?",
+  "What can make a match happen out of order?",
+  "Can a team have a replay later?",
+  "Can a team have a long repair on one field while others keep going?",
+  "Who tells us when a match will be played differently?"
+ ],
+ "bfbd9090cf72e302": [
+  "When do we get the practice schedule?",
+  "Can we change which practice we have to do?",
+  "How are the practice assignments picked?",
+  "What happens if a team doesn't show up for their practice?",
+  "Can a team swap their practice time with another team?",
+  "What happens if a team can't divide the practice time evenly by four?",
+  "Can a team from the waiting line take a spot if someone doesn't show up?"
+ ],
+ "d584baf5a3e74e2c": [
+  "What is the Filler Line for?",
+  "How does the Filler Line work?",
+  "What do teams need to be in the Filler Line?",
+  "Can a robot that hasn't been checked pass?",
+  "What happens if there are no practice times?",
+  "How many spots can a team have in the Filler Line?",
+  "Can a team already be in the line for a practice match?"
+ ],
+ "03c8a7b992be1dfd": [
+  "How many practice games do we have to play?",
+  "When will we know the game schedule?",
+  "How many games do we play for each type of event?",
+  "Who decides how many games we play for big events?",
+  "When will the schedule be shared?",
+  "What counts as an eligible team to get the schedule?",
+  "How will we get the schedule?"
+ ],
+ "6ea446a89bcd2eb6": [
+  "How do I see how many teams are playing?",
+  "How many games is each team playing?",
+  "How many total games are there?",
+  "What does each line on the schedule tell me?",
+  "What time does each game start?",
+  "What kind of game is it and which field is it on?",
+  "What do the red and blue teams mean?",
+  "What does a star mean for a team?"
+ ],
+ "3310c1947c0b859a": [
+  "How does the software choose who partners with whom?",
+  "Does the software try to give teams a break between matches?",
+  "Does the software try to avoid pairing the same teams together too much?",
+  "Does the software try to make sure teams don't play against each other too often?",
+  "Does the software try to use stand-ins (surrogates) less?",
+  "Does the software try to make sure teams play on both colors (red and blue) equally?",
+  "What happens if a team has two matches right after each other?"
+ ],
+ "3b6b60178e3244c9": [
+  "What is a substitute match?",
+  "When does a substitute match happen?",
+  "How do you know which team is the substitute?",
+  "Does the result of a substitute match change the team's standing?",
+  "What happens to yellow and red cards for the substitute team?",
+  "What is the substitute team's match number?",
+  "How is the substitute team's score used for ranking?"
+ ],
+ "e78540e85cc20f1a": [
+  "How do we get points after each game?",
+  "How do we figure out the team's main score?",
+  "What comes first when ranking teams?",
+  "What do we use to break ties if scores are the same?",
+  "What kind of penalties don't count for ranking?",
+  "How do we count the number of tips?",
+  "What happens if a team gets disqualified?"
+ ],
+ "4d901b01d21dc7ac": [
+  "If one team gets disqualified in a regular match, does the other team still get points?",
+  "If a team is disqualified in a regular match, does its partner still get their score?",
+  "If a team is disqualified in a regular match, how many points does it get?",
+  "If a team is disqualified in a regular match, does it get any ranking points?",
+  "If a team is disqualified in a regular match, does that specific match count for anything in its ranking?",
+  "If a team is disqualified in a playoff match, does the whole group of teams get zero points?",
+  "If a team is disqualified in a playoff match, does every team in that group get zero points?"
+ ],
+ "3c65d54d827bf4cb": [
+  "How do the playoff games happen?",
+  "Do teams play with the same partners they picked?",
+  "Do teams get points in the playoffs?",
+  "Where do teams start in the playoff setup?",
+  "What happens if a team loses a playoff game?",
+  "How many games does a team have to win in the second round?",
+  "What happens if a team gets kicked out of a playoff game?"
+ ],
+ "26be2ec3bdf09710": [
+  "How many students can we send to the Alliance selection?",
+  "What happens if we send no students to the selection?",
+  "If we don't send a student, what happens to our playoff chance?",
+  "If we don't plan to play in the playoffs, who should we tell?",
+  "What happens to the ranking if a team misses the selection?",
+  "What is the rule about sending students to the selection?",
+  "Can we send more than two students to the selection?"
+ ],
+ "249d2b4160b2830b": [
+  "Can we pick a team if we said no to someone else?",
+  "If we already said no to another group, can the leader invite them?",
+  "If a leader says no to another group, can they still invite teams to their own group?",
+  "If a team isn't a leader, can other groups pick them if they say no?",
+  "What happens if a leader turns down an invitation?",
+  "Can a leader invite a team after turning down another invitation?",
+  "If a team refuses an invitation, can other groups invite them later?"
+ ],
+ "b9e20f3b99e89300": [
+  "Can we have a spare team in the final games?",
+  "Does a team in a group have to play in every playoff round?",
+  "Can a team ask for a replacement team in the playoffs?",
+  "What happens if a team can't find a backup team?",
+  "Is the first championship different from the others?",
+  "Does the first championship have three robots instead of two?",
+  "How does the manual suggest picking a reliable partner?"
+ ],
+ "01a96c50e085d5fa": [
+  "Can we have more people to help fix the robot during the playoffs?",
+  "How many extra helpers can we have?",
+  "Can the extra helpers use the same area as the driving team?",
+  "Can the extra helpers play in any of the matches?",
+  "Does the event director decide if we get extra helpers?",
+  "What are the rules for having extra pit crew during the playoffs?",
+  "What happens if we don't get extra helpers?"
+ ],
+ "9604a6979e342d5a": [
+  "What happens if both teams are kicked out in a playoff game?",
+  "If only one team gets kicked out, who loses the game?",
+  "If both teams get kicked out at different times, which one loses?",
+  "If both teams get kicked out at the exact same time, what happens?",
+  "If both teams get kicked out at the same time, is the game a tie?",
+  "If the game is a tie because of a simultaneous kick-out, what do we do next?",
+  "How do we decide who loses if both teams are disqualified?"
+ ],
+ "04e80394e2fc2aeb": [
+  "How do the best teams get picked for the main group?",
+  "Who is the leader for each main group?",
+  "Can a leader invite another leader to join their group?",
+  "What happens if a team doesn't want to join a group?",
+  "What if a group doesn't have enough teams?",
+  "What happens if a group has only one team?",
+  "How does the selection process change if a leader invites another leader?"
+ ],
+ "baa7ce80ae15cb11": [
+  "How many team groups are in the playoffs?",
+  "How many teams are in the qualification games?",
+  "What is the number of partnerships for 4 to 10 teams?",
+  "What is the number of partnerships for 11 to 20 teams?",
+  "What is the number of partnerships for 21 to 40 teams?",
+  "What is the number of partnerships for 41 to 64 teams?",
+  "Which teams count for the partnership total?"
+ ],
+ "c444160e90c4dfcf": [
+  "What color is the first round match for the ALLIANCE team?",
+  "How do we decide the color for later rounds?",
+  "How many rounds are in the playoffs?",
+  "When does a break start after a match is finished?",
+  "How much time do we get to reset our robots for a replay or extra match?",
+  "What happens if we need a replay or extra match?",
+  "What time should a match start if it's late?"
+ ],
+ "19e2abf178f13e0f": [
+  "How many teams are in the playoff?",
+  "What are the two groups playing against each other?",
+  "How many wins does a team need to win the whole thing?",
+  "When does the first game start?",
+  "When does the second game start?",
+  "When does the third game start?",
+  "When are the final awards given out?"
+ ],
+ "13dcbbafa1edf36a": [
+  "How do the first matches in the playoff work?",
+  "What happens in the second round of matches?",
+  "Who plays in the third round match?",
+  "How do we find out who gets 3rd place?",
+  "What is the final match like?",
+  "When do the matches happen during the event?",
+  "How long does it take for the whole playoff to finish?"
+ ],
+ "d0157b810a24f69a": [
+  "How do the first two teams skip the first round?",
+  "Who plays whom in the first round?",
+  "What happens in the second round?",
+  "How do the teams from the first and second groups play in the third round?",
+  "How do the teams from the fourth and first groups play in the fourth round?",
+  "What is the final match setup?",
+  "When does the final match happen?"
+ ],
+ "c4ca01356b7d0d30": [
+  "How many teams are in the first round?",
+  "Who plays whom in the first round?",
+  "How do the teams get matched up in the second round?",
+  "How do the teams get matched up in the third round?",
+  "Who plays in the final round matches?",
+  "What happens if two teams lose in the third round?",
+  "How do we find the 3rd place team?"
+ ],
+ "9ed9c790f9d79107": [
+  "How long do the playoffs last?",
+  "How long does it take for the 8-team bracket to finish?",
+  "How long are the breaks during the 8-team playoff?",
+  "When are the awards given?",
+  "What is the award order for the 4-team playoff?",
+  "What is the award order for the 6-team playoff?",
+  "What is the award order for the 8-team playoff?"
+ ],
+ "8f6d76b3fd8de871": [
+  "What is a Dual Division event?",
+  "How many separate competitions are in a Dual Division event?",
+  "How are the teams judged in a Dual Division event?",
+  "What happens in each division before the final competition?",
+  "Who plays each other for the overall event win?",
+  "Who decides how teams are put into the two groups?",
+  "How are points used to move teams to the next round?"
+ ],
+ "f1f2f07a0d69162e": [
+  "How do they decide which teams go into which group?",
+  "What are the different ways they can split the teams?",
+  "Can the split be totally random?",
+  "Is there a way based on how well teams did in past events?",
+  "Do they use the team numbers to decide the groups?",
+  "Is there a way to make sure the groups are fair for younger teams?",
+  "Can the person in charge just make the list themselves?"
+ ],
+ "2d01fd451b2dadbb": [
+  "How many playoff matches are there in a dual division?",
+  "Do both teams have the same number of playoff matches?",
+  "How do we figure out the number of playoff matches?",
+  "What number of teams makes 2 matches?",
+  "What number of teams makes 4 matches?",
+  "What number of teams makes 6 matches?",
+  "What number of teams makes 8 matches?"
+ ],
+ "3f8583ba544ce368": [
+  "Do we get awards for each competition separately?",
+  "How many awards are given at a Dual Division event?",
+  "Where do we find out how many awards there are?",
+  "Is the number of awards based on just one division?",
+  "Does the total number of teams matter for the awards?",
+  "What is the rule about awards for the whole tournament?",
+  "Where can I see the list of awards?"
+ ],
+ "e886ac7b65800a2e": [
+  "How many points do we get for winning the Dual Division games?",
+  "How many points do we get for coming in second place?",
+  "How many points do we get for making the final group?",
+  "How many points do we get for getting third place?",
+  "What are the points for the top spot in the Dual Division?",
+  "What are the points for the runners-up in the Dual Division?",
+  "What are the points for everyone who made the final group?"
+ ],
+ "ba43348e4024819b": [
+  "How do the final games work in a Dual Division event?",
+  "What happens after the first set of games for each division?",
+  "How do the two division winners play against each other?",
+  "Do the teams start their next set of games with their old scores?",
+  "How many games does it take to win the whole event?",
+  "What are the times for the different final games?",
+  "When will the awards be given out?"
+ ],
+ "440a3b4e7c663cd6": [
+  "What is League Play?",
+  "What is a League?",
+  "How many games does each team play in a League?",
+  "How many League Meets does each team need to play?",
+  "How many games are there at each League Meet?",
+  "Are there playoff games at League Meets?",
+  "What happens with warnings and cards after a League Meet?"
+ ],
+ "7a31d6c8329723ff": [
+  "Can we join two different leagues?",
+  "Can we play in a league from a different area?",
+  "What if we only play in one league?",
+  "Can a tournament send us to a championship in another area?",
+  "What if the tournament is outside our area?",
+  "Can we move to a new area for the whole season?",
+  "What are the rules about playing in different leagues?"
+ ],
+ "0088b9cadc74fbb7": [
+  "How do we figure out the top 10 games for ranking?",
+  "What counts for the top 10 games?",
+  "If a team played fewer than 10 games, what happens to the missing ones?",
+  "How is the ranking score made?",
+  "Is this ranking used for choosing teams for the Alliance?",
+  "What points are used for the qualification round?",
+  "What points are used for other ways to move forward?"
+ ],
+ "9a158582eeb70355": [
+  "How many groups are there for the big competition?",
+  "What happens after the first round in each group?",
+  "Who wins the whole competition?",
+  "What awards do teams get in each group?",
+  "What is the special award for the whole competition?",
+  "Can the judging rules change?",
+  "When will we know if any rules or awards change?"
+ ],
+ "5af2bdecbebb98d5": [
+  "What's different about the big championship game?",
+  "Are the scoring things and how points are counted the same?",
+  "Are the playing areas raised off the ground?",
+  "Do the teams that drive and the people who run the field stay on the floor?",
+  "Can the field look different, like having different stickers or materials?",
+  "When will we know if the game or field is changing?",
+  "Does this section tell us anything about the field setup?"
+ ],
+ "6c81980e2de145ed": [
+  "How many robots does each team in an alliance have at the first big competition?",
+  "How many teams are in an alliance for the first competition?",
+  "How does the alliance selection process work?",
+  "How many teams are there in each division for the championship?",
+  "When playing a match, how many robots can an alliance choose to use?",
+  "Do we have to tell the staff which robots will play in a match beforehand?",
+  "What is the purpose of having a third robot in an alliance?"
+ ],
+ "d1ecfbf88f5f6018": [
+  "Can we use the same two robots for a replay?",
+  "What happens if we have to replay a playoff match?",
+  "Can we swap the robots if the referee thinks the arena caused a robot to break?",
+  "What if we have to play another match because the score is tied?",
+  "If we have a tie, which robots can we use?",
+  "Can we use different robots for a replay?",
+  "What are the rules for changing robots in a replay?"
+ ],
+ "65cbc791f1f1300d": [
+  "How many extra people can we have in the pit area?",
+  "Can these extra people fix and take care of the robot?",
+  "Can these extra people help us think about the game plan?",
+  "Where can these extra people stay?",
+  "Can these extra people be grown-ups or students?",
+  "What can these extra people do besides fixing the robot?",
+  "What is the rule about these extra pit crew members?"
+ ],
+ "f2db9597493dbeee": [
+  "What does the glossary tell us about special words?",
+  "How do we figure out what a word means in the manual?",
+  "What do words in all caps mean?",
+  "What happens if a word doesn't have a game definition?",
+  "Should we look for hidden meanings in the manual?",
+  "What should we do when reading the rules?",
+  "Where can we find the glossary information?"
+ ],
+ "385b667af961ff53": [
+  "What is an alliance?",
+  "Who is the leader for an alliance?",
+  "What is a substitute team?",
+  "Who can be a student?",
+  "What is the home area for a team?",
+  "What can a team only move to from?",
+  "What is the main group of teams working together?"
+ ],
+ "0eb99f9bf4f4f459": [
+  "Who are the people who run the robot during a match?",
+  "What is the group of people who control the robot called?",
+  "What is the job of the person who steers the robot?",
+  "Who is in charge of keeping track of the points?",
+  "What is the place where the robot controls are located?",
+  "What is the role of the person who helps guide the team?",
+  "What are the different parts the robot team uses to give commands?"
+ ],
+ "3c92ed18b1595427": [
+  "Who are the people who make sure the game rules are followed?",
+  "What is the job of the person who checks if a robot part is okay?",
+  "Who is the person who decides which teams win awards?",
+  "What is the job of the person who helps keep the matches running smoothly?",
+  "What is the person who is the main robot checker?",
+  "What is the document used for judging?",
+  "What are the different volunteer roles?"
+ ],
+ "029fc42c62140d34": [
+  "How long is the matching part?",
+  "What happens during the first part of the match?",
+  "What can the drivers do during the first part?",
+  "How long is the remote control part?",
+  "What is the time for the remote control period?",
+  "What is the time for the automatic part?",
+  "What happens after the first part of the match?"
+ ],
+ "e4338c81ec3a8983": [
+  "What is everything needed for the game called?",
+  "What is the playing space called?",
+  "What are the pieces the floor is made of?",
+  "What is the area outside the playing space called?",
+  "How big is the playing space?",
+  "What is an error in how the game setup works?",
+  "What are the different parts of the game setup?"
+ ],
+ "027f9a5d381429b9": [
+  "What is a HIVE?",
+  "What are the parts of a HIVE?",
+  "What can a CELL hold?",
+  "What is a FLOWER?",
+  "What can go in the top of a FLOWER?",
+  "What can be taken out of the bottom of a FLOWER?",
+  "What is a GARDEN?",
+  "How big is a GARDEN?",
+  "Where are the GARDENS located in the FIELD?",
+  "What is a LOADING ZONE?",
+  "How big is a LOADING ZONE?"
+ ],
+ "d5ec7d5d52cb841c": [
+  "What are the two things we score?",
+  "What are the names for the scoring balls?",
+  "What is the small ball called?",
+  "What is the big ball called?",
+  "What are the sizes of the balls?",
+  "What does the scoring element mean?",
+  "What are the ball sizes in inches?"
+ ],
+ "2f3eae07d810db66": [
+  "What is a \"TIP\"?",
+  "What does \"TIP\" mean for scoring?",
+  "What is a \"LEAVE\"?",
+  "What does \"LEAVE\" mean?",
+  "What is a \"PARK\"?",
+  "What does \"PARK\" mean?",
+  "What is the difference between TIP, LEAVE, and PARK?"
+ ],
+ "564657cb12afb5e5": [
+  "How do we get points for how our team does in the qualification games?",
+  "What is the average score a team gets from those qualification games?",
+  "What is the special point we get for reaching the leave and park score goal?",
+  "What is the point we get for getting a certain number of tips?",
+  "What is the other point we get for getting a certain number of tips?",
+  "Do we have to hit the point goal exactly?",
+  "Where can I find the numbers for the point goals?"
+ ],
+ "8f5548ec679c4984": [
+  "What does \"control\" mean in this game?",
+  "How can a robot control a ball?",
+  "What actions count as controlling a ball?",
+  "Does the robot need to touch the ball to control it?",
+  "What are the ways a robot can control a ball?",
+  "Can the robot just hold the ball?",
+  "What are the two main ways a robot can move a ball?"
+ ],
+ "5a04ac2603233f83": [
+  "What is a launch?",
+  "What does launching mean?",
+  "What is a pin?",
+  "What is pinning?",
+  "How does a robot launch something?",
+  "How does a robot pin something?",
+  "Can a robot launch something without it leaving the floor?"
+ ],
+ "95ecf8db720911c1": [
+  "How long is a quick thing?",
+  "How long is something that keeps going?",
+  "How often does something happen?",
+  "What does it mean to do something to get an edge?",
+  "What is a very short time?",
+  "What is a long time?",
+  "What means doing something more than one time in a game?"
+ ],
+ "b0ab9e99299e909c": [
+  "What happens when a small mistake is made?",
+  "What happens when a big mistake is made?",
+  "What is a warning from the referee?",
+  "What is a serious warning for bad behavior?",
+  "What happens when the referee tells the team to stop the robot?",
+  "What happens when a team gets totally kicked out of the match?",
+  "What happens to points if a team is disqualified in a playoff match?"
+ ],
+ "c079382bdb842b80": [
+  "What is the robot?",
+  "What is a basic piece of the robot?",
+  "What is a way to put pieces together to do a job?",
+  "What is a big part of the robot that lets it move?",
+  "What is the setup of the robot when a match begins?",
+  "What is the required part that shows the team number and alliance?",
+  "What is a group of parts that handles a game challenge by itself?"
+ ],
+ "faf3d007af48f8f5": [
+  "What is a COTS item?",
+  "Who is a VENDOR?",
+  "What is a FABRICATED ITEM?",
+  "What is a CUSTOM CIRCUIT?",
+  "Can we buy standard parts from a VENDOR?",
+  "What counts as a FABRICATED ITEM?",
+  "What is a CUSTOM CIRCUIT, and what is it not?"
+ ],
+ "72dadf88cd2a928d": [
+  "What is the device you use to control the robot called?",
+  "What is the app you use on your phone or hub called?",
+  "What is the robot's control device called?",
+  "What is the robot's control app on the robot itself?",
+  "What are the two main control devices?",
+  "What are the two things that control the robot?",
+  "What are the names for the driver device and the robot control device?"
+ ],
+ "6386cb4456ba7f32": [
+  "What are the limits for how much power I can give the motor?",
+  "What happens if I give the motor a negative number?",
+  "What happens if I give the motor a zero?",
+  "Can I make the motor go the opposite way?",
+  "How do I stop a number from going too high or too low?",
+  "What is the code to make the motor go the other way?",
+  "What happens when I give the motor no power?"
+ ],
+ "77653ec28a363565": [
+  "What numbers can I use to tell a regular servo where to go?",
+  "What kind of servo uses a power setting like a motor?",
+  "What does a regular servo tell me about its current spot?",
+  "What is the range for how far a regular servo can move?",
+  "What is the setting for a continuous rotation servo?",
+  "What does a regular servo use to find out where it is?",
+  "What limits how far a regular servo can turn?"
+ ],
+ "ada2aa859ea276b9": [
+  "What are the different ways I can run the motor?",
+  "How do I make the motor use the speed setting?",
+  "What happens if I tell the motor to go to a certain spot?",
+  "How do I make the motor stop and reset its count?",
+  "How do I figure out the distance traveled?",
+  "What is the formula for distance?",
+  "What does the wheel size affect the distance calculation?"
+ ],
+ "a912d31f968a1aac": [
+  "What do I put my code in?",
+  "How do I start and stop the main part of my program?",
+  "What is the main function for the first type of program?",
+  "What is the main function for the second type of program?",
+  "Where do I put the names for my buttons?",
+  "How do I show information on the screen?",
+  "What should I do if I want to make a program run automatically?"
+ ],
+ "ff18717e1927e11b": [
+  "What happens when the robot can't find a motor?",
+  "How do I check if the right setup is running?",
+  "What if I misspelled a motor name?",
+  "What if the motor name is all caps?",
+  "What if the motor type is wrong?",
+  "What if the robot can't find a motor at all?",
+  "What do I check if a motor isn't showing up?"
+ ],
+ "21e20def4e889d0a": [
+  "How do I make the robot move sideways?",
+  "What does the code do to make the wheels move in an X shape?",
+  "What happens if the robot spins instead of going straight?",
+  "Which motor is which?",
+  "How do I make the robot go forward?",
+  "What part of the code controls the turning?",
+  "What is the biggest number the code uses to control the power?"
+ ],
+ "bd8c757167de27c6": [
+  "What are the limits for the joystick movements?",
+  "How do I know if a button was just pressed?",
+  "What are the ranges for the trigger controls?",
+  "How do I check if a button is on or off?",
+  "What's the trick for only acting when a button is pressed once?",
+  "What's the difference between the old way and the new way to check button presses?",
+  "What are the basic inputs we can use?"
+ ],
+ "b60cb042356e0819": [
+  "What kinds of motor connections can we use?",
+  "How many joints can we control with servos?",
+  "How many ways can we talk to the robot using I2C?",
+  "How many digital pins are available for buttons or sensors?",
+  "How many analog inputs can we read?",
+  "What voltage do the analog inputs expect?",
+  "Does the robot have a built-in motion sensor?"
+ ],
+ "41c1c1ce4d2146f3": [
+  "What does this code do?",
+  "How does the new code handle finding tags?",
+  "Can I tell if a tag is one or a group?",
+  "What information do I get about a group of tags?",
+  "How do I get the distance and direction of a tag?",
+  "What does the new code use to find the center of a group?",
+  "What is the new code called?"
+ ],
+ "3380d60eba192847": [
+  "How do we know which way the robot is pointing?",
+  "What part of the robot tells us the direction?",
+  "How do we use the sensor to see which way the robot is facing?",
+  "What function do we use to find out the robot's direction?",
+  "What does the number we read tell us about the robot's turn?",
+  "What happens if we use the function to reset the direction?",
+  "How do we know if the robot is turning left or right?"
+ ],
+ "3d09f44a194d0851": [
+  "How does the robot move when I push the stick?",
+  "What do I do to turn the robot?",
+  "What do I need to change before the main math?",
+  "What is the math for turning the robot?",
+  "What does the minus sign do in the turning math?",
+  "What are the two parts of the turning math?",
+  "What does the heading mean in this math?"
+ ],
+ "02da5f07a9e961ff": [
+  "How do I make the robot move smoothly?",
+  "What are the different ways to control the robot's movement?",
+  "When should I use the P setting for control?",
+  "How do I make the robot stop swinging too fast?",
+  "What should I do when the robot needs to hold something up?",
+  "How do I make the robot spin up quickly?",
+  "What do I do if the battery gets low?"
+ ],
+ "72ac192916171ea5": [
+  "Can we use the AprilTags to see where the robot is?",
+  "Are the AprilTags good for finding the robot's spot on the field?",
+  "Where are the AprilTags actually located?",
+  "What should we use to know where the robot is?",
+  "Can we use the AprilTags to find the robot's location?",
+  "What should we use instead of the AprilTags?",
+  "What tools can we use to track the robot's position?"
+ ],
+ "7f1e5af52d80170c": [
+  "How do we know where the robot is?",
+  "Can we use the wheel speed sensors?",
+  "What are the little wheels with sensors for?",
+  "What is the goBILDA Pinpoint?",
+  "What is the SparkFun OTOS?",
+  "Can we use the AprilTags?",
+  "What are the path-following programs?"
+ ],
+ "50d2de9c51788cb9": [
+  "Why is looping slow?",
+  "How can I make reading things faster?",
+  "What should I do with the speed setting for reading?",
+  "Should I write the same thing over and over?",
+  "Which sensors are the slowest to read?",
+  "When should I read the I2C sensors?",
+  "What stops everything else when I use a pause command?"
+ ],
+ "0f8f8ffe8489f664": [
+  "What makes the robot stop working or reboot?",
+  "What are some things that can cause the robot to disconnect?",
+  "What should I check if the robot keeps restarting?",
+  "What happens if the battery gets too low?",
+  "How do I find out why the robot is having trouble?",
+  "What parts might be loose or broken?",
+  "What should I look at if the robot won't start right?"
+ ],
+ "0e17d4872edff742": [
+  "How does the gear change how fast the wheels spin?",
+  "If I use a gear with a 2:1 ratio, what happens to the speed and the turning power?",
+  "How do I figure out how fast the robot moves using the motor's speed and the wheel size?",
+  "What is the speed of the robot if the motor spins at 312 RPM on a 104 mm wheel?",
+  "How does the gear change the turning force (torque)?",
+  "What happens to the robot's power if the motor spins at half its normal speed?",
+  "What should I do if I try to stop the motor while it's running?"
+ ],
+ "eef52f54e9f22ac2": [
+  "Where do I get the real rules?",
+  "What's the most important rule book?",
+  "Who should I ask if I have a question?",
+  "What happens if the rules sheet and the main book are different?",
+  "Where can I find info about the computer stuff?",
+  "What explains how the software works?",
+  "When do the rules change?"
+ ]
+}

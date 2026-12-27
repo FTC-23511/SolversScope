@@ -1936,3 +1936,360 @@ div.drivesim-play details.play-server div.play-server-note {
   opacity: 0.7;
   margin: 2px 0 6px;
 }
+
+/* Drive Sim (RobotSimController): your own robot code on a simulated robot */
+
+div.robotsim-side {
+  flex-basis: 340px;
+  user-select: text;
+}
+
+div.robotsim-side [hidden],
+div.robotsim-stage > [hidden] {
+  display: none;
+}
+
+div.robotsim-side h4 {
+  margin: 12px 0 4px 0;
+}
+
+div.robotsim-side fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+div.robotsim-side fieldset:disabled {
+  opacity: 0.55;
+}
+
+div.robotsim-side details details {
+  margin-left: 8px;
+}
+
+div.robotsim-side details details summary {
+  /* Names in code are case-sensitive: never show them in capitals */
+  text-transform: none;
+  letter-spacing: normal;
+  font-family: inherit;
+  font-weight: normal;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+div.robotsim-side label.shotlab-row {
+  grid-template-columns: 1fr 78px 58px;
+}
+
+div.robotsim-side label.shotlab-row.select {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+div.robotsim-side label.shotlab-row.checkbox {
+  grid-template-columns: auto 1fr;
+}
+
+div.robotsim-side div.robotsim-result {
+  margin: 2px 0 4px 8px;
+  font-size: 12px;
+  color: var(--ss-accent);
+}
+
+div.robotsim-side input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 2px 4px;
+  font-size: 13px;
+}
+
+div.robotsim-pages {
+  display: flex;
+  position: sticky;
+  top: -8px;
+  z-index: 2;
+  margin: -8px -10px 4px -10px;
+  background-color: var(--ss-bg, #fff);
+}
+
+div.robotsim-pages button {
+  flex: 1;
+  padding: 8px 4px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+div.robotsim-pages button.active {
+  font-weight: bold;
+  border-bottom-color: #f2ce00;
+}
+
+div.robotsim-buttons,
+div.robotsim-ds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+div.robotsim-buttons button,
+div.robotsim-ds button,
+div.robotsim-test button {
+  padding: 4px 9px;
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+  border: 1px solid rgba(127, 127, 127, 0.55);
+  background-color: rgba(127, 127, 127, 0.12);
+  cursor: pointer;
+}
+
+div.robotsim-buttons button.primary {
+  font-weight: bold;
+  color: #0b0a06;
+  border-color: #f2ce00;
+  background-color: #f2ce00;
+}
+
+div.robotsim-side button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+div.robotsim-ds button {
+  flex: 1;
+  padding: 9px 4px;
+  font-weight: bold;
+}
+
+div.robotsim-ds button[data-el="start"]:not(:disabled) {
+  color: #fff;
+  border-color: #1a9e55;
+  background-color: #1a9e55;
+}
+
+div.robotsim-ds button[data-el="stop"]:not(:disabled) {
+  color: #fff;
+  border-color: #d63a3a;
+  background-color: #d63a3a;
+}
+
+select.robotsim-add {
+  width: 100%;
+  padding: 4px;
+  font-size: 13px;
+}
+
+div.robotsim-project {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+pre.robotsim-detail,
+pre.robotsim-log {
+  margin: 6px 0;
+  max-height: 260px;
+  overflow: auto;
+  font-size: 11px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+pre.robotsim-detail:empty {
+  display: none;
+}
+
+pre.robotsim-log {
+  max-height: calc(100vh - 160px);
+}
+
+pre.robotsim-log div.bad {
+  color: #e5484d;
+}
+
+div.robotsim-problems {
+  margin: 8px 0;
+  padding: 6px 8px;
+  font-size: 12px;
+  background-color: rgba(217, 127, 0, 0.16);
+}
+
+div.robotsim-problems.ok {
+  background-color: rgba(26, 158, 85, 0.15);
+}
+
+div.robotsim-live {
+  padding: 2px 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+div.robotsim-test {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+}
+
+div.robotsim-test input {
+  flex: 1;
+  min-width: 0;
+}
+
+div.robotsim-test span {
+  width: 56px;
+  font-variant-numeric: tabular-nums;
+}
+
+div.robotsim-hud div.robotsim-pads {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+div.robotsim-hud div.robotsim-pads div.pad {
+  position: static;
+}
+
+div.robotsim-hud div.chips span.op.init {
+  color: #f2ce00;
+}
+
+div.robotsim-hud div.chips span.op.running {
+  color: #4cd964;
+}
+
+div.robotsim-telemetry {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  max-width: min(420px, 45%);
+  max-height: 60%;
+  overflow: auto;
+  padding: 6px 10px;
+  font-size: 11px;
+  color: #fff;
+  background-color: rgba(0, 0, 0, 0.62);
+}
+
+div.robotsim-telemetry pre {
+  margin: 4px 0 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+div.robotsim-gate {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #fff;
+  background-color: rgba(11, 10, 6, 0.78);
+}
+
+div.robotsim-gate > div {
+  max-width: 440px;
+  padding: 20px;
+}
+
+div.robotsim-gate svg {
+  width: 120px;
+  height: auto;
+}
+
+div.robotsim-gate div.title {
+  margin: 10px 0 6px 0;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+div.runpicker.cadpicker {
+  width: min(1100px, 92vw);
+  height: min(760px, 88vh);
+  max-width: none;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+}
+
+div.cadpicker-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+div.cadpicker-view {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+div.cadpicker-view canvas {
+  position: absolute;
+  inset: 0;
+}
+
+div.cadpicker-status {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  right: 12px;
+  top: 12px;
+  color: #fff;
+}
+
+div.cadpicker-status[hidden] {
+  display: none;
+}
+
+div.cadpicker-side {
+  flex: 0 0 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  overflow-y: auto;
+}
+
+div.cadpicker-side div.part {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid transparent;
+}
+
+div.cadpicker-side div.part.active {
+  border-color: #f2ce00;
+}
+
+div.cadpicker-side div.part span {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+div.cadpicker-side div.part input {
+  flex: 1;
+  min-width: 0;
+}
+
+div.cadpicker-side div.hover {
+  flex: 1;
+  font-size: 12px;
+  opacity: 0.7;
+  overflow-wrap: anywhere;
+}

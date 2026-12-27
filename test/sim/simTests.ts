@@ -10,6 +10,7 @@
  * Each check states what would make it fail; exits non-zero if any check fails.
  */
 
+import { robotSimTests } from "./robotSimTests";
 import { PoseSmoother, SMOOTH_SECONDS } from "../../src/hub/multiplayer/PoseSmoother";
 import { centeringExitSpeed } from "../../src/shared/physics/AutoShotCheck";
 import { planPath } from "../../src/shared/physics/BotBrain";
@@ -1059,7 +1060,7 @@ function check(name: string, ok: boolean, info = "") {
 
   // Constants are wired through
   check(
-    "Shot Lab, Drive Sim and the HIVE weight read RobotConstants.ts",
+    "Shot Lab, Drive Competition and the HIVE weight read RobotConstants.ts",
     BIOBUZZ.pieces[0].massKg === GAME_PIECES.pollen.massGrams / 1000 &&
       DEFAULT_DRIVETRAIN.maxSpeed === DRIVETRAIN.maxSpeedMps &&
       defaultShotLabConfig().shooter.hoodAngleDeg === SHOOTER.hoodAngleDeg &&
@@ -1544,7 +1545,7 @@ function check(name: string, ok: boolean, info = "") {
     Math.max(...fast.samples.map((p) => p.position[2])) < 50.3 * IN
   );
 
-  // Loose balls (Drive Sim): one tossed up under the up CELL, one rolled at the HIVE frame's leg
+  // Loose balls (Drive Competition): one tossed up under the up CELL, one rolled at the HIVE frame's leg
   const world = new TeleopWorld();
   world.free = [{ x: -12.75 * IN, y: -14.2 * IN, z: 30 * IN, vx: 0, vy: 0, vz: 5 }];
   let looseTop = 0;
@@ -1558,6 +1559,9 @@ function check(name: string, ok: boolean, info = "") {
     "highest " + (looseTop / IN).toFixed(1) + " in"
   );
 }
+
+console.log("\nDrive Sim robot");
+robotSimTests(check);
 
 console.log("\n" + passes + " passed, " + failures + " failed");
 if (failures > 0) process.exit(1);

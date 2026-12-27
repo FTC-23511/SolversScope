@@ -4,11 +4,11 @@
 // license that can be found in the LICENSE file
 // at the root directory of this project.
 
-import { SolversScopeAssets } from "./shared/SolversScopeAssets";
 import NamedMessage from "./shared/NamedMessage";
 import Preferences from "./shared/Preferences";
 import Selection, { SelectionMode } from "./shared/Selection";
-import TabType, { getTabIcon } from "./shared/TabType";
+import { SolversScopeAssets } from "./shared/SolversScopeAssets";
+import TabType, { getAllTabTypes, getTabIcon } from "./shared/TabType";
 import AutoCheckRenderer from "./shared/renderers/AutoCheckRenderer";
 import ConsoleRenderer from "./shared/renderers/ConsoleRenderer";
 import DocumentationRenderer from "./shared/renderers/DocumentationRenderer";
@@ -21,6 +21,7 @@ import MechanismRenderer from "./shared/renderers/MechanismRenderer";
 import MetadataRenderer from "./shared/renderers/MetadataRenderer";
 import MultiFieldRenderer from "./shared/renderers/MultiFieldRenderer";
 import PointsRenderer from "./shared/renderers/PointsRenderer";
+import RobotSimRenderer from "./shared/renderers/RobotSimRenderer";
 import ShotLabRenderer from "./shared/renderers/ShotLabRenderer";
 import StatisticsRenderer from "./shared/renderers/StatisticsRenderer";
 import SwerveRenderer from "./shared/renderers/SwerveRenderer";
@@ -57,7 +58,7 @@ function updateVisualizer() {
   if (type === null) return;
 
   // Update visible elements
-  for (let i = 0; i < document.body.childElementCount; i++) {
+  for (let i of getAllTabTypes()) {
     let element = document.getElementById("renderer" + i.toString());
     if (element !== null) {
       element.hidden = type !== i;
@@ -111,6 +112,9 @@ function updateVisualizer() {
       break;
     case TabType.DriveSim:
       renderer = new DriveSimRenderer(root);
+      break;
+    case TabType.RobotSim:
+      renderer = new RobotSimRenderer(root);
       break;
     case TabType.Telemetry:
       renderer = new TelemetryRenderer(root);

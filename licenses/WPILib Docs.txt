@@ -1,0 +1,9 @@
+WPILib documentation (frc-docs), Copyright FIRST and other WPILib contributors
+https://docs.wpilib.org (version of 2025-12-03)
+Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+Changes: selected pages on control theory and robot math, turned into plain text and split into short sections
+(www/ask/library.json, sections with the source "frc"). Pictures, links and the C++ and Python examples are left out. The
+authors do not endorse SolversScope.
+
+This work is licensed under the Creative Commons Attribution 4.0 International License. To view a copy of this license, visit http://creativecommons.org/licenses/by/4.0/ or send a letter to Creative Commons, PO Box 1866, Mountain View, CA 94042, USA.

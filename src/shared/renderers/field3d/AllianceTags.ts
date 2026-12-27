@@ -5,7 +5,7 @@
 // at the root directory of this project.
 
 /**
- * Floating RED / BLUE tags above robots in the 3D field (Drive Sim matches), like the alliance flags on a real robot.
+ * Floating RED / BLUE tags above robots in the 3D field (Drive Competition matches), like the alliance flags on a real robot.
  *
  * Each tag is a sprite: a rounded pill in the alliance colour with the word in white and a small pointer down to the
  * robot. It keeps the same size on screen however far the camera is (so a robot across the field is still easy to read,

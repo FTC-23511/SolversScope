@@ -410,6 +410,10 @@ export function parseRobot(configRaw: unknown): Config3dRobot | "invalid" {
       }
     });
   }
+  const raw = configRaw as { splitFrom?: unknown; partNames?: unknown; partNodes?: unknown };
+  if (typeof raw.splitFrom === "string" && Array.isArray(raw.partNames) && Array.isArray(raw.partNodes)) {
+    config.split = { from: raw.splitFrom, names: raw.partNames.map(String), nodes: raw.partNodes };
+  }
   if (config.name.length > 0 && config.cameras.every((camera) => camera.name.length > 0)) {
     return config;
   }

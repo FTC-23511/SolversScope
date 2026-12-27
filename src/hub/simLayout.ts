@@ -240,7 +240,7 @@ function checkRobotModel() {
   }
 }
 
-/** Plain mode: closes SolversScope's own tabs (Shot Lab, Drive Sim, Telemetry, Auto Check). */
+/** Plain mode: closes SolversScope's own tabs (Shot Lab, Drive Sim, Drive Competition, Telemetry, Auto Check). */
 export function removeSolversTabs() {
   const state = window.tabs.saveState();
   const selected = state.tabs[state.selected];

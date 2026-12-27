@@ -14,8 +14,31 @@ const REQUIRED = [
   "www/ask/library.json"
 ];
 
+/** Installed apps update their own code (src/main/electron/update/): the installer must be one that updates can trust. */
+function checkUpdates(root) {
+  const { changedParts } = require("./update/base.cjs");
+  const changed = changedParts();
+  if (changed.length > 0) {
+    throw new Error(
+      "Parts that updates can't carry have changed: " +
+        changed.join(", ") +
+        ". Run `npm run update:base`, then `npm run compile`, and build again."
+    );
+  }
+  const { version } = require("../package.json");
+  const { base } = require("../src/main/electron/update/base.json");
+  const read = (name) => fs.readFileSync(path.join(root, "bundles", name), "utf-8");
+  if (
+    !read("main.js").includes(`CODE_VERSION = "${version}"`) ||
+    !new RegExp(`\\bbase\\s*[=:]\\s*${base}\\b`).test(read("launcher.js"))
+  ) {
+    throw new Error("bundles/ is older than package.json or base.json. Run `npm run compile` and build again.");
+  }
+}
+
 exports.default = async function (context) {
   const root = path.join(__dirname, "..");
+  checkUpdates(root);
   // The Ask tab's engine: only where its process can be sealed off (Apple chip Macs and Windows)
   const engine = {
     "darwin-3": ["mac-arm64/koffi.node"],

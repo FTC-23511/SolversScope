@@ -7,6 +7,7 @@
 import { app } from "electron";
 import fs from "fs";
 import path from "path";
+import { CODE_VERSION } from "../../shared/buildConstants";
 
 // SolversScope: running from source (`npm start`) would otherwise keep its settings in a separate "Electron" folder, so
 // your tabs and preferences seemed to vanish. Use the installed app's folder instead (must run before anything reads
@@ -34,14 +35,21 @@ function stateFilename(): string {
 }
 
 // General
-export const APP_VERSION = app.isPackaged ? app.getVersion() : "dev";
+export const APP_VERSION = app.isPackaged ? CODE_VERSION : "dev";
+/**
+ * Where the installer put the files that updates don't carry (models, owlet, icons, docs, Ask's process). After an update
+ * the code runs from the user's folder, so `__dirname` only finds bundles/, www/ and simRuntime/ (see update/launcher.ts).
+ */
+export const INSTALLED_FILES = app.isPackaged ? app.getAppPath() : path.join(__dirname, "..");
+/** This code came from an update, not from the installer. */
+export const IS_UPDATED = app.isPackaged && path.relative(INSTALLED_FILES, path.join(__dirname, "..")) !== "";
 export const PREFS_FILENAME = path.join(app.getPath("userData"), "prefs.json");
 export const STATE_FILENAME = stateFilename();
 export const TYPE_MEMORY_FILENAME = path.join(app.getPath("userData"), "type-memory.json");
 export const RECENT_UNITS_FILENAME = path.join(app.getPath("userData"), "recent-units.json");
-export const BUNDLED_ASSETS = path.join(__dirname, "..", "bundledAssets");
+export const BUNDLED_ASSETS = path.join(INSTALLED_FILES, "bundledAssets");
 /** Official assets fetched by `npm install` for the Lite build (gitignored; packaged into installers via package.json build.files). */
-export const DOWNLOADED_LITE_ASSETS = path.join(__dirname, "..", "lite", "static", "bundledAssets");
+export const DOWNLOADED_LITE_ASSETS = path.join(INSTALLED_FILES, "lite", "static", "bundledAssets");
 export const AUTO_ASSETS = path.join(app.getPath("userData"), "autoAssets");
 export const DEFAULT_USER_ASSETS = path.join(app.getPath("userData"), "userAssets");
 export const AKIT_PATH_OUTPUT = path.join(app.getPath("temp"), "akit-log-path.txt");
@@ -49,7 +57,8 @@ export const AKIT_PATH_INPUT = path.join(app.getPath("temp"), "ascope-log-path.t
 export const AKIT_PATH_INPUT_PERIOD = 250;
 export const VIDEO_CACHE = path.join(app.getPath("temp"), "solversscope-video-cache");
 export const VIDEO_CACHE_FALLBACK = path.join(app.getPath("userData"), "video-cache");
-export const WINDOW_ICON = process.platform === "darwin" ? undefined : path.join(__dirname, "../icons/window-icon.png");
+export const WINDOW_ICON =
+  process.platform === "darwin" ? undefined : path.join(INSTALLED_FILES, "icons/window-icon.png");
 export const HUB_DEFAULT_WIDTH = 1100;
 export const HUB_DEFAULT_HEIGHT = 650;
 export const SATELLITE_DEFAULT_WIDTH = 900;

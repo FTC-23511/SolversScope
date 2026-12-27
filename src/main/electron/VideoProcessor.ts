@@ -110,7 +110,7 @@ export class VideoProcessor {
     // Initialize Tesseract
     let langPath: string;
     if (app.isPackaged) {
-      langPath = path.join(__dirname, "..", "..");
+      langPath = process.resourcesPath;
     } else {
       langPath = path.join(__dirname, "..");
     }

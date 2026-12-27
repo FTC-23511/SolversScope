@@ -8,10 +8,11 @@ import { compareVersions } from "compare-versions";
 import { app } from "electron";
 import fs from "fs";
 import path from "path";
+import { INSTALLED_FILES } from "./ElectronConstants";
 import getElectronPlatform from "./getElectronPlatform";
 
 export const OWLET_STORAGE = path.join(app.getPath("userData"), "owlet");
-const OWLET_BUNDLED_STORAGE = path.join(__dirname, "..", "owlet", getElectronPlatform());
+const OWLET_BUNDLED_STORAGE = path.join(INSTALLED_FILES, "owlet", getElectronPlatform());
 
 /**
  * Updates stored copies of owlet (CTRE's .hoot converter) from the ones shipped with the app. SolversScope never checks

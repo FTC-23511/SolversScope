@@ -112,6 +112,7 @@ export default (cliArgs) => {
             "lzma-native",
             "@rev-robotics/revlog-converter"
           ]),
+          bundle(["main/electron/update/launcher.ts"], true, ["electron", "crypto", "fs", "module", "path", "zlib"]),
           bundle(["preload.ts"], true, ["electron"]),
           bundle(["main/robotSim/robotSimProcess.ts"], true, [
             "child_process",

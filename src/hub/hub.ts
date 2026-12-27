@@ -789,6 +789,23 @@ async function handleMainMessage(message: NamedMessage) {
       UPDATE_BUTTON.hidden = !message.data;
       break;
 
+    case "app-updated":
+      {
+        const notice = document.createElement("div");
+        notice.className = "app-updated-notice";
+        notice.setAttribute("role", "status");
+        notice.innerText = "SolversScope was updated to version " + message.data + ".";
+        notice.addEventListener("click", () => notice.remove());
+        // Not under the opening animation, where nobody would see it
+        const waiting = setInterval(() => {
+          if (document.getElementById("boot-screen") !== null) return;
+          clearInterval(waiting);
+          document.body.appendChild(notice);
+          setTimeout(() => notice.remove(), 8000);
+        }, 200);
+      }
+      break;
+
     case "show-feedback-button":
       document.documentElement.style.setProperty("--show-feedback-button", message.data ? "1" : "0");
       FEEDBACK_BUTTON.hidden = !message.data;

@@ -2,7 +2,7 @@
 
 SolversScope is a volunteer-run project that is owned and published by FTC Team 23511 Seattle Solvers.
 
-_This policy was last modified on December 26th, 2026._
+_This policy was last modified on December 27th, 2026._
 
 ## Information We Collect
 
@@ -14,9 +14,13 @@ Users of SolversScope may be asked to complete optional online feedback surveys.
 
 To count how many people use SolversScope, the first time an installed copy opens it sends the team's own [Supabase](https://supabase.com/privacy) project one message: a random ID made on your computer, your operating system (Mac, Windows or Linux) and the SolversScope version. Nothing else is sent: no name, no files, no log data. Once it is received, it is never sent again from that computer. If you are offline, it is sent the next time SolversScope opens while you are online.
 
+## Automatic Updates
+
+Installed copies of SolversScope update themselves. When it opens, and every hour while it is open, SolversScope asks GitHub for the newest version and downloads it if yours is older. This can't be turned off. SolversScope sends no ID, name, file or log data with these requests, but, as with any download, GitHub can see your IP address and is covered by its [privacy policy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). SolversScope only runs updates that Seattle Solvers signed. Without internet, it keeps working with the version you have.
+
 ## Drive Competition Multiplayer and Leaderboard
 
-Apart from the user count, SolversScope runs offline by default. Two optional Drive Competition features connect to the team's own [Supabase](https://supabase.com/privacy) projects (the addresses are built into the app; there is no setting to change them). Neither sends log files.
+Apart from the user count and automatic updates, SolversScope runs offline by default. Two optional Drive Competition features connect to the team's own [Supabase](https://supabase.com/privacy) projects (the addresses are built into the app; there is no setting to change them). Neither sends log files.
 
 **Multiplayer and the "online" count.** While you are connected, SolversScope sends a random install ID and your simulated robot's position, controls, drivetrain settings and robot model name to the other players in your lobby. Other players see you only as RED or BLUE. Turn off "Count me as online" to stop appearing in the online count when you're not playing.
 
@@ -32,7 +36,7 @@ The SolversScope repository and documentation site are hosted by GitHub, which p
 
 The search feature of the online SolversScope documentation uses Algolia, which publishes a [privacy policy](https://www.algolia.com/policies/privacy/) that applies when interacting with this service.
 
-SolversScope does not check for updates. The first time you open a video file it may offer to download the FFmpeg video tool from GitHub, which is covered by the GitHub privacy policy.
+The first time you open a video file it may offer to download the FFmpeg video tool from GitHub, which is covered by the GitHub privacy policy.
 
 Some SolversScope features integrate with [The Blue Alliance](https://www.thebluealliance.com/privacy) to provide additional functionality (as indicated by the text "Powered by The Blue Alliance"). These interactions are covered by The Blue Alliance's [privacy policy](https://www.thebluealliance.com/privacy).
 

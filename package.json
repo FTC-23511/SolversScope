@@ -9,7 +9,7 @@
     "url": "https://seattlesolvers.com"
   },
   "license": "BSD-3-Clause",
-  "main": "bundles/main.js",
+  "main": "bundles/launcher.js",
   "scripts": {
     "start": "electron bundles/main.js",
     "compile": "rolldown -c",
@@ -27,6 +27,10 @@
     "test:ask-sandbox": "rolldown test/ask/askSandbox.ts --file bundles/test-ask-sandbox.mjs --format esm --platform node --log-level warn && node bundles/test-ask-sandbox.mjs",
     "test:ask-model": "rolldown test/ask/askModel.ts --file bundles/test-ask-model.mjs --format esm --platform node --log-level warn && node bundles/test-ask-model.mjs",
     "test:ask-general": "rolldown test/ask/askGeneral.ts --file bundles/test-ask-general.mjs --format esm --platform node --log-level warn && node bundles/test-ask-general.mjs",
+    "test:update": "rolldown test/update/updateTests.ts --file bundles/test-update.mjs --format esm --platform node --log-level warn && node bundles/test-update.mjs",
+    "update:base": "node tools/update/base.cjs",
+    "update:pack": "npm run compile && node tools/update/packUpdate.mjs",
+    "update:publish": "node tools/update/publishUpdate.mjs",
     "test:cad": "rolldown test/robotsim/cadParts.test.ts --file bundles/test-cad.mjs --format esm --platform node --log-level warn && node bundles/test-cad.mjs",
     "build": "npm run compile && npm run wasm:compile && npm run docs:build-embed && electron-builder build",
     "build-linux": "npm run compile && npm run wasm:compile && npm run docs:build-embed && electron-builder build -c.electronVersion=37.10.3",

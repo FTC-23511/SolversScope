@@ -11,6 +11,7 @@ import fs from "fs";
 import path from "path";
 import type { FromSim, ToSim } from "../../shared/physics/robotsim/messages";
 import { splitRobotCad } from "./cadParts";
+import { IS_UPDATED } from "./ElectronConstants";
 import { findDefaultRunsFolder } from "./runsFolder";
 import { findRobotRepo } from "./simAutos";
 
@@ -30,9 +31,11 @@ const running: { [windowId: number]: UtilityProcess } = {};
 function ensure(window: BrowserWindow, send: Send): UtilityProcess {
   const existing = running[window.id];
   if (existing !== undefined) return existing;
-  const runtime = app.isPackaged
-    ? path.join(process.resourcesPath, "simRuntime")
-    : path.join(__dirname, "..", "simRuntime");
+  // Updates carry their own copy (Java can't read the one in the installer's archive, so that is beside it)
+  const runtime =
+    app.isPackaged && !IS_UPDATED
+      ? path.join(process.resourcesPath, "simRuntime")
+      : path.join(__dirname, "..", "simRuntime");
   const cache = path.join(app.getPath("userData"), "robotSim", window.id.toString());
   const child = utilityProcess.fork(path.join(__dirname, "robotSimProcess.js"), [runtime, cache], {
     serviceName: "SolversScope Drive Sim"

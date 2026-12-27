@@ -40,6 +40,8 @@ Download them from the [Releases page](https://github.com/FTC-23511/SolversScope
   time, macOS blocks it: double-click it and close the warning, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
 - **Windows:** download `SolversScope-Windows.exe` and both `SolversScope-Windows-model` files into one folder, then run the `.exe`. If SmartScreen warns, click **More info**, then **Run anyway**.
 
+After that, SolversScope updates itself: new versions download in the background and start the next time you open it.
+
 **To change the code, run from source instead.** Do this once per computer, one command at a time. It also needs
 **Node.js** and **Git** from the table above.
 

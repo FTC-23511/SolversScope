@@ -36,6 +36,10 @@ and then **exactly what to click**.
   double-click it and close the warning, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
 - **Windows:** download `SolversScope-Windows.exe` and both `SolversScope-Windows-model` files into the same folder, then run the `.exe`. If SmartScreen warns, click **More info**, then **Run anyway**.
 
+**Updates install by themselves.** SolversScope downloads new versions in the background and uses them the next time you open it.
+You'll see "SolversScope was updated to version …". To look right away, choose **Check for Updates…** in the menu. If a button for a new version appears at the top
+of the window, that one needs a new installer: press it to open the download page.
+
 **To change the code, run from source** (once per computer):
 
 1. Install **Node.js** (the LTS version from nodejs.org) and **Git**.

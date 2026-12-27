@@ -20,6 +20,7 @@ import {
   nativeImage,
   nativeTheme,
   powerMonitor,
+  session,
   shell,
   TitleBarOverlay,
   TouchBar,
@@ -32,6 +33,7 @@ import os from "os";
 import path from "path";
 import { Client, FileEntry, Stats } from "ssh2";
 import { Readable, Writable } from "stream";
+import { pathToFileURL } from "url";
 import ButtonRect from "../../shared/ButtonRect";
 import { ensureThemeContrast } from "../../shared/Colors";
 import ExportOptions from "../../shared/ExportOptions";
@@ -60,6 +62,8 @@ import {
   DOWNLOAD_SYSTEMCORE_USERNAME,
   HUB_DEFAULT_HEIGHT,
   HUB_DEFAULT_WIDTH,
+  INSTALLED_FILES,
+  IS_UPDATED,
   PREFS_FILENAME,
   RECENT_UNITS_FILENAME,
   RLOG_CONNECT_TIMEOUT_MS,
@@ -72,7 +76,6 @@ import {
   WINDOW_ICON
 } from "./ElectronConstants";
 import StateTracker, { ApplicationState, SatelliteWindowState, WindowState } from "./StateTracker";
-import UpdateChecker from "./UpdateChecker";
 import { VideoProcessor } from "./VideoProcessor";
 import { getAssetDownloadStatus, startAssetDownloadLoop } from "./assetDownloader";
 import { createAssetFolders, getUserAssetsPath, loadAssets } from "./assetLoader";
@@ -104,6 +107,7 @@ import {
   SimAutoPick,
   SimAutosList
 } from "./simAutos";
+import Updater from "./update/Updater";
 
 // Dynamically load lzma-native to handle platforms without prebuilt binaries
 let lzma: typeof import("lzma-native") | null = null;
@@ -124,7 +128,9 @@ let ctreLicensePrompt: Promise<void> | null = null;
 let menuTemplate: (Electron.MenuItemConstructorOptions | Electron.MenuItem)[] | null = null;
 
 let stateTracker = new StateTracker();
-let updateChecker = new UpdateChecker();
+let updater = new Updater(() => {
+  hubWindows.forEach((window) => sendMessage(window, "show-update-button", true));
+});
 let firstOpenPath: string | null = null; // Cache path to open immediately
 
 let solversScopeAssets: SolversScopeAssets = {
@@ -252,6 +258,8 @@ async function handleHubMessage(window: BrowserWindow, message: NamedMessage) {
   switch (message.name) {
     case "show":
       window.show();
+      const updatedTo = updater.windowOpened();
+      if (updatedTo !== null) sendMessage(window, "app-updated", updatedTo);
       break;
 
     case "cin-response":
@@ -314,7 +322,7 @@ async function handleHubMessage(window: BrowserWindow, message: NamedMessage) {
       break;
 
     case "prompt-update":
-      updateChecker.showPrompt();
+      updater.showStatus();
       break;
 
     case "historical-start-raw":
@@ -2326,7 +2334,7 @@ function setupMenu() {
               {
                 label: "Check for Updates...",
                 click() {
-                  checkForUpdate(true);
+                  updater.showStatus();
                 }
               }
             ]
@@ -2692,7 +2700,9 @@ function setupMenu() {
                   }
 
                   // Check version compatibility
-                  if (app.isPackaged && data.version !== APP_VERSION) {
+                  // (small updates install by themselves, so only a different major or minor version is worth a warning)
+                  const release = (version: unknown) => String(version).split(".").slice(0, 2).join(".");
+                  if (app.isPackaged && release(data.version) !== release(APP_VERSION)) {
                     let result = dialog.showMessageBoxSync({
                       type: "warning",
                       title: "Warning",
@@ -3012,7 +3022,7 @@ function openGuide(section?: string) {
 /** Creates the "About SolversScope" window. */
 function createAboutWindow() {
   let detailLines: string[] = [];
-  detailLines.push("Version: " + (app.isPackaged ? app.getVersion() : "Development"));
+  detailLines.push("Version: " + (app.isPackaged ? APP_VERSION : "Development"));
   detailLines.push("Distribution: " + (DISTRIBUTION === Distribution.WPILib ? "WPILib" : "Seattle Solvers"));
   detailLines.push("Platform: " + process.platform + "-" + process.arch);
   detailLines.push("Build Date: " + BUILD_DATE);
@@ -3120,7 +3130,7 @@ function createHubWindow(state?: WindowState, layoutOverride?: any) {
         items: [
           new TouchBar.TouchBarOtherItemsProxy(),
           new TouchBar.TouchBarPopover({
-            icon: nativeImage.createFromPath(path.join(__dirname, "../icons/touch-bar-plus.png")),
+            icon: nativeImage.createFromPath(path.join(INSTALLED_FILES, "icons/touch-bar-plus.png")),
             showCloseButton: true,
             items: new TouchBar({
               items: [
@@ -3190,7 +3200,7 @@ function createHubWindow(state?: WindowState, layoutOverride?: any) {
       platformArch: app.runningUnderARM64Translation ? "arm64" : process.arch, // Arch of OS, not this binary
       appVersion: APP_VERSION
     });
-    sendMessage(window, "show-update-button", updateChecker.getShouldPrompt());
+    sendMessage(window, "show-update-button", updater.needsInstaller());
     sendMessage(window, "show-feedback-button", isBeta());
     sendMessage(window, "show-when-ready");
     sendAllPreferences();
@@ -4074,17 +4084,6 @@ function openFilesSmart(files: string[], sourceWindow: BrowserWindow | null) {
 
 // APPLICATION EVENTS
 
-function checkForUpdate(alwaysPrompt: boolean) {
-  updateChecker.check().then(() => {
-    hubWindows.forEach((window) => {
-      sendMessage(window, "show-update-button", updateChecker.getShouldPrompt());
-    });
-    if (alwaysPrompt) {
-      updateChecker.showPrompt();
-    }
-  });
-}
-
 // "unsafe-eval" is required in the hub for protobufjs
 process.env["ELECTRON_DISABLE_SECURITY_WARNINGS"] = "true";
 
@@ -4101,6 +4100,18 @@ if (process.platform === "linux") {
 }
 
 app.whenReady().then(async () => {
+  if (IS_UPDATED) {
+    // Updates don't carry the documentation pages: show the installer's
+    const installedDocs = pathToFileURL(path.join(INSTALLED_FILES, "docs")).href;
+    const updatedDocs = pathToFileURL(path.join(__dirname, "..", "docs")).href;
+    session.defaultSession.webRequest.onBeforeRequest({ urls: ["file://*/*"] }, (details, callback) => {
+      callback(
+        details.url.startsWith(updatedDocs + "/")
+          ? { redirectURL: installedDocs + details.url.slice(updatedDocs.length) }
+          : {}
+      );
+    });
+  }
   CinematicMain.configure({
     getHubWindow: () => hubWindows.find((w) => !w.isDestroyed()) ?? null,
     sendToHub: (window, name, data) => sendMessage(window, name, data),
@@ -4197,12 +4208,19 @@ app.whenReady().then(async () => {
 
   // Create new window if activated while none exist
   app.on("activate", () => {
-    if (BrowserWindow.getAllWindows().length === 0) createHubWindow();
+    if (BrowserWindow.getAllWindows().length > 0) return;
+    if (updater.isReady()) {
+      // Nothing is open, so this is the moment to switch to the downloaded update
+      app.relaunch();
+      app.quit();
+    } else {
+      createHubWindow();
+    }
   });
 
-  // Check for update and show button on hub windows (but don't prompt)
+  // Download updates in the background (they start the next time the app opens)
   if (DISTRIBUTION === Distribution.Solvers) {
-    checkForUpdate(false);
+    updater.start();
   }
 });
 

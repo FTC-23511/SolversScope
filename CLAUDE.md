@@ -38,6 +38,11 @@ npx electron-builder build --win nsis --x64
 # (tools/checkInstalledApp.mjs: every tab opens, Ask answers); publish only if it passes. With no version in the names, the README's
 # releases/latest/download/<name> links keep working for every later release. Files over 100 MB can't be committed, so never put installers in git.
 
+# Send a code update to every installed app (no new installer): raise "version" in package.json, then
+npm run update:pack          # compiles, signs, writes dist/update/ (stops if the change needs new installers: npm run update:base)
+npm run update:publish       # uploads to the "updates" pre-release. Reaches everyone, can't be undone: only when the user asks
+npm run test:update          # signing, unpacking and going-back rules
+
 # Count installer downloads (reads GitHub Releases' per-asset download_count; run on a dev machine, not in the app).
 # It also prints the all-time totals saved in Supabase server 0 by supabase/downloads.sql (pg_cron fetches GitHub hourly
 # and keeps each asset id's count, so replacing an installer, which resets GitHub's count, doesn't lose downloads).
@@ -49,6 +54,7 @@ npm run downloads            # or: npm run downloads -- owner/repo   (GITHUB_TOK
 ## 📁 Repository Structure & Key Architecture
 
 - **`src/main/electron/main.ts`**: Electron main process entry point, window management (`SolversScope`), native menus, and file dialogs.
+- **`src/main/electron/update/`**: automatic code updates (`launcher.ts` is the installed app's entry point), see **Automatic updates** below.
 - **`src/main/electron/assetLoader.ts`**: Assets loading manager (loads 3D fields, robot CAD models, joysticks from bundled assets and user asset folders).
 - **`src/hub/hub.ts`**: Hub UI controller for tabs, sidebar, timeline playback, and state tracking.
 - **`src/shared/renderers/Field3dRendererImpl.ts`**: Three.js 3D Field visualizer with PBR materials, soft shadow maps, orbit camera controls, and robot/game piece managers.
@@ -72,9 +78,19 @@ npm run downloads            # or: npm run downloads -- owner/repo   (GITHUB_TOK
 ## ⚙️ Key Conventions & Coding Standards
 
 1. **Standalone & Offline Privacy**:
-   - SolversScope runs in standalone offline mode. Third-party telemetry, GitHub update polling, and external tracking calls are disabled. All robot data (NT4, Phoenix, RLOG, FTC Dashboard) runs locally.
+   - SolversScope runs in standalone offline mode. Third-party telemetry and external tracking calls are disabled. All robot data (NT4, Phoenix, RLOG, FTC Dashboard) runs locally.
      CTRE's `.hoot` converters (owlet) come only from the build (`npm run download-owlet`); the app copies them (`owletStorage.ts`) and never checks for newer ones: don't add that back.
    - User count: an installed (packaged) app sends one message on its first launch (`src/main/electron/installCount.ts`): a random id, mac/windows/linux and the version, to `dl_register_install` on server 0 (`supabase/downloads.sql`). Marked done in `<userData>/install.json`; retried next launch if offline; `npm start` never sends. That is the "users" number `npm run downloads` prints. Nothing more may be added to it (it is in PRIVACY.md).
+   - **Automatic updates** (`src/main/electron/update/`; mandatory, the user's choice: no setting and no question, only the "was updated" notice in `hub.ts`).
+     `launcher.ts` is package.json's `main`: it runs `<userData>/updates/<version>/bundles/main.js` if that is newer than the installer, signed and intact, otherwise the
+     installer's code (`npm start` skips it). `Updater.ts` checks GitHub's `updates` pre-release at launch and hourly and downloads for the next launch; `updatePackage.ts` has the format,
+     Ed25519 check (every file is hashed at every launch) and going back (two starts without a window, or a crash while loading). Rules:
+     - An update carries only `bundles/`, `www/`, `simRuntime/`. In main-process code use `INSTALLED_FILES` (ElectronConstants) for anything else, never `__dirname`: it breaks only in updated apps.
+     - `APP_VERSION` is the running code's version; `app.getVersion()` is the installer's (the tabs file is named after it on purpose, so updates keep the tabs).
+     - `base.json` numbers what updates can't carry (Electron, node_modules, models, launcher, Ask's process and engine). `update:base` raises it, the installer build and `update:pack` check it.
+     - `askProcess.js` / `askSeal.js` always come from the installer, so an update can't weaken Ask's seal. Ask itself still contacts nothing.
+     - The launcher can't be updated: keep it tiny. The private key is `~/.config/solversscope/update-key.pem`: never commit, print or replace it (the public half is built into every installer).
+     - `updates` must stay a pre-release, or the README's `releases/latest` links break.
    - The one exception is Drive Competition multiplayer (`src/hub/multiplayer/`): Supabase Realtime, only ever the team's two projects in the team account (`SUPABASE_SERVERS` in `src/shared/supabaseServers.ts`, publishable keys: `hottufjhotvydzzfhqdg` = server 0, which also carries the online count + lobby list, and `zaspwoqqecwajlgisqgb` = server 1). Each project has its own message limit, so each new field goes on the reachable server with the fewest fields (`pickServer`, `srv` in the lobby ad); a server whose lobby can't be opened is skipped for 5 min (`markServerBad`, e.g. a paused free project). Add a project to `SUPABASE_SERVERS` for more room (free plan: 2 projects per account; don't use extra accounts). There is no URL/key setting (old saved overrides are deleted on start); don't add one. Multiplayer only needs Realtime public access on (no tables). The leaderboard is the one database use: server 0 has the tables + functions in `supabase/leaderboard.sql` (run it in that project's SQL editor; RLS on with no policies, the app only calls the `lb_*` SECURITY DEFINER functions). The user/download counter (`supabase/downloads.sql`, same project) is the other: the app calls only `dl_register_install` (once per computer, see the user count note above), the database fetches GitHub's raw download counts itself, and `npm run downloads` reads `dl_totals()`. Never send log data over it.
    - **Leaderboard tab** (`TabType.Leaderboard`, Alt+R, `LeaderboardController` builds everything in `renderer19`; renderer is a no-op): account = username only, tied to this computer by a random id + secret in localStorage (`src/hub/leaderboard/Leaderboard.ts`; no name = "Unknown user"; names unique by exact match on the server). `MultiplayerSession.watchMatchEnd` reports a match only if your robot was on the field in pregame and the match reached "post"; `computeMatchResult` (`src/shared/physics/MatchStats.ts`) gives outcome + points contributed (own park + HIVE points by hit share + even GARDEN share). Solo and multiplayer boards are separate: `MatchResult.mode` is "multi" if another person was on the field during the match, else "solo"; the server keeps one `lb_stats` row per player per mode and `lb_top` / `lb_me` take `p_mode` (the tab's Solo / Multiplayer toggle). Results queue in localStorage and upload via `lb_submit` (dedupe key, value checks, 45/hour cap). Add a stat in both `STATS` (Leaderboard.ts) and `lb_stat_value` / `lb_me` (SQL).
 

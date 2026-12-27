@@ -32,7 +32,7 @@ You do not need a robot. Open a log file, or drive in Drive Competition.
 
 The installer includes the Seattle Solvers robot CAD. To use a different robot, choose **File → Import Robot CAD…** (see [`setup.md`](setup.md), part 3).
 
-All downloads, with release notes, are on the [Releases page](https://github.com/FTC-23511/SolversScope/releases). SolversScope does not check for updates by itself: download the newest installer from there. For **Linux**, Vihaan ported SolversScope: get [the v1.1.0 AppImage](https://github.com/FTC-23511/SolversScope/releases/download/v1.1.0/SolversScope-Linux.AppImage) (it is older than the current Mac and Windows installers).
+All downloads, with release notes, are on the [Releases page](https://github.com/FTC-23511/SolversScope/releases). After you install it, SolversScope [updates itself](#automatic-updates). For **Linux**, Vihaan ported SolversScope: get [the v1.1.0 AppImage](https://github.com/FTC-23511/SolversScope/releases/download/v1.1.0/SolversScope-Linux.AppImage) (it is older than the current Mac and Windows installers).
 
 Needs more than the install:
 - **Drive Competition multiplayer and the leaderboard:** an internet connection.
@@ -82,6 +82,35 @@ pieces (`hdiutil segment -segmentSize 1900m -o SolversScope-Mac <the dmg>`) and 
 
 Before publishing, upload the files to a draft release and run the **Installer check** action with the release's id. It installs
 SolversScope on a Windows machine, opens every tab and asks Ask a question.
+
+### Automatic updates
+
+Installed copies (Mac and Windows) update their own code. SolversScope looks for a newer version when it opens and every
+hour, downloads it in the background (a few MB), and runs it the next time it opens. Users can't turn this off; all they
+see is "SolversScope was updated to version …". If a version can't start on a computer, that computer goes back to the last one
+that worked. The first version with this is the one after 1.2.3, so everyone on 1.2.3 or older has to install once more by hand.
+
+To send an update to everyone:
+
+1. Raise `version` in `package.json`.
+2. `npm run update:pack` compiles and signs the update into `dist/update/`.
+3. Try it first, then run `npm run update:publish`. It reaches every open app within the hour, and there is no "undo": to
+   fix a bad update, publish a higher version.
+
+An update carries only `bundles/`, `www/` and `simRuntime/`. A new Electron or `node_modules` version, robot or field model, or Ask
+engine or process needs new installers. `update:pack` notices and stops; then run `npm run update:base` and `npm run compile`, and
+build and publish the installers **before** packing and publishing the update. Users of older installers then get a button that
+opens the Releases page. Publish the update after every installer release too, so people who already have SolversScope get it.
+
+Updates go on the `updates` pre-release on GitHub. Don't delete it or mark it as the latest release.
+
+**The signing key** is `~/.config/solversscope/update-key.pem` on the release computer. Apps refuse any update it didn't sign.
+Keep a private backup (a password manager, for example) and never put it in git or share it: whoever has it can run code on every
+user's computer, and if it is lost, nobody can be updated without installing again.
+
+`npm run test:update` checks the signing, unpacking and going-back rules.
+
+---
 
 Installers are written to `dist/`. Do not publish them publicly: they contain FIRST's field CAD.
 

@@ -16,6 +16,7 @@ env:
 jobs:
   check-formatting:
     name: Check Formatting
+    if: github.event.release.tag_name != 'updates'
     runs-on: ubuntu-latest
 
     steps:
@@ -33,6 +34,7 @@ jobs:
 
   build-docs:
     name: Build Docs
+    if: github.event.release.tag_name != 'updates'
     runs-on: ubuntu-latest
 
     steps:
@@ -55,6 +57,7 @@ jobs:
 
   compile-solvers:
     name: Compile for Seattle Solvers
+    if: github.event.release.tag_name != 'updates'
     runs-on: ubuntu-latest
 
     steps:
@@ -85,6 +88,7 @@ jobs:
 
   compile-wpilib:
     name: Compile for WPILib
+    if: github.event.release.tag_name != 'updates'
     runs-on: ubuntu-latest
 
     steps:
@@ -117,6 +121,7 @@ jobs:
 
   compile-lite:
     name: Compile for Lite
+    if: github.event.release.tag_name != 'updates'
     runs-on: ubuntu-latest
 
     steps:
@@ -183,6 +188,7 @@ jobs:
 
   compile-lite-ds:
     name: Compile for Lite (DS)
+    if: github.event.release.tag_name != 'updates'
     runs-on: ubuntu-latest
 
     steps:

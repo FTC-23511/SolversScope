@@ -2401,3 +2401,18 @@ div.ask p.ask-text code.ask-code {
   background-color: var(--ss-surface);
   border: 1px solid var(--ss-border);
 }
+
+/* "SolversScope was updated" message: shown once after an update, goes away by itself */
+.app-updated-notice {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1000;
+  padding: 12px 18px;
+  font-family: var(--ss-font-body);
+  font-size: 14px;
+  color: #0b0a06;
+  background-color: #f2ce00;
+  box-shadow: 0 4px 16px #0006;
+  cursor: default;
+}

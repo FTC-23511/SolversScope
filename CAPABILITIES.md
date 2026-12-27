@@ -101,9 +101,11 @@ SolversScope is the robot log viewer, field visualizer, and simulator built for 
 - **Plain Mode** hides the extra Solvers tabs for a simpler app.
 - Black-and-gold Seattle Solvers theme, plus a light theme option.
 - Installers for Mac (Apple chips) and Windows (64-bit).
+- Updates itself in the background, and goes back by itself if a new version can't start.
 
 ## Privacy
 
-- No tracking and no update checks.
+- No tracking.
 - The only things sent online: one anonymous install count on first launch, and multiplayer/leaderboard data when you choose to use those.
+- It looks on GitHub for new versions and downloads them; nothing about you is sent with that.
 - Log data is never uploaded.

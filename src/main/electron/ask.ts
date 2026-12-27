@@ -18,6 +18,7 @@ import { ASK_MODEL, AskReply, AskRequest, AskState, Passage } from "../../shared
 import type { FromModel, ToModel } from "../ask/askProcess";
 import { cleanModel, copyModel, findPieces, hashFile } from "../ask/modelFile";
 import Wikipedia, { WIKIPEDIA_FILE } from "../ask/wikipedia";
+import { INSTALLED_FILES } from "./ElectronConstants";
 
 type Send = (window: BrowserWindow, name: string, data?: unknown) => boolean;
 
@@ -156,7 +157,8 @@ function ensureProcess(): UtilityProcess {
     const value = process.env[name];
     if (value !== undefined) env[name] = value;
   }
-  let script = path.join(__dirname, "askProcess.js");
+  // Always the installer's copy: updates never carry the code that seals the model in
+  let script = path.join(INSTALLED_FILES, "bundles/askProcess.js");
   let args = [engineFolder(), modelPath()];
   if (process.platform === "win32") {
     // The model runs in a sealed Node outside the app, which this process starts. It can't read inside the app's archive,
@@ -165,7 +167,7 @@ function ensureProcess(): UtilityProcess {
     const sealedScript = path.join(engineFolder(), "askProcess.js");
     if (!app.isPackaged) fs.copyFileSync(script, sealedScript);
     args = [engineFolder(), sealedScript, modelPath()];
-    script = path.join(__dirname, "askSeal.js");
+    script = path.join(INSTALLED_FILES, "bundles/askSeal.js");
     for (const name of ["SystemRoot", "windir", "SystemDrive", "TEMP", "TMP", "LOCALAPPDATA"]) {
       const value = process.env[name];
       if (value !== undefined) env[name] = value;

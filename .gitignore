@@ -129,3 +129,6 @@ xcuserdata
 /www/textures/biobuzz-sign.webp
 
 .emsdk/
+
+# Private keys: the update signing key lives in ~/.config/solversscope, never here
+*.pem

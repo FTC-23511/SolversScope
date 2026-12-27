@@ -76,6 +76,7 @@ SolversScope is the robot log viewer, field visualizer, and simulator built for 
 ## Ask
 
 - Ask questions about the open log, SolversScope, FTC rules, code or anything else.
+- Looks up general facts in an offline Wikipedia (about half of each top article), with no internet.
 - The AI model comes with SolversScope, runs on your computer and never uses the internet.
 - Searches a built-in library: this season's rules in our own words, FTC Docs, SDK samples, Game Manual 0 and more.
 - Keeps things suitable for students: turns down inappropriate questions and removes inappropriate answers. Homework help is fine.

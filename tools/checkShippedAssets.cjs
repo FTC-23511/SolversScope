@@ -35,6 +35,10 @@ exports.default = async function (context) {
       throw new Error("Installer would be missing the Ask model. Put gemma-4-e2b.gguf in askModel/ (see README).");
     }
   }
+  // Ask's offline Wikipedia
+  if (engine !== undefined && !fs.existsSync(path.join(root, "askWikipedia", "wikipedia.db"))) {
+    throw new Error("Installer would be missing askWikipedia/wikipedia.db. Run `npm run ask:wikipedia` (see README).");
+  }
   for (const file of engine ?? []) {
     if (!fs.existsSync(path.join(root, "askEngine", file))) {
       throw new Error("Installer would be missing askEngine/" + file + ". Run `npm run ask:engine` (see setup.md).");

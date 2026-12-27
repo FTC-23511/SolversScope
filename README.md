@@ -71,6 +71,10 @@ npx electron-builder build --win nsis --x64       # Windows installer; on a Mac 
 The Windows installer also needs Microsoft's C++ runtime in `askEngine/win-x64-runtime/` (`msvcp140.dll`, `vcruntime140.dll`,
 `vcruntime140_1.dll` from Visual Studio's `VC\Redist` folder; the **Windows checks** action on GitHub saves them as a download).
 
+Both need Ask's offline Wikipedia, `askWikipedia/wikipedia.db` (not in git: copy it from a teammate, or build it). To build it,
+download the newest `wikipedia_en_top_nopic` file from https://download.kiwix.org/zim/wikipedia/ (about 3 GB) and run
+`npm run ask:wikipedia -- <that file>`. You can delete the download afterwards.
+
 The Mac build also needs the model at `askModel/gemma-4-e2b.gguf` (copy it from SolversScope's data folder). Publish the DMG in
 pieces (`hdiutil segment -segmentSize 1900m -o SolversScope-Mac <the dmg>`) and the model for Windows as
 `split -b 1900m` pieces named `SolversScope-Windows-model.part1` / `.part2`.

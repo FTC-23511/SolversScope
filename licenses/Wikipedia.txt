@@ -1,0 +1,13 @@
+Wikipedia, by the Wikipedia contributors
+https://en.wikipedia.org - text as published by Kiwix in wikipedia_en_top_nopic_2026-12.zim (https://download.kiwix.org/zim/wikipedia/)
+Licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
+
+Used in the Ask tab's offline Wikipedia (askEngine/wikipedia.db in the installed app). Each article keeps its title; its authors are
+listed in the history of the article with that title at https://en.wikipedia.org.
+
+Changes: a selection of articles, turned into plain text and shortened to the introduction and about half of each section. Pictures,
+tables, references and links are left out, and so are articles and paragraphs that are not suitable for school.
+
+The database is shared under the same license, CC BY-SA 4.0. It is a separate work from SolversScope's own code, which keeps its own
+license. The Wikipedia contributors and the Wikimedia Foundation do not endorse SolversScope. Wikipedia is a trademark of the
+Wikimedia Foundation. The text comes with no warranty: articles can contain mistakes.

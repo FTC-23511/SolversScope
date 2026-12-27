@@ -10,6 +10,7 @@
  * Never add one that writes, opens files, or reaches outside the app. Times are as shown on the timeline.
  */
 
+import type { Passage } from "../../shared/ask";
 import Log from "../../shared/log/Log";
 import LoggableType from "../../shared/log/LoggableType";
 import { LibraryIndex, SOURCES } from "./library";
@@ -31,6 +32,8 @@ export interface AskSource {
   guide: string;
   /** Rules, FTC Docs, samples and part numbers, all on this computer. */
   library: LibraryIndex;
+  /** Looks a question up in the offline Wikipedia, when this computer has it. */
+  wikipedia?: (question: string) => Promise<Passage[]>;
   /** Each shot of a simulated run in log time (Auto Check's reading of the log); empty for other logs. */
   shots: () => { time: number; result: "in" | "miss" | "unknown" }[];
 }

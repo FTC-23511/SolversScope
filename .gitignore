@@ -1,6 +1,7 @@
 /node_modules
 /askEngine
 /askModel
+/askWikipedia
 /dist
 /bundles
 /lite/static/bundles

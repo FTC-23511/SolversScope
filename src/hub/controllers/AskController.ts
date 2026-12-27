@@ -10,7 +10,7 @@
  * Builds everything in its renderer element; the tab's renderer is a no-op.
  */
 
-import { ASK_MODEL, AskReply, AskRequest, AskState } from "../../shared/ask";
+import { ASK_MODEL, AskReply, AskRequest, AskState, Passage } from "../../shared/ask";
 import Log from "../../shared/log/Log";
 import { createUUID } from "../../shared/util";
 import AskChat, { AskUpdate, Generate } from "../ask/AskChat";
@@ -34,6 +34,7 @@ export default class AskController implements TabController {
   private static open = new Set<AskController>();
   private static state: AskState | null = null;
   private static pending = new Map<number, Pending>();
+  private static wikipedia = new Map<number, (passages: Passage[]) => void>();
   private static nextId = 1;
   /** Whether the model has answered before, so it is probably still in memory. */
   private static warm = false;
@@ -63,6 +64,11 @@ export default class AskController implements TabController {
     if (message.t === "state") {
       AskController.state = message.state;
       AskController.open.forEach((tab) => tab.renderState());
+      return;
+    }
+    if (message.t === "wikipedia") {
+      AskController.wikipedia.get(message.id)?.(message.passages);
+      AskController.wikipedia.delete(message.id);
       return;
     }
     const pending = AskController.pending.get(message.id);
@@ -276,6 +282,14 @@ export default class AskController implements TabController {
     });
   };
 
+  private searchWikipedia = (question: string): Promise<Passage[]> => {
+    const id = AskController.nextId++;
+    return new Promise((resolve) => {
+      AskController.wikipedia.set(id, resolve);
+      this.send({ t: "wikipedia", id, question });
+    });
+  };
+
   private async submit(text: string) {
     const question = text.trim();
     if (question === "" || this.busy) return;
@@ -301,6 +315,7 @@ export default class AskController implements TabController {
             log,
             guide: await AskController.guide.catch(() => ""),
             library: await AskController.loadLibrary(),
+            wikipedia: this.searchWikipedia,
             shots: () => extractAutoShots().map((s) => ({ time: s.time, result: s.robotSimResult }))
           },
           this.generate
@@ -318,7 +333,7 @@ export default class AskController implements TabController {
         this.showText(
           body,
           result.text,
-          result.lookups.some((l) => !/^search_(ftc|guide)$/.test(l.name))
+          result.lookups.some((l) => !/^search_(ftc|guide|wikipedia)$/.test(l.name))
         );
       this.showLookups(answer, result);
     } catch (error) {
@@ -372,8 +387,10 @@ export default class AskController implements TabController {
     if (update.lookups.length === 0) return;
     // Where a rules answer came from, in plain sight: the model can misread it
     const read = update.lookups
-      .filter((l) => l.name === "search_ftc" && l.ok)
-      .flatMap((l) => [...l.result.matchAll(/^\[([^\]\n]+)\] (.+)$/gm)].map((m) => m[2]));
+      .filter((l) => /^search_(ftc|wikipedia)$/.test(l.name) && l.ok)
+      .flatMap((l) =>
+        [...l.result.matchAll(/^\[([^\]\n]+)\] (.+)$/gm)].map((m) => (m[1] === "Wikipedia" ? "Wikipedia: " : "") + m[2])
+      );
     if (read.length > 0) {
       const sources = el("ul", "ask-sources");
       [...new Set(read)].forEach((title) => sources.append(el("li", "", title)));

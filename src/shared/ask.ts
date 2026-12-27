@@ -20,6 +20,14 @@ export const ASK_MODEL = {
 /** How much text the model can hold at once (tokens). */
 export const ASK_CONTEXT = 8192;
 
+/** A piece of an article from the offline Wikipedia (src/main/ask/wikipedia.ts). */
+export interface Passage {
+  title: string;
+  /** Heading it was under, "" for the introduction. */
+  heading: string;
+  text: string;
+}
+
 export type AskState =
   | { s: "missing"; error?: string; lowMemory: boolean }
   | { s: "checking" }
@@ -36,6 +44,8 @@ export type AskRequest =
   | { t: "remove" }
   | { t: "generate"; id: number; prompt: string; maxTokens: number }
   | { t: "stop"; id: number }
+  /** Look a question up in the offline Wikipedia. */
+  | { t: "wikipedia"; id: number; question: string }
   /** Wipe the chat the model still has in memory. */
   | { t: "forget" };
 
@@ -44,4 +54,6 @@ export type AskReply =
   | { t: "state"; state: AskState }
   | { t: "text"; id: number; text: string }
   | { t: "done"; id: number; text: string; reason: "stop" | "length" | "cancelled" }
-  | { t: "failed"; id: number; error: string };
+  | { t: "failed"; id: number; error: string }
+  /** Empty when nothing fits or this build has no Wikipedia. */
+  | { t: "wikipedia"; id: number; passages: Passage[] };

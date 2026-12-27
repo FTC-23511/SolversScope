@@ -277,6 +277,11 @@ SolversScope watches). Per-computer setup:
     the search, so write them the way a student would ask. `npm run ask:questions -- <engine> <model>` has the model write everyday questions for each of our sections
     (`tools/ask/library/questions.json`, by hash of the text, so only changed ones are redone, about 4 s each); the search matches against them. Order: ask:library, ask:questions, ask:library.
     `test/ask/exam.json` holds questions with answers: tune on "tune" only, keep "final" for the last check. Answers that claim "no rule" get a warning added (`NO_RULE`).
+  - Offline Wikipedia (`src/main/ask/wikipedia.ts`, `askWikipedia/wikipedia.db`, gitignored, 479 MB, required by the build check): the introduction and about half of every section of
+    48,684 top articles, built by `npm run ask:wikipedia -- <wikipedia_en_top_nopic zim from Kiwix> [report]` (`tools/ask/wikipedia/`, about 5 min; the user's limit is 500 MB, give or take 75).
+    SQLite with a full-text index, read by the main process, never by the model's. The app decides when to look (`general.ts`: `isFactQuestion`, `isAboutLog`), after the FTC and log checks.
+    `filterWords.ts` (base64, same rule as the Ask filter) leaves out articles and paragraphs; `SCHOOL` in `buildWikipedia.ts` lists health and history articles that must stay. CC BY-SA 4.0: keep `licenses/Wikipedia.txt`.
+    `npm run test:ask-general -- search` (seconds) or `-- <engine> <model> [final|hard]`: 49 of 60 right with it, 37 without (2026-12-27).
   - Engine files: `npm run ask:engine` fills `askEngine/<os>-<arch>` (gitignored, required by the build check) from hash-pinned npm packages (plus Windows'
     `node.exe` from nodejs.org; Microsoft's C++ runtime DLLs go by hand in `askEngine/win-x64-runtime`, see README), leaving out
     `llama-common` (it has downloaders) and refusing any library with networking code. The structs in `AskEngine.ts` must match that llama.cpp version's `llama.h`.

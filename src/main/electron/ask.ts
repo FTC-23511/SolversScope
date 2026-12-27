@@ -14,9 +14,10 @@ import { app, BrowserWindow, dialog, shell, UtilityProcess, utilityProcess } fro
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { ASK_MODEL, AskReply, AskRequest, AskState } from "../../shared/ask";
+import { ASK_MODEL, AskReply, AskRequest, AskState, Passage } from "../../shared/ask";
 import type { FromModel, ToModel } from "../ask/askProcess";
 import { cleanModel, copyModel, findPieces, hashFile } from "../ask/modelFile";
+import Wikipedia, { WIKIPEDIA_FILE } from "../ask/wikipedia";
 
 type Send = (window: BrowserWindow, name: string, data?: unknown) => boolean;
 
@@ -45,6 +46,20 @@ const engineFolder = () =>
         "../askEngine",
         (process.platform === "darwin" ? "mac" : process.platform === "win32" ? "win" : "linux") + "-" + process.arch
       );
+
+/** Opened at the first question that needs it; null when this build doesn't have it. */
+let wikipedia: Wikipedia | null | undefined;
+function openWikipedia(): Wikipedia | null {
+  if (wikipedia === undefined) {
+    const file = path.join(app.isPackaged ? engineFolder() : path.join(__dirname, "../askWikipedia"), WIKIPEDIA_FILE);
+    try {
+      wikipedia = fs.existsSync(file) ? new Wikipedia(file) : null;
+    } catch {
+      wikipedia = null;
+    }
+  }
+  return wikipedia;
+}
 
 function sizeOf(file: string): number {
   try {
@@ -282,6 +297,16 @@ export async function handleAsk(window: BrowserWindow, message: AskRequest, send
         prompt: message.prompt,
         maxTokens: message.maxTokens
       } as ToModel);
+      return;
+    }
+    case "wikipedia": {
+      let passages: Passage[] = [];
+      try {
+        passages = openWikipedia()?.search(message.question) ?? [];
+      } catch {
+        // The model can still answer without it
+      }
+      reply(window.id, { t: "wikipedia", id: message.id, passages });
       return;
     }
     case "forget":

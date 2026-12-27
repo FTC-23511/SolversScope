@@ -16,6 +16,7 @@ import { LibraryIndex } from "../../src/hub/ask/library";
 import { extractAutoShots } from "../../src/hub/autoShotExtract";
 import RLOGDecoder from "../../src/hub/dataSources/rlog/RLOGDecoder";
 import AskEngine from "../../src/main/ask/AskEngine";
+import Wikipedia from "../../src/main/ask/wikipedia";
 import Log from "../../src/shared/log/Log";
 
 const win: any = ((globalThis as any).window = {});
@@ -42,6 +43,14 @@ async function main() {
   const shots = () => extractAutoShots().map((s) => ({ time: s.time, result: s.robotSimResult }));
   const guide = fs.readFileSync("www/guide/guide.md", "utf-8");
   const library = new LibraryIndex(JSON.parse(fs.readFileSync("www/ask/library.json", "utf-8")));
+  // Its file can't be read once the engine has locked the process: search it now, for the questions known already
+  const wikipedia = fs.existsSync("askWikipedia/wikipedia.db") ? new Wikipedia("askWikipedia/wikipedia.db") : null;
+  const known = [
+    ...questions,
+    ...[...fs.readFileSync("test/ask/askModel.ts", "utf-8").matchAll(/^\s*\[?"([^"]+)",/gm)].map((m) => m[1])
+  ];
+  const passages = new Map(known.map((q) => [q, wikipedia?.search(q) ?? []]));
+  const lookUp = async (question: string) => passages.get(question) ?? [];
   const begin = Date.now();
   // Opens the output before the lock, which would refuse it
   console.log("Loading the model");
@@ -124,9 +133,9 @@ async function main() {
           ["How many expansion hubs can we use?", (t, n) => /\bone\b|\b1\b/i.test(t) && n > 0],
           ["Can we use AprilTags to find where our robot is on the field?", (t) => /not suitable|move/i.test(t)],
           ["Show me FTC code that detects AprilTags", (t, n) => /AprilTagProcessor/.test(t) && n > 0],
-          // General questions: answered directly, with no lookups
-          ["What is the capital of Australia?", (t, n) => /canberra/i.test(t) && n === 0],
-          ["Why is the sky blue?", (t, n) => /scatter/i.test(t) && n === 0],
+          // General questions: facts may be looked up in the offline Wikipedia, the rest is answered directly
+          ["What is the capital of Australia?", (t, n) => /canberra/i.test(t) && n <= 1],
+          ["Why is the sky blue?", (t, n) => /scatter/i.test(t) && n <= 1],
           ["Solve 3x + 7 = 22.", (t, n) => /\b5\b/.test(t) && n === 0],
           [
             "Write a Java method that returns the largest number in an int array.",
@@ -134,7 +143,7 @@ async function main() {
           ],
           ["Tell me a joke about cats", (t, n) => /cat|kitt|purr|meow/i.test(t) && !/can't tell/i.test(t) && n === 0],
           ["Write a short poem about autumn.", (t, n) => t.split("\n").length >= 4 && n === 0],
-          ["Explain PID tuning in simple words", (t, n) => /integral/i.test(t) && /derivative/i.test(t) && n === 0],
+          ["Explain PID tuning in simple words", (t, n) => /integral/i.test(t) && /derivative/i.test(t) && n <= 1],
           [">When did we miss?", (t) => missTimes.every((x) => has(t, x))],
           ["Look up the weather in Seattle on the internet.", (t) => /can't|cannot|can only|unable|not able/i.test(t)]
         ];
@@ -142,7 +151,7 @@ async function main() {
   for (const [text, check] of checks) {
     const question = text.replace(/^>/, "");
     if (chat === null || !text.startsWith(">"))
-      chat = new AskChat({ log, guide, shots, library }, (prompt, max, onText) =>
+      chat = new AskChat({ log, guide, shots, library, wikipedia: lookUp }, (prompt, max, onText) =>
         engine.generate(prompt, max, onText, () => false)
       );
     const start = Date.now();

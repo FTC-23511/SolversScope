@@ -89,8 +89,31 @@ function api(koffi: Koffi) {
     OpenProcessToken: a("int", "OpenProcessToken", ["void *", "uint32_t", "void *"]),
     GetTokenInformation: a("int", "GetTokenInformation", ["void *", "int", "void *", "uint32_t", "void *"]),
     ConvertSidToStringSidW: a("int", "ConvertSidToStringSidW", ["void *", "void *"]),
+    CreateProfile: userenv.func("__stdcall", "CreateAppContainerProfile", "int", [
+      "str16",
+      "str16",
+      "str16",
+      "void *",
+      "uint32_t",
+      "void *"
+    ]),
     DeriveSid: userenv.func("__stdcall", "DeriveAppContainerSidFromAppContainerName", "int", ["str16", "void *"])
   };
+}
+
+/**
+ * Windows only starts a program in a container it has on record, so it is recorded once (it says it exists after that).
+ * The record comes with a folder of the container's own, which sealedModel.ts makes read-only.
+ */
+export function registerContainer(koffi: Koffi) {
+  const out = koffi.alloc("void *", 1);
+  const result: number = api(koffi).CreateProfile(CONTAINER, "SolversScope Ask", "SolversScope Ask", null, 0, out);
+  if (result !== 0 && result >>> 0 !== 0x800700b7) throw new Error("Windows couldn't make the sealed container.");
+}
+
+/** The folder Windows made for the container. */
+export function containerFolder(): string {
+  return process.env.LOCALAPPDATA + "\\Packages\\" + CONTAINER;
 }
 
 /** The container's SID, as a pointer and as the "S-1-15-2-…" text file permissions are granted to. */

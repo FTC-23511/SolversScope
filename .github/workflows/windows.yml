@@ -104,4 +104,12 @@ jobs:
       - name: Build and drive it
         shell: bash
         run: |
+          export SIM_CACHE="$GITHUB_WORKSPACE/../simcache" V=1
           npm run test:robotsim -- "$GITHUB_WORKSPACE/../robot" BasicOmniOpMode_Linear
+      - name: What the Drive Sim loaded
+        if: failure()
+        shell: bash
+        run: |
+          cat ../simcache/run.args | grep -vE "^JAR " || true
+          find ../robot/TeamCode/build -name "*.class" | grep -v '/R' | head -20
+          head -30 ../robot/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/BasicOmniOpMode_Linear.java

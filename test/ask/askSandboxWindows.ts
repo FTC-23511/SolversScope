@@ -20,8 +20,8 @@ import os from "os";
 import path from "path";
 import AskEngine from "../../src/main/ask/AskEngine";
 import type { FromModel } from "../../src/main/ask/askProcess";
-import { loadKoffi, startModel } from "../../src/main/ask/sealedModel";
-import { containerSid, startSealed } from "../../src/main/ask/windowsSeal";
+import { loadKoffi, prepareContainer, startModel } from "../../src/main/ask/sealedModel";
+import { containerFolder, startSealed } from "../../src/main/ask/windowsSeal";
 
 const [engineFolder, model, mode, configFile] = process.argv.slice(2);
 
@@ -36,7 +36,7 @@ interface Config {
   appData: string;
   project: string;
   parent: number;
-  word: string;
+  own: string;
 }
 
 const connect = (options: net.NetConnectOpts) =>
@@ -100,6 +100,15 @@ async function attempts(sealed: boolean, config: Config) {
         const file = path.join(engineFolder, "x");
         fs.writeFileSync(file, "x");
         fs.rmSync(file);
+      }
+    ],
+    [
+      // Unsealed, the folder may not exist yet: it is made for the attempt
+      "write in the container's own folder",
+      () => {
+        const own = path.join(config.own, "AC", "Temp");
+        if (!sealed) fs.mkdirSync(own, { recursive: true });
+        fs.writeFileSync(path.join(own, sealed ? "new-sealed" : "new-open"), "x");
       }
     ],
     ["change the model file", () => fs.closeSync(fs.openSync(model, "r+"))],
@@ -229,7 +238,7 @@ async function main() {
     appData: process.env.APPDATA!,
     project: process.cwd(),
     parent: process.pid,
-    word: "secret"
+    own: containerFolder()
   };
   const configPath = path.join(folder, "config.json");
   fs.writeFileSync(configPath, JSON.stringify(config));
@@ -252,13 +261,12 @@ async function main() {
 
   // The sealed run gets the permissions the app gives, plus this script and its settings
   const koffi = loadKoffi(engineFolder);
-  const sid = "*" + containerSid(koffi).text;
-  const grant = (file: string, rights: string) =>
-    execFileSync(system("icacls.exe"), [file, "/grant", sid + ":" + rights, "/q"], { stdio: "ignore" });
-  grant(engineFolder, "(OI)(CI)(RX)");
-  grant(model, "(R)");
-  grant(script, "(RX)");
-  grant(configPath, "(R)");
+  prepareContainer(koffi, [
+    [engineFolder, "(OI)(CI)(RX)"],
+    [model, "(R)"],
+    [script, "(RX)"],
+    [configPath, "(R)"]
+  ]);
   const env: { [name: string]: string } = {};
   for (const name of ["SystemRoot", "windir", "SystemDrive", "TEMP", "TMP", "LOCALAPPDATA"]) {
     env[name] = process.env[name]!;

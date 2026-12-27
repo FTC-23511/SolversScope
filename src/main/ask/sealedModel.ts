@@ -12,7 +12,7 @@
 import { execFileSync } from "child_process";
 import path from "path";
 import type { FromModel, ToModel } from "./askProcess";
-import { Sealed, containerSid, startSealed } from "./windowsSeal";
+import { Sealed, containerFolder, containerSid, registerContainer, startSealed } from "./windowsSeal";
 
 /** Marks a line of output as a message (anything else the engine prints is ignored). */
 export const MESSAGE = "\u0001";
@@ -28,16 +28,22 @@ export function loadKoffi(engineFolder: string): any {
   return holder.exports;
 }
 
-/** Lets the sealed process read these, and nothing else of the user's. */
-function grant(sid: string, paths: [string, string][]) {
-  const icacls = path.join(process.env.SystemRoot ?? "C:\\Windows", "System32", "icacls.exe");
-  for (const [file, rights] of paths) {
-    try {
-      execFileSync(icacls, [file, "/grant", "*" + sid + ":" + rights, "/q"], { windowsHide: true, stdio: "ignore" });
-    } catch {
-      // Under Program Files every container can read already; anywhere else the model's process fails to start
-    }
+function icacls(file: string, how: "/grant" | "/deny", who: string) {
+  const program = path.join(process.env.SystemRoot ?? "C:\\Windows", "System32", "icacls.exe");
+  try {
+    execFileSync(program, [file, how, who, "/q"], { windowsHide: true, stdio: "ignore" });
+  } catch {
+    // Under Program Files every container can read already; anywhere else the model's process fails to start
   }
+}
+
+/** Records the container, lets it read these (and nothing else of the user's), and lets it write nothing. */
+export function prepareContainer(koffi: any, readable: [string, string][]): void {
+  registerContainer(koffi);
+  const who = "*" + containerSid(koffi).text;
+  for (const [file, rights] of readable) icacls(file, "/grant", who + ":" + rights);
+  // Its own folder, the one place it could have written to
+  icacls(containerFolder(), "/deny", who + ":(OI)(CI)(WD,AD,DC,DE)");
 }
 
 /**
@@ -52,7 +58,7 @@ export function startModel(
   onExit: (code: number, errors: string) => void
 ): SealedModel {
   const koffi = loadKoffi(engineFolder);
-  grant(containerSid(koffi).text, [
+  prepareContainer(koffi, [
     [engineFolder, "(OI)(CI)(RX)"],
     ...(path.dirname(script) === engineFolder ? [] : ([[script, "(RX)"]] as [string, string][])),
     [modelPath, "(R)"]

@@ -7,6 +7,7 @@
 /**
  * Builds www/ask/library.json, what the Ask tab knows about FTC without internet:
  *   npm run ask:library -- <ftcdocs folder> <FtcRobotController folder> <gm0 folder> <frc-docs folder>
+ *   npm run ask:library          (only our own pages changed: keeps what the last build took from those four)
  * (clones of the two FIRST-Tech-Challenge repositories, BSD licenses; gamemanual0/gm0, CC BY-NC 2.0, so the library can
  * only ship in a free app; WPILib's frc-docs, CC BY 4.0. Their notices are in licenses/). It adds our own rules sheet
  * (tools/ask/library/rules/*.md, own words: the manual itself may not be redistributed), basics.md, the Drive Sim's motor
@@ -133,53 +134,62 @@ function rst(file: string, source = "docs", prefix = "") {
   flush();
 }
 
-const source = path.join(docs, "docs/source");
-walk(source, ".rst")
-  .filter((file) => !SKIP_DOCS.test(path.relative(source, file)))
-  .forEach((file) => rst(file));
+function outsideSources() {
+  const source = path.join(docs, "docs/source");
+  walk(source, ".rst")
+    .filter((file) => !SKIP_DOCS.test(path.relative(source, file)))
+    .forEach((file) => rst(file));
 
-// ---- Game Manual 0: building, wiring, mechanisms, programming. Not its awards or strategy pages: they follow older seasons
-const GM0 =
-  /^(common-mechanisms|custom-manufacturing|hardware-components|power-and-electronics|software|being-a-team)\/|^design-skills\/(cad|engineering-design-process)\.rst$|^know-your-lingo\.rst$/;
-const gm0Source = path.join(gm0, "source/docs");
-walk(gm0Source, ".rst")
-  .filter((file) => GM0.test(path.relative(gm0Source, file)) && !/gallery\.rst$/.test(file))
-  .forEach((file) => rst(file, "gm0"));
+  // ---- Game Manual 0: building, wiring, mechanisms, programming. Not its awards or strategy pages: they follow older seasons
+  const GM0 =
+    /^(common-mechanisms|custom-manufacturing|hardware-components|power-and-electronics|software|being-a-team)\/|^design-skills\/(cad|engineering-design-process)\.rst$|^know-your-lingo\.rst$/;
+  const gm0Source = path.join(gm0, "source/docs");
+  walk(gm0Source, ".rst")
+    .filter((file) => GM0.test(path.relative(gm0Source, file)) && !/gallery\.rst$/.test(file))
+    .forEach((file) => rst(file, "gm0"));
 
-// ---- WPILib (FRC): control theory and robot math. Its class names don't exist in FTC, which the source's name says
-const FRC =
-  /^(advanced-controls\/(introduction|filters|geometry|controllers)|kinematics-and-odometry)\/(?!.*(index|video))|^advanced-controls\/controls-glossary\.rst$/;
-const frcSource = path.join(frc, "source/docs/software");
-walk(frcSource, ".rst")
-  .filter((file) => FRC.test(path.relative(frcSource, file)))
-  .forEach((file) => rst(file, "frc"));
+  // ---- WPILib (FRC): control theory and robot math. Its class names don't exist in FTC, which the source's name says
+  const FRC =
+    /^(advanced-controls\/(introduction|filters|geometry|controllers)|kinematics-and-odometry)\/(?!.*(index|video))|^advanced-controls\/controls-glossary\.rst$/;
+  const frcSource = path.join(frc, "source/docs/software");
+  walk(frcSource, ".rst")
+    .filter((file) => FRC.test(path.relative(frcSource, file)))
+    .forEach((file) => rst(file, "frc"));
 
-// ---- SDK samples: what each shows, then its code
-for (const file of walk(sdk, ".java").filter((f) => f.includes("/samples/"))) {
-  const code = fs.readFileSync(file, "utf-8");
-  const name = path.basename(file, ".java");
-  const about = (/\/\*(?!.*Copyright)([\s\S]*?)\*\/\s*(?:@\w+[^\n]*\n\s*)*(?:public )/.exec(code)?.[1] ?? "")
-    .replace(/^\s*\* ?/gm, "")
-    .trim();
-  if (about !== "") sections.push(...chunk("sample", "Sample " + name + ": what it shows", noLinks(about)));
-  const start = code.search(/^(@\w+|public (class|final|abstract))/m);
-  const body = code
-    .slice(Math.max(0, start))
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/^\s*\/\/.*$/gm, "")
-    .replace(/\n\s*\n+/g, "\n")
-    .replace(/ {4}/g, "  ");
-  sections.push(...chunk("sample", "Sample " + name + " code", noLinks(body)));
+  // ---- SDK samples: what each shows, then its code
+  for (const file of walk(sdk, ".java").filter((f) => f.includes("/samples/"))) {
+    const code = fs.readFileSync(file, "utf-8");
+    const name = path.basename(file, ".java");
+    const about = (/\/\*(?!.*Copyright)([\s\S]*?)\*\/\s*(?:@\w+[^\n]*\n\s*)*(?:public )/.exec(code)?.[1] ?? "")
+      .replace(/^\s*\* ?/gm, "")
+      .trim();
+    if (about !== "") sections.push(...chunk("sample", "Sample " + name + ": what it shows", noLinks(about)));
+    const start = code.search(/^(@\w+|public (class|final|abstract))/m);
+    const body = code
+      .slice(Math.max(0, start))
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/^\s*\/\/.*$/gm, "")
+      .replace(/\n\s*\n+/g, "\n")
+      .replace(/ {4}/g, "  ");
+    sections.push(...chunk("sample", "Sample " + name + " code", noLinks(body)));
+  }
+  const notes = fs.readFileSync(path.join(sdk, "README.md"), "utf-8").split(/^## /m);
+  for (const part of notes.filter((p) => /^Version (1[0-9])\./.test(p))) {
+    const [title, ...body] = part.split("\n");
+    sections.push(...chunk("docs", "FTC SDK release notes: " + title.trim(), noLinks(body.join("\n"))));
+  }
 }
-const notes = fs.readFileSync(path.join(sdk, "README.md"), "utf-8").split(/^## /m);
-for (const part of notes.filter((p) => /^Version (1[0-9])\./.test(p))) {
-  const [title, ...body] = part.split("\n");
-  sections.push(...chunk("docs", "FTC SDK release notes: " + title.trim(), noLinks(body.join("\n"))));
+if (docs !== undefined) outsideSources();
+else {
+  const last: Library = JSON.parse(fs.readFileSync("www/ask/library.json", "utf-8"));
+  sections.push(...last.sections.filter((s) => ["docs", "gm0", "frc", "sample"].includes(s.source)));
 }
 
 // ---- Our own pages and numbers
 walk(path.join(here, "rules"), ".md").forEach((file) => markdown("rules", file));
 markdown("basics", path.join(here, "basics.md"));
+markdown("tools", path.join(here, "tools.md"));
+markdown("java", path.join(here, "java.md"));
 const n = (x: number) => String(Number(x.toPrecision(4)));
 const parts = (title: string, rows: string[]) => sections.push(...chunk("parts", title, rows.join("\n")));
 parts(
@@ -245,7 +255,7 @@ for (const name of ["DRIVETRAIN", "BATTERY", "SHOOTER", "FLYWHEEL", "GAME_PIECES
 // Everyday questions for each of our own sections (writeQuestions.ts)
 const questions = JSON.parse(fs.readFileSync(path.join(here, "questions.json"), "utf-8"));
 let without = 0;
-for (const section of sections.filter((s) => s.source === "rules" || s.source === "basics")) {
+for (const section of sections.filter((s) => ["rules", "basics", "tools", "java"].includes(s.source))) {
   const id = crypto
     .createHash("sha256")
     .update(section.title + section.text)

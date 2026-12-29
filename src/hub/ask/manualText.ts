@@ -21,9 +21,11 @@ import "./pdfSetup";
 const RULE = /^([A-Z]\d{3})\s*\*?\s*(\S.*)$/;
 const HEADING = /^(\d{1,2}(?:\.\d{1,2}){0,2})\s+([A-Z][^.]{2,70})$/;
 
-export async function readManual(data: Uint8Array): Promise<Library> {
+type Line = { text: string; page: number };
+
+async function readLines(data: Uint8Array): Promise<{ lines: Line[]; version: string }> {
   const pdf = await getDocument({ data, useSystemFonts: false, disableFontFace: true, verbosity: 0 }).promise;
-  const lines: { text: string; page: number }[] = [];
+  const lines: Line[] = [];
   let version = "";
   for (let page = 1; page <= pdf.numPages; page++) {
     const content = await (await pdf.getPage(page)).getTextContent();
@@ -50,6 +52,31 @@ export async function readManual(data: Uint8Array): Promise<Library> {
       else if (!/\.{5}/.test(text)) lines.push({ text, page });
     }
   }
+  return { lines, version };
+}
+
+/** Any PDF: its text, or the manual's sections when it is the Competition Manual. */
+export async function readAnyPdf(data: Uint8Array): Promise<{ library: Library } | { text: string }> {
+  const { lines, version } = await readLines(data);
+  if (version !== "") {
+    try {
+      return { library: toManual(lines, version) };
+    } catch {
+      // Some other PDF that has a version
+    }
+  }
+  let page = 0;
+  // An empty line between pages, so that sections are cut there
+  const text = lines.map((l) => (l.page !== page ? ((page = l.page), "\n(Page " + l.page + ")\n") : "") + l.text);
+  return { text: lines.length === 0 ? "" : text.join("\n") };
+}
+
+export async function readManual(data: Uint8Array): Promise<Library> {
+  const { lines, version } = await readLines(data);
+  return toManual(lines, version);
+}
+
+function toManual(lines: Line[], version: string): Library {
   const start = lines.findIndex((l) => l.text === "FIRST Tech Challenge" || /^1 Introduction$/.test(l.text));
   const library: Library = { manualVersion: version, manualDate: "", sections: [] };
   let title = "Introduction";

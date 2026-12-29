@@ -87,6 +87,7 @@ Click the **3D Field** tab.
   - drag with the left mouse button to spin around,
   - drag with the right mouse button to slide,
   - scroll to zoom in and out.
+- **Second view:** click **+** and pick **3D Field**. The new tab plays the same run, with its own camera angle.
 
 What you're seeing: our robot (the team CAD model, or the one you imported), the POLLEN balls, the HIVEs tipping, and a **yellow arc** for the last
 shot.
@@ -419,9 +420,16 @@ help with code, FTC rules ("How many points is a HIVE tip worth?"), the open log
   **Choose the model file…** and choose either of those two files (keep them in one folder); SolversScope joins them. Ask never downloads anything.
 - **FTC questions:** Ask searches a library that comes with SolversScope: this season's rules in our own words (from manual
   version TU15, December 24, 2026), FTC Docs, the SDK's sample code, motor and sensor numbers,
+  software teams use (Pedro Pathing, Road Runner, SolversLib, FTC Dashboard, Limelight and more), Java for FTC,
   Game Manual 0 (building, wiring and mechanisms) and WPILib's pages on control theory. Under the answer,
   **It read** lists the rules it used. The manual changes during the season and the model can misread a rule, so look
   the rule up in the current manual before you rely on it.
+- **Give it your own files:** drag robot code, notes or PDFs into the **Drop files here** box (or press **Choose files…**), then
+  ask, such as "What does my Launcher class do?". A whole folder works, such as your `teamcode` folder. Untick a file to stop
+  Ask reading it, or press **✕** to remove it; your own copy isn't touched. The files stay on this computer, and are there next
+  time. Ask reads the parts that fit your question, not a whole long file at once, so name the file or ask about one thing.
+  Drop a newer copy to replace one: it doesn't notice when you change the original. Word files need saving as a PDF first,
+  and it can't read pictures or scanned pages.
 - **Add official manual…** lets Ask search FIRST's exact words too. Get the Competition Manual PDF from FIRST,
   press the button and choose the file. It stays on your computer. Do it again after a Team Update.
 - **General facts:** for questions about history, science, places, people and so on, Ask first looks in an offline Wikipedia
@@ -434,7 +442,7 @@ help with code, FTC rules ("How many points is a HIVE tip worth?"), the open log
   and look at the log yourself before changing anything on the robot.
 - General answers come from the offline Wikipedia and from what the model learned in training, so it doesn't know recent news,
   and facts can still be wrong.
-- It runs on your computer and can only read the open log, this guide, the FTC library and the offline Wikipedia. It can't open files, change anything or use the
+- It runs on your computer and can only read the open log, this guide, the FTC library, the offline Wikipedia and the files you gave it. It can't open other files, change anything or use the
   internet.
 - **It is sealed off.** macOS or Windows blocks the model from the internet, your files, other apps and the clipboard before
   it reads anything. It sees only your question and what SolversScope looks up for it.

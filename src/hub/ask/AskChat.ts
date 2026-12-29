@@ -7,10 +7,11 @@
 /** One conversation: asks the model, runs the lookups it requests, and hands back the answer. No DOM (test/ask runs it). */
 
 import { badAnswer, BLOCKED_ANSWER, checkQuestion } from "./askFilter";
-import { AskSource, describeLog, firstLookups, runTool } from "./askTools";
+import { AskSource, describeLog, firstLookups, runTool, searchFiles } from "./askTools";
 import { madeCall, parseCall, systemTurn, toolResponse, userTurn, visibleText } from "./gemmaPrompt";
 import { isAboutLog, isFactQuestion, wikipediaText } from "./general";
 import { isFtcQuestion, mayBeFtc } from "./library";
+import type { FileIndex } from "./userFiles";
 
 /** The model's side: continues the prompt. Throws an error whose message starts with CONTEXT_FULL when it doesn't fit. */
 export type Generate = (
@@ -38,6 +39,10 @@ const CHECK_MANUAL =
 /** Signs that it gave up without looking anything up. */
 const GAVE_UP =
   /\b(need|require) (more|additional) (information|context|details)|\b(do not|don't) have (any )?(specific )?(information|access|details)|what you are (referring to|asking about)/i;
+/** Asked for code, it may talk about "the code provided", which only it can see. */
+const WANTS_CODE =
+  /\b(write|give|show|make|create|need)\b.*\b(code|program|method|class|opmode|auto|autonomous|teleop)\b/i;
+const SHOW_CODE = "\n\n(The user can't see these results. Write the code itself in your answer, in a code block.)";
 const WIKIPEDIA_NOTE =
   "\n\n(These may or may not be about the question. Use them for names, dates and numbers if they are; if not, answer from what you know. Don't mention this search.)";
 /** Asks back about data that it could look up. */
@@ -59,7 +64,16 @@ export default class AskChat {
     private source: AskSource,
     private generate: Generate
   ) {
-    this.system = systemTurn(describeLog(source.log));
+    this.system = systemTurn(describeLog(source.log), source.files?.names);
+  }
+
+  /** The user added, removed or switched off a file: from the next question on. The chat goes on. */
+  setFiles(files: FileIndex) {
+    // A file that was switched off or removed is forgotten, with the answers that came from it
+    if (this.source.files?.names.some((name) => !files.names.includes(name)))
+      this.turns = this.turns.filter((turn) => !turn.includes("call:search_files"));
+    this.source.files = files;
+    this.system = systemTurn(describeLog(this.source.log), files.names);
   }
 
   async ask(question: string, onUpdate: (update: AskUpdate) => void): Promise<AskUpdate & { cancelled: boolean }> {
@@ -74,7 +88,12 @@ export default class AskChat {
     let turn = userTurn(question);
     const asked = new Set<string>();
     let retried = false;
-    if (isFtcQuestion(question, this.source.library)) {
+    const inFiles = this.searchFiles(question, update);
+    if (inFiles !== "") onUpdate(update);
+    turn += inFiles;
+    if (inFiles !== "" && this.source.files?.isAbout(question)) {
+      // "What does my code do?": the file is the answer, the rest would only distract
+    } else if (isFtcQuestion(question, this.source.library)) {
       turn += this.searchLibrary(question, update);
       onUpdate(update);
     } else {
@@ -144,6 +163,13 @@ export default class AskChat {
         onUpdate(update);
         return { ...update, cancelled: false };
       }
+      if (call.name === "search_files") {
+        const again = this.searchFiles(String(call.args.search ?? question), update);
+        turn += again !== "" ? again : result.text + toolResponse(call.name, "Nothing found in the files.");
+        if (again === "") update.lookups.push({ name: call.name, label: "Searched your files", result: "", ok: false });
+        onUpdate(update);
+        continue;
+      }
       if (call.name === "search_wikipedia") {
         // It copies the lookup made for an earlier question
         const again = await this.searchWikipedia(String(call.args.search ?? question), update);
@@ -167,6 +193,20 @@ export default class AskChat {
     }
   }
 
+  /** Looks in the user's own files, before the model answers. Nothing when they aren't about the question. */
+  private searchFiles(question: string, update: AskUpdate): string {
+    const text = question.trim();
+    const found = searchFiles(text, this.source);
+    if (found === "") return "";
+    update.lookups.push({
+      name: "search_files",
+      label: "Searched your files for “" + text + "”",
+      result: found,
+      ok: true
+    });
+    return madeCall("search_files", { search: text }) + toolResponse("search_files", found);
+  }
+
   /** Searches the FTC library for the model, before it answers. */
   private searchLibrary(question: string, update: AskUpdate): string {
     const text = question.trim();
@@ -176,7 +216,8 @@ export default class AskChat {
     this.ftcTopic = text;
     const found = runTool("search_ftc", { search }, this.source);
     update.lookups.push({ name: "search_ftc", label: found.label, result: found.text, ok: found.ok });
-    return madeCall("search_ftc", { search }) + toolResponse("search_ftc", found.text);
+    const note = WANTS_CODE.test(text) && found.text.includes("```") ? SHOW_CODE : "";
+    return madeCall("search_ftc", { search }) + toolResponse("search_ftc", found.text + note);
   }
 
   /** Looks a general question up in the offline Wikipedia, before the model answers. Nothing when it has nothing on it. */

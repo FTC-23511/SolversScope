@@ -14,6 +14,7 @@ import type { Passage } from "../../shared/ask";
 import Log from "../../shared/log/Log";
 import LoggableType from "../../shared/log/LoggableType";
 import { LibraryIndex, SOURCES } from "./library";
+import type { FileIndex } from "./userFiles";
 
 export type ToolArgs = { [name: string]: string | number | boolean | null };
 
@@ -32,6 +33,8 @@ export interface AskSource {
   guide: string;
   /** Rules, FTC Docs, samples and part numbers, all on this computer. */
   library: LibraryIndex;
+  /** What the user dropped in for Ask to read. */
+  files?: FileIndex;
   /** Looks a question up in the offline Wikipedia, when this computer has it. */
   wikipedia?: (question: string) => Promise<Passage[]>;
   /** Each shot of a simulated run in log time (Auto Check's reading of the log); empty for other logs. */
@@ -40,6 +43,7 @@ export interface AskSource {
 
 const MAX_RESULT = 1800;
 const MAX_LIBRARY = 5200;
+const MAX_FILES = 4200;
 const MAX_ROWS = 12;
 /** Drawing data and per-item array entries: noise in a list of fields. */
 const HIDDEN = /\/\.|\/Mechanisms\/|\/\d+(\/|$)|\/length$|^\/SolversSim\/Anim\/|\/Pollen/;
@@ -402,6 +406,14 @@ export const ASK_TOOLS: AskTool[] = [
 ];
 
 /** Runs a lookup the model asked for. Anything not in ASK_TOOLS is refused. */
+/** The parts of the user's files that fit a question, as the model reads them, or "" when nothing does. */
+export function searchFiles(question: string, source: AskSource): string {
+  return (source.files?.search(question) ?? [])
+    .map((s) => "[" + SOURCES.yours + "] " + s.title + "\n" + s.text)
+    .join("\n\n")
+    .slice(0, MAX_FILES);
+}
+
 export function runTool(name: string, args: ToolArgs, source: AskSource): { ok: boolean; label: string; text: string } {
   const tool = ASK_TOOLS.find((t) => t.name === name);
   if (tool === undefined)

@@ -14,8 +14,10 @@ import { ASK_MODEL, AskReply, AskRequest, AskState, Passage } from "../../shared
 import Log from "../../shared/log/Log";
 import { createUUID } from "../../shared/util";
 import AskChat, { AskUpdate, Generate } from "../ask/AskChat";
+import { Dropped, listDropped, loadFiles, readDropped, saveFiles } from "../ask/fileStore";
 import { Library, LibraryIndex } from "../ask/library";
 import { loadManual, readManualFile, saveManual } from "../ask/manualStore";
+import { FileIndex, isForAsk, MAX_TOTAL_CHARS, UserFile } from "../ask/userFiles";
 import { extractAutoShots } from "../autoShotExtract";
 import TabController from "./TabController";
 
@@ -41,6 +43,10 @@ export default class AskController implements TabController {
   private static guide: Promise<string> | null = null;
   private static library: Promise<LibraryIndex> | null = null;
 
+  /** Files the user added, on or off. The same in every Ask tab. */
+  private static files: UserFile[] = [];
+  private static filesLoaded: Promise<void> | null = null;
+
   UUID = createUUID();
   private ROOT: HTMLElement;
   private SETUP = el("section", "ask-setup");
@@ -50,6 +56,9 @@ export default class AskController implements TabController {
   private SEND = el("button", "ask-send", "Ask");
   private MANUAL = el("button", "", "Add official manual…");
   private REMOVE = document.createElement("button");
+  private FILES = el("section", "ask-files");
+  private FILE_LIST = el("ul", "ask-file-list");
+  private FILE_NOTE = el("p", "ask-file-note");
   private FOOT = el("p", "ask-foot");
   private chat: AskChat | null = null;
   private chatLog: Log | null = null;
@@ -128,13 +137,167 @@ export default class AskController implements TabController {
     });
     form.append(this.INPUT, this.SEND);
     this.MESSAGES.setAttribute("aria-live", "polite");
-    this.CHAT.append(head, this.MESSAGES, form, this.FOOT);
+    this.buildFiles();
+    this.CHAT.append(head, this.FILES, this.MESSAGES, form, this.FOOT);
     this.ROOT.append(this.SETUP, this.CHAT);
     AskController.open.add(this);
     this.reset();
     this.renderState();
     this.send({ t: "state" });
     this.showLibrary();
+    this.renderFiles();
+    AskController.filesLoaded ??= loadFiles()
+      .then((files) => {
+        AskController.files = files;
+        AskController.filesChanged();
+      })
+      .catch(() => {});
+  }
+
+  // -------------------------------------------------------------------------------------------
+  // The user's own files
+  // -------------------------------------------------------------------------------------------
+
+  private buildFiles() {
+    const box = el("div", "ask-drop");
+    const pick = el("button", "", "Choose files…");
+    pick.addEventListener("click", () => {
+      const input = el("input");
+      input.type = "file";
+      input.multiple = true;
+      input.addEventListener("change", () =>
+        this.addFiles(
+          [...(input.files ?? [])].map((file) => ({
+            name: file.name,
+            folder: false,
+            files: [{ path: file.name, file }]
+          }))
+        )
+      );
+      input.click();
+    });
+    box.append(
+      el("span", "ask-drop-big", "Drop files here for Ask to read"),
+      el("span", "ask-drop-small", "Robot code, notes or PDFs. A whole folder works too. They stay on this computer."),
+      pick
+    );
+    this.FILE_NOTE.setAttribute("role", "status");
+    this.FILES.append(box, this.FILE_LIST, this.FILE_NOTE);
+
+    let inside = 0;
+    const over = (on: boolean) => box.classList.toggle("over", on);
+    this.CHAT.addEventListener("dragenter", (event) => {
+      if (event.dataTransfer?.types.includes("Files") !== true) return;
+      inside++;
+      over(true);
+    });
+    this.CHAT.addEventListener("dragleave", () => {
+      inside = Math.max(0, inside - 1);
+      if (inside === 0) over(false);
+    });
+    this.CHAT.addEventListener("drop", (event) => {
+      inside = 0;
+      over(false);
+      const transfer = event.dataTransfer;
+      if (transfer === null || transfer.files.length === 0) return;
+      // Beside the box, a log still opens as it does everywhere else in the app
+      const inBox = box.contains(event.target as Node);
+      const folder = [...transfer.items].some((item) => item.webkitGetAsEntry()?.isDirectory);
+      if (!inBox && !folder && ![...transfer.files].every((file) => isForAsk(file.name))) return;
+      event.preventDefault();
+      event.stopPropagation();
+      listDropped(transfer).then(
+        (dropped) => this.addFiles(dropped),
+        (error) => this.noteFiles(error instanceof Error ? error.message : String(error), true)
+      );
+    });
+  }
+
+  private noteFiles(text: string, bad = false) {
+    this.FILE_NOTE.textContent = text;
+    this.FILE_NOTE.classList.toggle("ask-bad", bad);
+    this.FILE_NOTE.hidden = text === "";
+  }
+
+  private async addFiles(dropped: Dropped[]) {
+    const problems: string[] = [];
+    const added: string[] = [];
+    await AskController.filesLoaded;
+    for (const item of dropped) {
+      this.noteFiles("Reading " + item.name + "…");
+      try {
+        const read = await readDropped(item);
+        if ("manual" in read) {
+          await AskController.useManual(read.manual);
+          added.push("the official manual (" + read.manual.manualVersion + ")");
+          continue;
+        }
+        // The same name again is a newer copy
+        const others = AskController.files.filter((file) => file.name !== read.file.name);
+        const size = [...others, read.file]
+          .flatMap((file) => file.sections)
+          .reduce((sum, section) => sum + section.text.length, 0);
+        if (size > MAX_TOTAL_CHARS)
+          throw new Error("There is no room for " + item.name + ". Remove a file, or add a smaller one.");
+        const files = [...others, read.file];
+        await saveFiles(files);
+        AskController.files = files;
+        added.push(item.name);
+      } catch (error) {
+        problems.push(error instanceof Error ? error.message : String(error));
+      }
+    }
+    AskController.filesChanged();
+    this.noteFiles(
+      [added.length > 0 ? "Added " + added.join(", ") + ". Ask a question about it." : "", ...problems]
+        .join(" ")
+        .trim(),
+      problems.length > 0
+    );
+  }
+
+  private static filesChanged() {
+    const index = new FileIndex(AskController.files);
+    AskController.open.forEach((tab) => {
+      tab.chat?.setFiles(index);
+      tab.renderFiles();
+    });
+  }
+
+  private async changeFiles(files: UserFile[]) {
+    AskController.files = files;
+    AskController.filesChanged();
+    this.noteFiles("");
+    try {
+      await saveFiles(files);
+    } catch {
+      this.noteFiles("That change could not be saved. It lasts until SolversScope closes.", true);
+    }
+  }
+
+  private renderFiles() {
+    this.FILE_LIST.replaceChildren();
+    this.FILE_LIST.hidden = AskController.files.length === 0;
+    this.FILES.classList.toggle("has-files", AskController.files.length > 0);
+    if (this.FILE_NOTE.textContent === "") this.FILE_NOTE.hidden = true;
+    for (const file of AskController.files) {
+      const item = el("li");
+      const label = el("label");
+      const box = el("input");
+      box.type = "checkbox";
+      box.checked = file.on;
+      box.title = "Let Ask read this";
+      box.addEventListener("change", () =>
+        this.changeFiles(AskController.files.map((f) => (f.id === file.id ? { ...f, on: box.checked } : f)))
+      );
+      label.append(box, el("span", "", file.name + (file.count > 1 ? " (" + file.count + " files)" : "")));
+      const remove = el("button", "ask-file-remove", "✕");
+      remove.title = "Remove " + file.name + " from Ask. Your own copy isn't touched.";
+      remove.setAttribute("aria-label", "Remove " + file.name);
+      remove.addEventListener("click", () => this.changeFiles(AskController.files.filter((f) => f.id !== file.id)));
+      item.append(label, remove);
+      this.FILE_LIST.append(item);
+    }
   }
 
   // -------------------------------------------------------------------------------------------
@@ -171,6 +334,15 @@ export default class AskController implements TabController {
       note !== "" ? note : "Small models make mistakes. Open “Looked up” to check where an answer came from." + rules;
   }
 
+  private static async useManual(manual: Library) {
+    await saveManual(manual);
+    AskController.library = null;
+    AskController.open.forEach((tab) => {
+      if (!tab.busy) tab.chat = null;
+      tab.showLibrary();
+    });
+  }
+
   private pickManual() {
     const input = el("input");
     input.type = "file";
@@ -181,13 +353,7 @@ export default class AskController implements TabController {
       this.MANUAL.disabled = true;
       this.FOOT.textContent = "Reading the manual…";
       try {
-        const manual = await readManualFile(await file.arrayBuffer());
-        await saveManual(manual);
-        AskController.library = null;
-        AskController.open.forEach((tab) => {
-          if (!tab.busy) tab.chat = null;
-          tab.showLibrary();
-        });
+        await AskController.useManual(await readManualFile(await file.arrayBuffer()));
       } catch (error) {
         this.showLibrary(error instanceof Error ? error.message : String(error));
       }
@@ -297,6 +463,7 @@ export default class AskController implements TabController {
     if (this.chatLog !== window.log) this.reset();
     this.busy = true;
     this.stopping = false;
+    this.noteFiles("");
     const cleared = this.cleared;
     this.SEND.textContent = "Stop";
     this.INPUT.value = "";
@@ -315,6 +482,7 @@ export default class AskController implements TabController {
             log,
             guide: await AskController.guide.catch(() => ""),
             library: await AskController.loadLibrary(),
+            files: new FileIndex(AskController.files),
             wikipedia: this.searchWikipedia,
             shots: () => extractAutoShots().map((s) => ({ time: s.time, result: s.robotSimResult }))
           },
@@ -333,7 +501,7 @@ export default class AskController implements TabController {
         this.showText(
           body,
           result.text,
-          result.lookups.some((l) => !/^search_(ftc|guide|wikipedia)$/.test(l.name))
+          result.lookups.some((l) => !/^search_(ftc|guide|wikipedia|files)$/.test(l.name))
         );
       this.showLookups(answer, result);
     } catch (error) {
@@ -387,9 +555,11 @@ export default class AskController implements TabController {
     if (update.lookups.length === 0) return;
     // Where a rules answer came from, in plain sight: the model can misread it
     const read = update.lookups
-      .filter((l) => /^search_(ftc|wikipedia)$/.test(l.name) && l.ok)
+      .filter((l) => /^search_(ftc|wikipedia|files)$/.test(l.name) && l.ok)
       .flatMap((l) =>
-        [...l.result.matchAll(/^\[([^\]\n]+)\] (.+)$/gm)].map((m) => (m[1] === "Wikipedia" ? "Wikipedia: " : "") + m[2])
+        [...l.result.matchAll(/^\[([^\]\n]+)\] (.+)$/gm)].map(
+          (m) => (m[1] === "Wikipedia" ? "Wikipedia: " : m[1] === "your file" ? "Your file: " : "") + m[2]
+        )
       );
     if (read.length > 0) {
       const sources = el("ul", "ask-sources");

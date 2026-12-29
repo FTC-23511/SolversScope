@@ -26,7 +26,7 @@ console.log("Loading the model");
 
 async function main() {
   const engine = new AskEngine(engineFolder, model, 4096);
-  const sections = library.sections.filter((s: any) => s.source === "rules" || s.source === "basics");
+  const sections = library.sections.filter((s: any) => ["rules", "basics", "tools", "java"].includes(s.source));
   let written = 0;
   for (const { title, text } of sections) {
     const id = crypto

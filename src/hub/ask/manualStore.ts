@@ -43,19 +43,29 @@ export async function saveManual(manual: Library): Promise<void> {
   await use("readwrite", (store) => store.put(manual, "current"));
 }
 
-export function readManualFile(data: ArrayBuffer): Promise<Library> {
+export async function readManualFile(data: ArrayBuffer): Promise<Library> {
+  return ((await inWorker(data, false)) as { library: Library }).library;
+}
+
+/** Any PDF: its text, or the manual's sections when it is the Competition Manual. */
+export function readPdf(data: ArrayBuffer): Promise<{ library: Library } | { text: string }> {
+  return inWorker(data, true);
+}
+
+function inWorker(data: ArrayBuffer, any: boolean): Promise<{ library: Library } | { text: string }> {
   return new Promise((resolve, reject) => {
     const worker = new Worker("../bundles/askManualWorker.js", { type: "module" });
     worker.onmessage = (event) => {
-      if (event.data?.library === undefined && event.data?.error === undefined) return;
+      const { library, text, error } = event.data ?? {};
+      if (library === undefined && text === undefined && error === undefined) return;
       worker.terminate();
-      if (event.data.library !== undefined) resolve(event.data.library);
-      else reject(new Error(event.data.error));
+      if (error !== undefined) reject(new Error(error));
+      else resolve(event.data);
     };
     worker.onerror = (event) => {
       worker.terminate();
       reject(new Error("The PDF could not be read. " + (event.message ?? "")));
     };
-    worker.postMessage(new Uint8Array(data), [data]);
+    worker.postMessage({ data: new Uint8Array(data), any }, [data]);
   });
 }

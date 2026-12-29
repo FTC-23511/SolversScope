@@ -3536,14 +3536,14 @@
   "What should we use instead of the AprilTags?",
   "What tools can we use to track the robot's position?"
  ],
- "7f1e5af52d80170c": [
+ "e56d28fc2cc654fa": [
   "How do we know where the robot is?",
-  "Can we use the wheel speed sensors?",
-  "What are the little wheels with sensors for?",
+  "Can we use the wheel encoders?",
+  "What are the dead wheels?",
   "What is the goBILDA Pinpoint?",
   "What is the SparkFun OTOS?",
-  "Can we use the AprilTags?",
-  "What are the path-following programs?"
+  "Can we use AprilTags?",
+  "What libraries help us follow a path?"
  ],
  "50d2de9c51788cb9": [
   "Why is looping slow?",
@@ -3580,5 +3580,527 @@
   "Where can I find info about the computer stuff?",
   "What explains how the software works?",
   "When do the rules change?"
+ ],
+ "26cf831fbfac7e4d": [
+  "What is Pedro Pathing?",
+  "What kind of lines can it follow?",
+  "How does it know where the robot is?",
+  "Does it wait for a timer to follow the path?",
+  "What types of wheels can it work with?",
+  "What is the newest version of the software?",
+  "What does the new version of the software do?"
+ ],
+ "49ea8c4633c9eaac": [
+  "What do I need for Pedro Pathing?",
+  "What kind of robot setup works with Pedro Pathing?",
+  "What tools do I need to get Pedro Pathing working?",
+  "How do I start using Pedro Pathing easily?",
+  "If I already have a robot project, how do I add Pedro Pathing?",
+  "What do I need to know about the different position sensors?",
+  "What are the different ways to put Pedro Pathing in my project?"
+ ],
+ "8dd9507daf83aa0d": [
+  "How do I make a path in the code?",
+  "What are the different ways to move the robot along a path?",
+  "What does `.linear(a, b)` do to the robot's direction?",
+  "What does `.constant(pose)` do to the robot's direction?",
+  "What does `.tangent()` do to the robot's direction?",
+  "How do I make a curve that goes through specific points?",
+  "What is the difference between a straight path and a curved path?"
+ ],
+ "2a1468f8d6b13e87": [
+  "What is this code doing?",
+  "How does the robot get from the start to the score?",
+  "What are the starting and ending points?",
+  "How does the robot know when it has reached the end?",
+  "What happens after the robot reaches the score?",
+  "Can I make the robot do more steps?",
+  "What are other ways to make the robot follow a path?"
+ ],
+ "a2f407ce87b16f3a": [
+  "How do I make the robot follow a path?",
+  "What do I use to make the robot drive when I use the controls?",
+  "What are the different ways to drive the robot?",
+  "How do I tell the robot where to start?",
+  "What do I do when I want the robot to just stop and stay put?",
+  "How do I make the robot follow a pre-set route?",
+  "What information can I see about the robot's location?"
+ ],
+ "63446acb52b45cce": [
+  "Where is the starting point for Pedro's measurements?",
+  "What do the numbers mean for Pedro's position?",
+  "How does Pedro's direction change when he turns left?",
+  "What is the center spot on the field for the FTC system?",
+  "How do we change the coordinates from Pedro's system to the FTC system?",
+  "What does a heading of 0 mean for Pedro?",
+  "How do we write a new position for Pedro?"
+ ],
+ "13e469928cfe3b97": [
+  "How do I change how the robot drives?",
+  "What is the website I need to connect to?",
+  "What do I do for the wheels?",
+  "How do I make the robot know where it is?",
+  "What is the foresight test for?",
+  "Where do I put the settings I find?",
+  "What should I test after I tune?"
+ ],
+ "1e42ca6d8f883b96": [
+  "What if the robot doesn't move?",
+  "When should I tell the robot to follow the path?",
+  "Why is the robot going the wrong way or spinning?",
+  "How do I check if the robot ends up in the wrong spot?",
+  "What should I do if the robot wobbles or goes too far?",
+  "What if the old examples don't work anymore?",
+  "What should I do if I need to check the robot's starting position?"
+ ],
+ "4ec97b6fc6c433f5": [
+  "What are the new names for some of the code in Pedro 3?",
+  "How do I start a follower in Pedro 3 now?",
+  "What is the new way to set the follower's starting position?",
+  "How do I tell the follower to follow a path in the new code?",
+  "What are the new ways to make the follower move in a straight line, constant turn, or tangent turn?",
+  "What is the new command to start manual driving?",
+  "What replaced the old ways of tuning the robot's movement?"
+ ],
+ "390a2325a8c778a6": [
+  "What is Road Runner?",
+  "What does Road Runner do?",
+  "What kind of robot does it work with?",
+  "How does it plan the robot's speed?",
+  "What are the different ways to follow a plan?",
+  "What are the different things that can be built with it?",
+  "Where can I find a starting project?"
+ ],
+ "5e5539c0b634711d": [
+  "What does this code do?",
+  "How does the robot start moving?",
+  "What are the starting points for the robot?",
+  "What are the different ways to tell the robot to move?",
+  "How do I make the robot move in a curve?",
+  "How do I make the robot move in a straight line?",
+  "What happens after the robot moves for a little while?"
+ ],
+ "05e78989711816e0": [
+  "What do I do first to set up the robot's parts?",
+  "How do I check if the motor names and sensors are set right?",
+  "What test do I run to see how far the robot moves in one step?",
+  "How do I find the right settings for pushing straight and turning sideways?",
+  "What tests do I use to figure out how the robot handles curves?",
+  "What steps do I take to adjust the speed settings?",
+  "What test do I use to make sure the robot moves smoothly?"
+ ],
+ "22dac0fcf4e9c3ff": [
+  "Which pathing method is better?",
+  "What's the main difference between Pedro Pathing and Road Runner?",
+  "How does Pedro Pathing handle the robot moving or stopping?",
+  "How is Pedro Pathing set up and tuned?",
+  "What kind of robot drives with Pedro Pathing?",
+  "What kind of robot drives with Road Runner?",
+  "Which pathing method is best for a new mecanum team?"
+ ],
+ "df9ee119500ecbcf": [
+  "Do we need a special program to follow a line?",
+  "Can we just use the robot's movement counts and tilt sensor to drive?",
+  "When should we use a path-following program instead of just driving by counts?",
+  "What are the different ways to make a smooth curve?",
+  "What is the difference between a curve and a smooth, connected curve?",
+  "What is a simple way to follow a path by always aiming for a point ahead?",
+  "What is a plan for how fast the robot should go at different times?"
+ ],
+ "70451b9f93fe2ee1": [
+  "What is the FTC Dashboard?",
+  "How do I connect my computer to the robot?",
+  "What does the dashboard show?",
+  "How can I change a setting while the robot is running?",
+  "What happens to the settings I change if the robot restarts?",
+  "What do I use to send information to the dashboard and the driver station?",
+  "Is this dashboard for practice or competition?"
+ ],
+ "4ab16f0b060fad03": [
+  "What is Panels?",
+  "Who made Panels?",
+  "What does Panels show?",
+  "How do I connect to Panels?",
+  "What do I use to change settings live?",
+  "What is Panels good for?",
+  "What rule do I use for competition?"
+ ],
+ "1f51322f9376093b": [
+  "What is MeepMeep?",
+  "What does MeepMeep do?",
+  "What does MeepMeep show?",
+  "Can you use MeepMeep with a real robot?",
+  "What is Pedro Pathing?",
+  "What is the Pedro Pathing tool?",
+  "What is the Pedro Pathing tool like?"
+ ],
+ "6436f24a74e6056c": [
+  "What is SolversLib?",
+  "Who made SolversLib?",
+  "What kind of programming does SolversLib use?",
+  "What hardware tools does SolversLib make easier?",
+  "What advanced math things does SolversLib have?",
+  "How do I get SolversLib onto my robot?",
+  "Do I need to use the old library if I use SolversLib?"
+ ],
+ "6b64f28ff637f796": [
+  "How do I make the robot use a specific code to run something?",
+  "What does this code do for the robot's control?",
+  "How do I tell the robot to follow a path in auto mode?",
+  "What needs to happen in the right order when the robot is driving automatically?",
+  "Does the follower need to keep checking its position all the time?",
+  "What happens when I press a button to start or stop something?",
+  "How do I make the robot do a sequence of actions automatically?"
+ ],
+ "7ec290e1beb35335": [
+  "What is command-based programming?",
+  "What is a part of the robot called a subsystem?",
+  "What is a command?",
+  "What does a scheduler do?",
+  "Can commands run at the same time?",
+  "What are some tools for this kind of programming?",
+  "Do I need all those tools?"
+ ],
+ "ab3f339185893d90": [
+  "What is FTCLib?",
+  "What is NextFTC?",
+  "What is Dairy?",
+  "What is Sloth?",
+  "What is the difference between FTCLib and SolversLib?",
+  "What is NextFTC written in?",
+  "What does Sloth do?"
+ ],
+ "afbb90687cf66e93": [
+  "What is the Limelight 3A?",
+  "What does the Limelight 3A do?",
+  "How does the Limelight 3A connect to the main computer?",
+  "What can the Limelight 3A find?",
+  "What information does the robot ask the Limelight 3A for?",
+  "What is the difference between the Limelight 3A and a regular webcam?",
+  "What rule covers the software for the Limelight 3A?"
+ ],
+ "54f6d223a7a86b22": [
+  "Which camera tool should we use?",
+  "Is VisionPortal better than EasyOpenCV?",
+  "What does VisionPortal do with cameras?",
+  "Does VisionPortal read AprilTags?",
+  "Can VisionPortal find colors?",
+  "Does VisionPortal let us run our own code?",
+  "Is EasyOpenCV old or new?"
+ ],
+ "f719e918fcf5c9ce": [
+  "What are the three things that help the robot know where it is?",
+  "What does the goBILDA Pinpoint do?",
+  "What does the SparkFun OTOS do?",
+  "What does the OctoQuad do?",
+  "Which one is usually the best choice?",
+  "What does the Pinpoint use to figure out its position?",
+  "What can the OctoQuad read at the same time?"
+ ],
+ "d50f9be519e6649c": [
+  "What is AdvantageScope?",
+  "What is SolversScope?",
+  "How are AdvantageScope and SolversScope connected?",
+  "What does AdvantageKit do?",
+  "What is AdvantageKit used for?",
+  "What does AdvantageKit record?",
+  "What are the different tools mentioned?"
+ ],
+ "97a715a102098175": [
+  "What is OPR?",
+  "What is FTCScout?",
+  "What does OPR tell us?",
+  "How is OPR calculated?",
+  "Is OPR good for ranking?",
+  "What is FTCScout?",
+  "What can you find on FTCScout?"
+ ],
+ "96235649c1c4222f": [
+  "How do I begin learning Java for our robot?",
+  "What should I practice first with the robot or in the simulator?",
+  "What are the first few things I need to learn in Java?",
+  "How do I use if statements to control things?",
+  "How can I see numbers on the robot?",
+  "How do I make my code organized?",
+  "What should I learn after I can make one motor move?"
+ ],
+ "899a3eab125b279d": [
+  "What is this file for?",
+  "What are the different pieces of code in this file called?",
+  "What does the line `@TeleOp(name = \"My First TeleOp\")` do?",
+  "What does the `runOpMode()` part do?",
+  "How does the code wait for the game to start?",
+  "What does the `while (opModeIsActive())` part do?",
+  "What does `arm.setPower(-gamepad1.left_stick_y)` mean?"
+ ],
+ "0ce28e5948957b80": [
+  "What are the basic kinds of things you can store in a variable?",
+  "What kind of numbers can I put in a variable for whole numbers?",
+  "What kind of numbers can I put in a variable for numbers with decimals?",
+  "What kind of variable tells me if something is on or off?",
+  "What kind of variable is used for writing words?",
+  "What is the difference between a variable that can change and one that can't?",
+  "What happens when I try to put a decimal number into a whole number box?"
+ ],
+ "d12dc76e0108cb22": [
+  "What does this code do if button A is pressed and button B is not?",
+  "How do I check if two things are the same in this code?",
+  "What does the `&&` part mean?",
+  "What does the `||` part mean?",
+  "How do I check if a number is close to another number?",
+  "What happens if I don't have an `else` part?",
+  "How do I check if a text is the same?"
+ ],
+ "9f56b4e5bd70d08c": [
+  "What is the main way the robot keeps working?",
+  "Why can a loop stop the robot from moving?",
+  "What should the robot check before doing something in a loop?",
+  "Should we use a loop that runs forever?",
+  "If we use a loop, what should we check to make sure it's still running?",
+  "When should we use a loop instead of a special function?",
+  "What should we do if we have a loop inside the main running part?"
+ ],
+ "a2f9bdd4bc460b84": [
+  "How do I make the stick input less sensitive?",
+  "What does the `clean` part do?",
+  "How do I use the `clean` function?",
+  "What does `setDrive` do?",
+  "What kind of numbers does `clean` give back?",
+  "How do I use `setDrive`?",
+  "Can I reuse this code?"
+ ],
+ "7989779fe7ca89c9": [
+  "What are the different parts we can make into separate groups?",
+  "How do we make a new thing from a plan?",
+  "What does the \"private\" part do?",
+  "What does the \"public\" part mean?",
+  "If the servo changes, what happens to the other programs?",
+  "How do we start a group when we run the main code?",
+  "How do we tell the claw to open?"
+ ],
+ "143fa66da2fdb887": [
+  "What parts does the robot have?",
+  "How do I set up the robot's motors?",
+  "What does the robot do when it moves forward or turns?",
+  "How do I make the robot move smoothly?",
+  "Where do I find the code that starts the robot?",
+  "What does the robot do when it gets stuck?",
+  "How can I separate the robot's parts into different groups?"
+ ],
+ "baeaefdcc5a30109": [
+  "What does \"final\" mean for settings?",
+  "What does \"static\" mean?",
+  "Can I change a number once I set it?",
+  "What is a \"final\" setting used for?",
+  "What is a \"static\" setting used for?",
+  "What happens to a static number when the robot stops?",
+  "Can I use a static number to pass information between different parts of the robot program?"
+ ],
+ "baf9bb14edb85648": [
+  "How do I move information from the automatic mode to the driver mode?",
+  "Can I save numbers like position or direction between the two modes?",
+  "What happens to the saved numbers when the automatic mode stops early?",
+  "Do the saved numbers stay the same if the robot is turned off?",
+  "What should the drivers do to reset the robot's direction?",
+  "How do I keep track of things like position when the robot is driving automatically?",
+  "What is the best way to pass information between the two modes?"
+ ],
+ "266a3e08d319d02c": [
+  "What is an enum?",
+  "How do I use the arm position thing?",
+  "What are the different arm positions?",
+  "What does the enum help prevent?",
+  "How do I get the number for a position?",
+  "How do I use the enum with the arm?",
+  "Why is using an enum better than just using numbers?"
+ ],
+ "10ad02818f49efe0": [
+  "What is the robot's current action?",
+  "How does the robot know what to do next?",
+  "What are the different actions the robot can take?",
+  "What happens when the robot is in the 'IDLE' state?",
+  "When does the robot start lifting?",
+  "What makes the robot switch from 'LIFTING' to 'DROPPING'?",
+  "What makes the robot stop moving?"
+ ],
+ "ecb3e7e93101627f": [
+  "What should I use instead of stopping the whole program with `sleep()`?",
+  "How do I use a timer to wait for a short time?",
+  "What should I do when I want to wait for half a second?",
+  "Can I use the timer to control when something happens?",
+  "When should I start the timer for a match?",
+  "What does `timer.seconds()` tell me?",
+  "What is the difference between `sleep()` and the timer?"
+ ],
+ "f036bf352ff84405": [
+  "How do I make something happen when I press a button?",
+  "What happens when I press the button a lot?",
+  "How do I only change something when the button is first pressed?",
+  "What is the difference between checking if a button is pressed now and checking if it was pressed just a moment ago?",
+  "How do I make a switch that flips back and forth when I keep pressing a button?",
+  "What does the code `open ? 0.6 : 0.2` mean?",
+  "What is the best way to make sure my action only happens once per button press?"
+ ],
+ "fd1188b2b596ebaf": [
+  "What does \"NullPointerException\" mean?",
+  "How do I stop this error?",
+  "What causes this error in FTC?",
+  "What if I forget to get something from the map?",
+  "What if I get the same thing twice?",
+  "What if I use something before I make it?",
+  "What if the main map thing is empty?"
+ ],
+ "2a5dcd3b1c671a9c": [
+  "What do I look at first when I see a robot crash error?",
+  "Where do I find the part of the error that tells me what went wrong?",
+  "How do I know which part of the error is my mistake and not the robot's code?",
+  "Where can I check the robot's error messages?",
+  "What are some common robot errors I should look for?",
+  "What does a \"NullPointerException\" mean in simple terms?",
+  "What does \"Unable to find a hardware device\" mean?"
+ ],
+ "aca414882acf45e4": [
+  "What does the first red message mean?",
+  "How do I fix the first error I see?",
+  "What causes the other red messages?",
+  "What do I do if all my code is red?",
+  "How do I fix the error about a missing semicolon?",
+  "What should I do if a class name is wrong?",
+  "What happens if I forget to tell a function what to give back?"
+ ],
+ "81068f04ea4b9afa": [
+  "Why can't I see my program on the driver screen?",
+  "Should I put a special tag above my code?",
+  "Does my program have a stop sign on it?",
+  "Is my program set up correctly in the main code?",
+  "Did I build the program right?",
+  "Is my program the only one with that name?",
+  "Do I need to restart the robot app?"
+ ],
+ "ed5a09b98fdc62d1": [
+  "What happens if the program gets stuck?",
+  "What should I check inside my main running part?",
+  "What should I do before the program starts?",
+  "What should I avoid in my main running part?",
+  "What should I not do when the program stops?",
+  "What should I do with things I open, like cameras?",
+  "What should I do when the program is finished?"
+ ],
+ "542dc5dd01842904": [
+  "What's the difference between an array and a list?",
+  "How do I loop through all the motors?",
+  "How do I set the motors to stop when power is zero?",
+  "How do I get the value at a specific spot in a list?",
+  "What happens if I try to get a spot in a list that isn't there?",
+  "Can a list get bigger or smaller?",
+  "What kind of data can I put in a list?"
+ ],
+ "2483a2963fb9106c": [
+  "How do I get things from the main robot setup?",
+  "Can I make a general robot setup for different modes?",
+  "What does the main robot setup give me?",
+  "How do I make a general robot setup for different modes?",
+  "What does the main robot setup give me?",
+  "What does the main robot setup give me?",
+  "Can I make a general robot setup for different modes?"
+ ],
+ "a3f9f2e5f2ce0203": [
+  "What is a lambda?",
+  "What does the arrow in a lambda mean?",
+  "What is a lambda used for?",
+  "Can a lambda use variables that change?",
+  "What happens if a variable in a lambda changes?",
+  "How do you use a lambda with a command library?",
+  "What is the difference between a lambda and a regular method?"
+ ],
+ "16229ad5fc34496d": [
+  "What programming language do we use?",
+  "What version of Java is used for the robot code?",
+  "What features from newer Java versions won't work?",
+  "What should we use instead of newer Java features?",
+  "Can we use Kotlin for our code?",
+  "What kind of input does the robot get?",
+  "What kind of output does the robot give?"
+ ],
+ "3b34ad43c2fd70d9": [
+  "How do I make sure a number stays between -1 and 1?",
+  "What do I need to do before I use sine, cosine, or tangent?",
+  "How do I find the straight-line distance between two points?",
+  "How do I figure out the direction of a point using angles?",
+  "How do I make a big angle difference (like 170 to -170) turn the right way?",
+  "What are some other useful math tools I can use, like finding the biggest number?",
+  "What is the correct way to write a power of a number in Java?"
+ ],
+ "93a581f6c0421cfa": [
+  "What information does this code show?",
+  "How do I see what the code thinks is happening?",
+  "What things does this code track?",
+  "If something isn't working, what should I check first?",
+  "What do I look at if nothing is moving?",
+  "What happens if a number doesn't change?",
+  "How do I see the old lines instead of new ones?"
+ ],
+ "370004fe53fc992d": [
+  "How do I tell the robot to move a certain distance?",
+  "What do I need to use to know how far the robot has gone?",
+  "How do I figure out how many motor steps it takes to move one inch?",
+  "What should I do after I tell the robot to drive?",
+  "If the robot goes too far or not far enough, what should I change?",
+  "Can I make the robot drive backward?",
+  "What do I need to know about my motors and wheels to use this code?"
+ ],
+ "fda80ce8a53d28bc": [
+  "How do I make the robot turn to a specific angle?",
+  "What part of the robot tells us which way it's facing?",
+  "What should I do before I start turning?",
+  "What happens if the robot spins the wrong way?",
+  "What should I do if the robot keeps swinging back and forth?",
+  "How do I control the speed of the motors when turning?",
+  "What should I tell the motors to do for a mecanum robot?"
+ ],
+ "fc17181600c0c1df": [
+  "How do I make the arm go to a certain height?",
+  "What buttons control the arm's height?",
+  "What does the code do to start the lift?",
+  "How do I tell the arm to stop and then move?",
+  "What happens when I use the joystick to change the height?",
+  "What are the limits for how high the arm can go?",
+  "If the arm moves the wrong way, what should I do?"
+ ],
+ "8a3629a1754afad0": [
+  "What do I need to do before the match starts?",
+  "How do I pick which team I'm on?",
+  "How do I tell the robot which side to be on?",
+  "What happens when I press the 'B' button?",
+  "What happens when I press the 'X' button?",
+  "How do I check if I chose the right side?",
+  "What message shows on the screen about my choice?"
+ ],
+ "bbb29a6c5c3dc5c8": [
+  "Can we use multiple threads in our robot code?",
+  "Do two threads using the same motor cause problems?",
+  "Does the main system handle commands one at a time?",
+  "Should we use threads to make hardware run faster?",
+  "How can we do two things at once without threads?",
+  "If we need a thread for slow math, what should we do?",
+  "When should we stop a thread if the robot is done?"
+ ],
+ "7092d08141f79efc": [
+  "What kind of writing style should we use for the robot's code?",
+  "How should we name the parts of the code?",
+  "Do we need a separate file for each robot part?",
+  "Should we use the exact same numbers everywhere in the code?",
+  "What should we write in the comments?",
+  "How should we handle old, unused code?",
+  "What should we do with saving different versions of our code?"
+ ],
+ "1c762a31f99ba287": [
+  "Which coding tool should we use?",
+  "Can we use the easy drag-and-drop coding?",
+  "Is the Java coding tool easy to use?",
+  "What is the best tool for beginners?",
+  "What is the best tool when we have a lot of code?",
+  "What tool do we need for using special code packs?",
+  "When should we switch to the big coding program?"
  ]
 }

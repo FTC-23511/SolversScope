@@ -284,15 +284,20 @@ SolversScope watches). Per-computer setup:
     `npm run test:ask-sandbox -- <engine folder> <model.gguf>` tries about 27 ways out, each also run unlocked to prove the attempt itself works. Run it after touching the lock,
     Electron or the engine. A locked process can't open its output file, so test scripts print once before creating the engine.
   - FTC library (`src/hub/ask/library.ts`, lookup `search_ftc`): `www/ask/library.json` (committed) is built by `npm run ask:library -- <ftcdocs clone> <FtcRobotController clone> <gamemanual0/gm0 clone> <frc-docs clone>`
-    from `tools/ask/library/` (`rules/*.md` = every manual rule in our own words, `basics.md`, `version.json`), FTC Docs, SDK samples, `MotorCatalog` and `RobotConstants`.
+    from `tools/ask/library/` (`rules/*.md` = every manual rule in our own words, `basics.md`, `tools.md` = software teams use such as Pedro Pathing 3, Road Runner, SolversLib, `java.md` = Java for FTC (every code block compiled against the SDK: do that again after editing one), `version.json`), FTC Docs, SDK samples, `MotorCatalog` and `RobotConstants`.
     Game Manual 0 is CC BY-NC 2.0 (fine while SolversScope is free; take it out before ever selling anything) and WPILib's docs are CC BY 4.0: keep `licenses/Game Manual 0.txt` and
-    `licenses/WPILib Docs.txt`. Pedro Pathing's docs and CTRL ALT FTC have no license, so don't copy them.
+    `licenses/WPILib Docs.txt`. Pedro Pathing's docs and CTRL ALT FTC have no license, so don't copy them:
+    `tools.md` is in our own words, with code checked against the library itself. Update it when Pedro changes its API. `npm run ask:library` with no folders rebuilds after editing only our own pages.
+    New tool names also go in `TOOL_NAMES` in `library.ts`, or the app won't search for them.
     **After a Team Update: edit the rules files and `version.json`, then rebuild.** FIRST doesn't allow its manual to be redistributed: never put its text or PDF in the repo;
     "Add official manual…" reads the user's own PDF on their computer (`manualText.ts` in `askManualWorker`, kept in IndexedDB).
     The app, not the model, decides when to search (`isFtcQuestion`, plus a second try when it says it doesn't know): the model is too small to do it reliably. Titles matter most in
     the search, so write them the way a student would ask. `npm run ask:questions -- <engine> <model>` has the model write everyday questions for each of our sections
     (`tools/ask/library/questions.json`, by hash of the text, so only changed ones are redone, about 4 s each); the search matches against them. Order: ask:library, ask:questions, ask:library.
     `test/ask/exam.json` holds questions with answers: tune on "tune" only, keep "final" for the last check. Answers that claim "no rule" get a warning added (`NO_RULE`).
+  - The user's own files (drop box in the tab): `fileStore.ts` reads files, folders and PDFs in the app and keeps their text in IndexedDB (`ask-files`); `userFiles.ts` cuts them into
+    sections and `FileIndex` picks the ones that fit a question, which the app hands over as a `search_files` lookup made for the model. The model still opens nothing. With no files its prompt
+    is exactly the same as without this. Switching a file off or removing it also drops the turns that used it (`AskChat.setFiles`). A dropped Competition Manual becomes the manual. Beside the box, logs still open as logs.
   - Offline Wikipedia (`src/main/ask/wikipedia.ts`, `askWikipedia/wikipedia.db`, gitignored, 479 MB, required by the build check): the introduction and about half of every section of
     48,684 top articles, built by `npm run ask:wikipedia -- <wikipedia_en_top_nopic zim from Kiwix> [report]` (`tools/ask/wikipedia/`, about 5 min; the user's limit is 500 MB, give or take 75).
     SQLite with a full-text index, read by the main process, never by the model's. The app decides when to look (`general.ts`: `isFactQuestion`, `isAboutLog`), after the FTC and log checks.

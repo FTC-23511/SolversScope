@@ -31,6 +31,9 @@ export const SOURCES: { [source: string]: string } = {
   rules: "rules sheet",
   manual: "official Competition Manual on this computer",
   basics: "FTC basics",
+  tools: "software FTC teams use",
+  java: "Java for FTC",
+  yours: "your file",
   docs: "FTC Docs",
   gm0: "Game Manual 0",
   frc: "WPILib docs, for FRC: the ideas apply but its classes are not in FTC",
@@ -116,11 +119,20 @@ function stem(word: string): string {
   );
 }
 
-export function terms(text: string): string[] {
+/** Names that are written as one word or two. */
+function splitNames(text: string): string {
   return text
-    .replace(/([a-z])([A-Z])/g, "$1 $2")
-    .toLowerCase()
     .replace(/april ?tag/g, "april tag")
+    .replace(/pedro ?path/g, "pedro path")
+    .replace(/road ?runner/g, "road runner")
+    .replace(/\bop mode/g, "opmode")
+    .replace(/\btele[ -]op\b/g, "teleop")
+    .replace(/solvers ?lib/g, "solvers lib")
+    .replace(/meep ?meep/g, "meep meep");
+}
+
+export function terms(text: string): string[] {
+  return splitNames(text.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase())
     .split(/[^a-z0-9]+/)
     .filter((w) => w !== "" && !STOP.has(w))
     .map(stem);
@@ -128,6 +140,18 @@ export function terms(text: string): string[] {
 
 const FTC_WORDS =
   /\b([IEAGRTC]\d{3}|ftc|first tech|biobuzz|hives?|nectar|pollen|alliances?|robots?|drivetrain|mecanum|swerve|motors?|servos?|encoders?|odometry|dead ?wheels?|pinpoint|otos|limelight|webcam|imu|gamepad|op ?modes?|teleop|tele-op|auto|autonomous|endgame|hardware ?map|set ?power|set ?position|april ?tags?|(control|expansion) hubs?|balls|rankings?|qualifiers?|driver station|driver hub|portfolio|judges?|judging|(inspire|think|connect|reach|sustain|innovate|control|design|compass) award|ranking points?|swarm|pollinator|referees?|fouls?|penalty|penalties|(yellow|red) cards?|raspberry pi|safety glasses|legal|cameras?|lift|flywheel|bulk reads?|run_to_position|3d print\w*|launch(ing)?|leagues?|the field|field size|scoring|pinning|robot inspection|gear ratios?|gearbox(es)?|sprockets?|timing belts?|linear slides?|drawer slides?|lead screws?|rigging|feedforward|kinematics|state machines?|holonomic|x-drive|dead ?wheels?|laser cut\w*|polycarbonate|PETG|XT ?30|integral windup|slew rate|the pits?|our pits?|loading zone|park(ing)?|qualif\w+|playoffs?|advance(ment)?|drive team|human player|coach|gobilda|rev robotics|andymark|starting configuration|pneumatics?|sdk|field-centric|preloads?|matches|match)\b/i;
+/** Software that FTC teams use. Checked first: "compare Road Runner and Pedro" isn't about comparing runs. */
+const TOOL_NAMES =
+  /\b(pedro ?path\w*|road ?runner|solvers ?lib|ftc ?lib|next ?ftc|meep ?meep|(ftc|acme) dashboard|slothboard|easy ?open ?cv|vision ?portal|advantage ?(scope|kit)|ftc ?scout|octo ?quad|pure pursuit|bezier|path[- ]?(following|followers?)|command[- ]based|(sloth|dairy)\b.*\b(ftc|library|hot reload|robot))\b/i;
+/** Names that are also ordinary words or people's names: only in capitals or next to the right word. */
+const TOOL_WORDS =
+  /\bOPR\b|\bPanels\b|\b(in|use|using|with|install|installing|tune|tuning|setup|set up|or) [Pp]edro\b(?! ([A-Z]|pascal))|\b[Pp]edro ([23]|paths?|auto\w*|code|library|tun\w+|follower|constants|quickstart|visualizer)\b/;
+const namesTool = (question: string) => TOOL_NAMES.test(question) || TOOL_WORDS.test(question);
+const JAVA_WORDS =
+  /\b(java|\w+Exception|stack trace|variables?|loops?|enums?|arrays?|lists?|interfaces?|inheritance|extends|constructors?|static|final|null|crash\w*|errors?|compil\w+|import|boolean|int|double|lambdas?|timers?|sleep|threads?|state machines?|toggle|op ?modes?|stuck|debug\w*|telemetry|subsystems?|classes|objects|methods?|programming|android studio|onbot|blocks)\b/i;
+/** Java questions that only make sense for a robot. Plain Java questions are for the model itself. */
+const FTC_JAVA =
+  /\b(NullPointerException|TargetPositionNotSet\w*|ElapsedTime|LinearOpMode|opModeIsActive|opModeInInit|waitForStart|onbot|\w+WasPressed|unable to find a hardware device)\b|\bstuck in (init|loop|stop|start)\b/i;
 /** FLOWER, GARDEN and CELL are also everyday words: they count in capitals or next to a game word. */
 const GAME_PLACES =
   /\b(FLOWERS?|GARDENS?|CELLS?)\b|\b(flower|garden|cell)s?\b.*\b(score|scor\w+|points?|worth|own\w*)\b|\b(points?|score|scoring|own|tall|big|high)\b.*\b(flower|garden|cell)s?\b/;
@@ -138,6 +162,7 @@ const NOT_LIBRARY =
 /** Whether the library should be searched before answering. The model is too small to decide that reliably. */
 export function isFtcQuestion(question: string, library?: LibraryIndex): boolean {
   if (/\b[IEAGRT]\d{3}\b/.test(question)) return true;
+  if (namesTool(question) || FTC_JAVA.test(question)) return true;
   if (NOT_LIBRARY.test(question)) return false;
   return FTC_WORDS.test(question) || GAME_PLACES.test(question) || (library?.closeness(question) ?? 0) >= CLOSE;
 }
@@ -230,14 +255,7 @@ export class LibraryIndex {
   search(query: string, limit: number): Section[] {
     const asked = new Set(terms(query));
     // Each word of the question counts once: as itself, or a bit less as one of the manual's words for it
-    const wanted = [
-      ...new Set(
-        query
-          .toLowerCase()
-          .replace(/april ?tag/g, "april tag")
-          .split(/[^a-z0-9]+/)
-      )
-    ]
+    const wanted = [...new Set(splitNames(query.toLowerCase()).split(/[^a-z0-9]+/))]
       .map((word) => [
         ...terms(word).map((term) => ({ term, weight: 1 })),
         ...(SAME[word] ?? SAME[word.replace(/s$/, "")] ?? []).flatMap(terms).map((term) => ({ term, weight: 0.6 }))
@@ -245,7 +263,12 @@ export class LibraryIndex {
       .filter((group) => group.length > 0);
     const ids = (query.toUpperCase().match(/\b[A-Z]\d{3}\b/g) ?? []) as string[];
     // How the question was put says which kind of text answers it
-    const wantsCode = /\b(code|sample|example|program|java|opmode|class|method)\b/i.test(query);
+    const wantsCode =
+      /\b(code|sample|example|program|java|opmode|class|method)\b|\b(write|make|create|build|do)\b.*\b(auto|autonomous|teleop|paths?|curves?|trajector\w+)\b/i.test(
+        query
+      );
+    const aboutJava = wantsCode || JAVA_WORDS.test(query);
+    const aboutTool = namesTool(query) || /\b(limelight|pinpoint|otos)\b/i.test(query);
     const wantsRule =
       /\b(rule|legal|allow|allowed|illegal|penalty|foul|points?|score|scoring|worth|limit|maximum|many|can (we|i|you|a robot))\b/i.test(
         query
@@ -254,10 +277,12 @@ export class LibraryIndex {
       rules: wantsCode ? 0.8 : wantsRule ? 1.5 : 1.2,
       manual: wantsCode ? 0.7 : 1,
       basics: 1.3,
+      tools: !aboutTool ? 0.6 : wantsRule ? 0.9 : 1.3,
       docs: wantsCode ? 1 : wantsRule ? 0.6 : 0.85,
       // Community advice on building: never the source of a rule
       gm0: wantsCode ? 0.9 : wantsRule ? 0.5 : 0.95,
       frc: wantsCode ? 0.4 : wantsRule ? 0.3 : 0.7,
+      java: aboutJava && !aboutTool ? 1.3 : 0.6,
       parts: 1.1,
       sample: wantsCode ? 1.3 : 0.6
     };
@@ -276,6 +301,15 @@ export class LibraryIndex {
       // Definitions repeat the rules in short: the rule itself has the limits and penalties
       if (entry.section.title.startsWith("Glossary")) score *= GLOSSARY;
       if (wantsCode && entry.section.title.endsWith("what it shows")) score *= 0.6;
+      if (wantsCode && entry.section.source === "tools" && entry.section.text.includes("```")) score *= 1.5;
+      // Lists the old names next to the new ones: only for those who ask about old code
+      if (
+        / 2 code in Pedro 3/.test(entry.section.title) &&
+        !/\b(2|old|older|changed?|migrat\w+|upgrad\w+|updat\w+|pathBuilder|followPath|createFollower|setStartingPose|\w*TeleOpDrive|\w+Interpolation|BezierLine|PathChain)\b/i.test(
+          query
+        )
+      )
+        score *= 0.4;
       if (entry.id !== null && ids.includes(entry.id)) score += 100;
       return { section: entry.section, score };
     });
@@ -285,7 +319,10 @@ export class LibraryIndex {
     return best
       .filter(({ section, score }) => {
         taken[section.source] = (taken[section.source] ?? 0) + 1;
-        return taken[section.source] <= (section.source === "rules" ? 3 : 2) && score >= best[0].score * 0.35;
+        return (
+          taken[section.source] <= (section.source === "rules" || (aboutTool && section.source === "tools") ? 3 : 2) &&
+          score >= best[0].score * 0.35
+        );
       })
       .slice(0, limit)
       .map((s) => s.section);

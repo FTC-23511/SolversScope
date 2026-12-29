@@ -361,15 +361,18 @@ export default class Field3dRendererImpl implements TabRenderer {
     if ("orbitFov" in state && typeof state.orbitFov === "number") {
       this.orbitFov = state.orbitFov;
     }
+    // A camera sitting on its own target can't orbit or zoom. That is what a view saved before its first render holds
+    // (the origin, or just above it once the ground limit has moved it), so it means "not placed yet".
     if (
       "cameraPosition" in state &&
       checkArrayType(state.cameraPosition, "number") &&
       (state.cameraPosition as number[]).length === 3 &&
-      !(state.cameraPosition as number[]).every((x) => x === 0) &&
       "cameraTarget" in state &&
       checkArrayType(state.cameraTarget, "number") &&
       (state.cameraTarget as number[]).length === 3 &&
-      !(state.cameraTarget as number[]).every((x) => x === 0)
+      new THREE.Vector3(...(state.cameraPosition as [number, number, number])).distanceTo(
+        new THREE.Vector3(...(state.cameraTarget as [number, number, number]))
+      ) > 1e-3
     ) {
       this.controls.setLookAt(
         ...(state.cameraPosition as [number, number, number]),

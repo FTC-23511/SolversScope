@@ -9,6 +9,7 @@ import LoggableType from "../shared/log/LoggableType";
 import TabType, { SOLVERS_TAB_TYPES } from "../shared/TabType";
 import { createUUID } from "../shared/util";
 import { applyFlowerAnimation } from "./flowerAnim";
+import { defaultPollenKey, usePollenSource } from "./missMask";
 
 /**
  * Opening a BioBuzz robot-code sim log (the robot repo's `simAuto` / sim tests) with no field views set up
@@ -326,6 +327,47 @@ function addAutoCheckTab() {
   window.tabs.restoreState(state);
 }
 
+/**
+ * Fills empty 3D Field tabs from the open sim log, so a new 3D tab plays the run instead of showing an empty field.
+ * Copies a 3D tab that already shows the run (same robot CAD, field and pieces), else uses the sim layout's 3D tab.
+ */
+export async function fillEmpty3dTabs(): Promise<void> {
+  type State = { sources?: { logKey: string }[] } | null;
+  const showsRun = (state: State) => state?.sources?.some((source) => source.logKey === SIM_ROBOT_KEY) ?? false;
+  const hasSimLog = () => window.log.getFieldKeys().includes(SIM_ROBOT_KEY);
+  const findEmpty = () =>
+    window.tabs
+      .findControllers(TabType.Field3d)
+      .filter((controller) => (controller.saveState() as State)?.sources?.length === 0);
+  if (!hasSimLog() || findEmpty().length === 0) return;
+
+  const configured = window.tabs
+    .findControllers(TabType.Field3d)
+    .map((controller) => controller.saveState() as State)
+    .find(showsRun);
+  if (configured !== undefined) {
+    findEmpty().forEach((controller) => controller.restoreState(structuredClone(configured)));
+    return;
+  }
+
+  let layoutState: State | undefined;
+  try {
+    const layout = await (await fetch(SIM_LAYOUT_URL)).json();
+    const tabs = layout.hubs?.[0]?.state?.tabs?.tabs as TabsState["tabs"] | undefined;
+    layoutState = tabs?.find((tab) => tab.type === TabType.Field3d)?.controller as State | undefined;
+  } catch (error) {
+    console.error("Could not load the BioBuzz sim layout", error);
+  }
+  if (!layoutState || !hasSimLog()) return;
+  findEmpty().forEach((controller) => controller.restoreState(structuredClone(layoutState)));
+  syncFieldToLog();
+  usePollenSource(defaultPollenKey());
+  if (!window.preferences?.plainMode) {
+    addMatchMissesSource();
+    checkRobotModel();
+  }
+}
+
 /** When the run starts: the auto's START (after INIT), else the start of the log. */
 function startTime(): number {
   const range = window.log.getTimestampRange();
@@ -404,6 +446,7 @@ export async function maybeApplySimLayout(logName: string): Promise<void> {
     window.tabs.restoreState(merged);
   }
 
+  await fillEmpty3dTabs(); // 3D tabs opened before the log
   useTippingField();
   restoreRealSources();
   restoreHiveModels();

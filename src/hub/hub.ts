@@ -10,6 +10,7 @@ import Preferences, { getRobotAddress } from "../shared/Preferences";
 import Selection from "../shared/Selection";
 import { SolversScopeAssets } from "../shared/SolversScopeAssets";
 import { SourceListItemState, SourceListTypeMemory } from "../shared/SourceListConfig";
+import TabType from "../shared/TabType";
 import { Distribution, DISTRIBUTION, IS_LITE } from "../shared/buildConstants";
 import Log from "../shared/log/Log";
 import { MERGE_PREFIX } from "../shared/log/LogKeyUtils";
@@ -37,6 +38,7 @@ import { OnlineService } from "./multiplayer/Online";
 import { importCadFile, isCadFile, openRobotCadImport, robotCadAdded } from "./robotCadImport";
 import { handleRunsList, rememberRunFolder } from "./runPicker";
 import {
+  fillEmpty3dTabs,
   maybeApplySimLayout,
   removeSolversTabs,
   retryRobotModelCheck,
@@ -983,6 +985,7 @@ async function handleMainMessage(message: NamedMessage) {
 
     case "new-tab":
       window.tabs.addTab(message.data);
+      if (message.data === TabType.Field3d) void fillEmpty3dTabs(); // SolversScope: a new 3D tab plays the open sim run
       break;
 
     case "new-satellite":

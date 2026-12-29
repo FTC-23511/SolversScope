@@ -2277,6 +2277,7 @@ div.ask section.ask-chat {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  overflow-y: auto;
   padding: 14px 18px 10px 18px;
 }
 
@@ -2293,9 +2294,111 @@ div.ask span.ask-private {
   color: var(--ss-text-dim);
 }
 
+div.ask section.ask-files {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+div.ask div.ask-drop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 8px 12px;
+  border: 1px dashed var(--ss-border-strong);
+  border-radius: var(--ss-radius);
+}
+
+/* Once there are files, the box is one short line: the chat needs the room */
+div.ask section.has-files div.ask-drop {
+  padding: 4px 12px;
+}
+
+div.ask section.has-files span.ask-drop-big {
+  flex: 1 1 180px;
+  font-weight: normal;
+}
+
+div.ask section.has-files span.ask-drop-small {
+  display: none;
+}
+
+div.ask div.ask-drop.over {
+  border-color: var(--ss-accent);
+  background-color: var(--ss-accent-soft);
+}
+
+div.ask span.ask-drop-big {
+  font-weight: 700;
+}
+
+div.ask span.ask-drop-small {
+  flex: 1 1 200px;
+  font-size: 12px;
+  color: var(--ss-text-dim);
+}
+
+div.ask div.ask-drop button {
+  padding: 5px 12px;
+  font-family: var(--ss-font-mono, inherit);
+  font-size: 12px;
+  color: var(--ss-text);
+  border: 1px solid var(--ss-border-strong);
+  border-radius: var(--ss-radius);
+}
+
+div.ask ul.ask-file-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 62px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+div.ask ul.ask-file-list li {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  font-size: 12px;
+  background-color: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+}
+
+div.ask ul.ask-file-list label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 3px 0 3px 8px;
+}
+
+div.ask ul.ask-file-list label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+div.ask button.ask-file-remove {
+  padding: 3px 8px;
+  font-size: 11px;
+  color: var(--ss-text-dim);
+  background: none;
+  border: none;
+}
+
+div.ask p.ask-file-note {
+  margin: 0;
+  font-size: 12px;
+}
+
 div.ask div.ask-messages {
-  flex: 1 1 0;
-  min-height: 0;
+  flex: 1 0 140px;
+  height: 0;
   overflow-y: auto;
   user-select: text;
 }

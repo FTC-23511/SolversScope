@@ -4,14 +4,15 @@
 // license that can be found in the LICENSE file
 // at the root directory of this project.
 
-/** Reads the Competition Manual PDF off the UI thread (see ask/manualText.ts). */
+/** Reads the Competition Manual, or any PDF the user gives Ask, off the UI thread (see ask/manualText.ts). */
 
-import { readManual } from "./ask/manualText";
+import { readAnyPdf, readManual } from "./ask/manualText";
 
 self.onmessage = async (event) => {
   self.onmessage = null;
   try {
-    self.postMessage({ library: await readManual(event.data as Uint8Array) });
+    const { data, any } = event.data as { data: Uint8Array; any: boolean };
+    self.postMessage(any ? await readAnyPdf(data) : { library: await readManual(data) });
   } catch (error) {
     self.postMessage({ error: error instanceof Error ? error.message : String(error) });
   }

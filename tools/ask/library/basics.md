@@ -91,7 +91,7 @@ No. The BIOBUZZ AprilTags are on the HIVE CELLS, which move when the HIVE tips, 
 - goBILDA Pinpoint: a small computer that reads two pods and its own IMU and gives x, y and heading.
 - SparkFun OTOS: an optical sensor that looks at the tiles.
 - AprilTags: when tags are fixed to the field, a camera can work out the robot's place and correct drift. Not this season: the BIOBUZZ tags are on the HIVE CELLS and move when it tips, so the SDK 12.0 notes say they are not suitable for finding the robot's place on the field. Use them to aim at the CELL.
-Common path-following libraries that teams use are Road Runner and Pedro Pathing.
+Common path-following libraries that teams use are Pedro Pathing and Road Runner: they use the position to drive the robot along a path.
 
 ## Why a loop is slow, and how to speed it up
 Every hardware read or write takes a few milliseconds. Turn on bulk reads: set every `LynxModule` to `LynxModule.BulkCachingMode.AUTO` (or MANUAL and clear the cache once per loop), so all encoders on a hub are read together. Don't write the same power again and again. I2C sensors are the slowest, so read them only when needed. `sleep()` in a loop also stops everything else.

@@ -247,13 +247,13 @@ The two GARDENS are in opposite corners of the FIELD. In the drawings the red GA
 (Manual sections 9.3 and 9.4, pages 65, 66 and 67)
 
 ## ALLIANCE AREA: size and which side is red
-The ALLIANCE AREA is where the DRIVE TEAMS stand during a MATCH, just outside the FIELD. It is about 97 in. wide by 54 in. deep (246.40 x 137.15 cm) with no height limit, marked by tape in the ALLIANCE's color, and the tape is included.
+The ALLIANCE AREA is where the DRIVE TEAMS stand during a MATCH, behind the clear FIELD wall ("the glass"). Each team may have up to 4 people there: its DRIVE TEAM. It is about 97 in. wide by 54 in. deep (246.40 x 137.15 cm) with no height limit, marked by tape in the ALLIANCE's color, and the tape is included.
 Seen from the main audience side, the red ALLIANCE AREA is on the left and blue is on the right.
 The event may supply short tables, stands or stools near the perimeter for OPERATOR CONSOLES. Teams may not move or remove them without permission from the Head REFEREE, FIELD Supervisor or FTA.
 (Manual sections 9.3 and 9.5, pages 65 and 68)
 
-## Tape lines, and the difference between a "zone" and an "area"
-A "zone" is a space inside the FIELD, such as the LOADING ZONE. An "area" is a space outside it, such as the ALLIANCE AREA.
+## Tape lines on the FIELD floor, and the difference between a "zone" and an "area"
+(This is about the FIELD floor, not about tape on a ROBOT.) A "zone" is a space inside the FIELD, such as the LOADING ZONE. An "area" is a space outside it, such as the ALLIANCE AREA.
 FIELD lines are 1 in. (2.50 cm) or 2 in. (5.10 cm) wide gaffer tape, ProGaff Premium Professional Grade or similar, in red and electric blue unless stated otherwise. Outside the FIELD, events may use other tape types and widths.
 No tape line crosses a TILE seam this season, so events are encouraged to lay each line as one continuous strip instead of in pieces.
 (Manual section 9.3, page 65)

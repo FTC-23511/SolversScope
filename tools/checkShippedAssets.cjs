@@ -67,6 +67,9 @@ exports.default = async function (context) {
       throw new Error("Installer would be missing SolversScope/" + file + ". Run `npm run ask:engine` (see setup.md).");
     }
   }
+  if (!fs.existsSync(path.join(root, "docs", "build", "index.html"))) {
+    throw new Error("Installer would be missing the documentation. Run `npm run docs:build-embed` (after `npm install` in docs/).");
+  }
   const missing = REQUIRED.filter((name) => {
     const p = name.includes("/") ? path.join(root, name) : path.join(root, "lite", "static", "bundledAssets", name);
     return !fs.existsSync(p) && !fs.existsSync(path.join(root, "bundledAssets", name));

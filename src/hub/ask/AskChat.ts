@@ -9,13 +9,15 @@
 import { badAnswer, BLOCKED_ANSWER, checkQuestion } from "./askFilter";
 import { AskSource, describeLog, firstLookups, runTool, searchFiles } from "./askTools";
 import { evaluate, findWrongSum, showNumber, workOut } from "./calculator";
-import { isAboutLog, isFactQuestion, isOurGame, needsThought, wikipediaText } from "./general";
+import { CHECK_PROGRAM, fixFtcCode, PROGRAM_GUIDE, PROGRAM_START, wantsProgram } from "./ftcCode";
+import { difficulty, isAboutLog, isFactQuestion, isOurGame, wikipediaText } from "./general";
 import { isFtcQuestion, mayBeFtc } from "./library";
 import {
   closeBeforeCall,
   endThinking,
   isThinking,
   madeCall,
+  NO_THOUGHT,
   parseCall,
   pastAnswer,
   systemTurn,
@@ -50,9 +52,10 @@ export interface AskUpdate {
 
 const TOO_MUCH = "That question needs more than the model can read at once.";
 const MAX_LOOKUPS = 8;
+const MAX_SEARCHES = 3;
 const MAX_TOKENS = 1500;
-/** Characters of thinking before every answer (100 take about 1.5 s): then it has to answer with what it has. */
-const THOUGHT = { hard: 2000, usual: 900, afterLookup: 500, workedOut: 250 };
+/** Characters of thinking before an answer, by how hard the question is (100 take about 1.5 s): then it has to answer with what it has. */
+const THOUGHT = { hard: 2000, medium: 900, easy: 0, afterLookup: 500 };
 /** Signs that it took "the search didn't show it" for "there is no such rule". */
 const NO_RULE =
   /\b(rules?|manual|library|results?|documentation|information)\b[^.\n]{0,60}\b(do|does|did)(n't| not) (specify|say|state|mention|give|include|list|set)|(\bnot|n't) (specified|mentioned|find|found)\b|\bno (specific|mention)\b/i;
@@ -127,10 +130,14 @@ export default class AskChat {
     let turn = head;
     const asked = new Set<string>();
     let retried = false;
+    let nudged = false;
     const logOpen = this.source.log.getFieldCount() > 0;
     const creative = CREATIVE.test(question) && !isOurGame(question);
-    const hard = needsThought(question) && !(logOpen && isAboutLog(question, true));
-    let thought = hard ? THOUGHT.hard : THOUGHT.usual;
+    const level = difficulty(question);
+    // The numbers of a log question are looked up, not worked out
+    /** What its answer has to start with. */
+    let opening = "";
+    let thought = THOUGHT[level === "hard" && logOpen && isAboutLog(question, true) ? "medium" : level];
     const inFiles = this.searchFiles(question, update);
     if (inFiles !== "") onUpdate(update);
     turn += inFiles;
@@ -139,11 +146,17 @@ export default class AskChat {
     turn += sums;
     if (sums !== "" && !isOurGame(question)) {
       // The answer is worked out already
-      thought = THOUGHT.workedOut;
+      thought = 0;
     } else if (inFiles !== "" && this.source.files?.isAbout(question)) {
       // "What does my code do?": the file is the answer, the rest would only distract
     } else if (!creative && isFtcQuestion(question, this.source.library)) {
-      turn += this.searchLibrary(question, update);
+      const programs = wantsProgram(question) ? this.findPrograms(question, update) : "";
+      turn += programs === "" ? this.searchLibrary(question, update) : programs;
+      if (programs !== "") {
+        opening = PROGRAM_START;
+        // Thinking first made it stray from the programs that work
+        thought = 0;
+      }
       onUpdate(update);
     } else {
       for (const { name, args } of firstLookups(question, this.source)) {
@@ -166,7 +179,7 @@ export default class AskChat {
       turn = head = userTurn(question + GENERAL);
     const start = turn;
     for (;;) {
-      const result = await this.write(turn, question, thought, (draft) => {
+      const result = await this.write(turn, question, thought, opening, (draft) => {
         update.thinking = isThinking(draft);
         update.text = visibleText(draft);
         if (badAnswer(update.text)) update.text = BLOCKED_ANSWER;
@@ -202,6 +215,7 @@ export default class AskChat {
         mayBeFtc(question)
       ) {
         retried = true;
+        thought = Math.max(thought, THOUGHT.medium);
         turn = userTurn(question) + this.searchLibrary(question, update);
         onUpdate(update);
         continue;
@@ -216,6 +230,7 @@ export default class AskChat {
         NOT_THERE.test(said)
       ) {
         retried = true;
+        thought = Math.max(thought, THOUGHT.medium);
         update.lookups.length = 0;
         const facts = await this.searchWikipedia(question, update);
         turn = facts === "" ? userTurn(question + NOT_FTC) : userTurn(question) + facts;
@@ -232,6 +247,7 @@ export default class AskChat {
         !NEEDS_INTERNET.test(question)
       ) {
         retried = true;
+        thought = Math.max(thought, THOUGHT.medium);
         turn = userTurn(question + NOT_FTC);
         continue;
       }
@@ -244,6 +260,7 @@ export default class AskChat {
           (logOpen && !mayBeFtc(question) && ASKS_BACK.test(said)))
       ) {
         retried = true;
+        thought = Math.max(thought, THOUGHT.medium);
         // Keep what it already found, or it says that it can't get it
         const found = turn.slice(head.length);
         const hint = update.lookups.some((l) => l.ok && l.name === "search_ftc")
@@ -253,7 +270,8 @@ export default class AskChat {
         continue;
       }
       if (call === null || update.lookups.length >= MAX_LOOKUPS) {
-        update.text = visibleText(result.text);
+        update.text = fixFtcCode(visibleText(result.text));
+        if (opening === PROGRAM_START) update.text += CHECK_PROGRAM;
         if (result.reason === "length")
           update.text += "\n\n(Stopped here: the answer got too long. Ask it to continue.)";
         if (update.lookups.some((l) => l.name === "search_ftc") && NO_RULE.test(said)) update.text += CHECK_MANUAL;
@@ -296,11 +314,19 @@ export default class AskChat {
       // Asking the same thing again means it is stuck: tell it to finish
       const key = call.name + JSON.stringify(call.args);
       const repeated = known || asked.has(key);
+      // Or it goes on searching for one that says it all
+      const searches = update.lookups.filter((l) => l.name === "search_ftc").length;
       const nudge =
-        repeated || update.lookups.length === MAX_LOOKUPS
+        repeated || searches >= MAX_SEARCHES || update.lookups.length === MAX_LOOKUPS
           ? " You already have this. Answer now with what you know."
           : "";
       asked.add(key);
+      // Told to answer, it looked things up again
+      if (nudged) {
+        opening = "From what I found: ";
+        thought = 0;
+      }
+      nudged = nudge !== "";
       turn += result.text + toolResponse(repeated ? nudge.trim() : outcome.text + nudge);
     }
   }
@@ -318,8 +344,14 @@ export default class AskChat {
    * Has the model write. At the first wrong sum it is stopped and goes on from the correct number, and thinking that takes
    * too long is ended so that it answers.
    */
-  private async write(turn: string, question: string, thought: number, onDraft: (draft: string) => void) {
-    let kept = THINK_FIRST;
+  private async write(
+    turn: string,
+    question: string,
+    thought: number,
+    opening: string,
+    onDraft: (draft: string) => void
+  ) {
+    let kept = opening !== "" ? NO_THOUGHT + opening : thought > 0 ? THINK_FIRST : NO_THOUGHT;
     // The markers around the thinking aren't part of a sum
     const wrongSum = (text: string) =>
       findWrongSum(
@@ -369,6 +401,17 @@ export default class AskChat {
       ok: true
     });
     return madeCall("search_files", { search: text }) + toolResponse(found);
+  }
+
+  /** The programs closest to the one asked for, for the model to start from. */
+  private findPrograms(question: string, update: AskUpdate): string {
+    const text = question.trim();
+    const found = this.source.library.search(text, 3, "programs");
+    if (found.length === 0) return "";
+    this.ftcTopic = text;
+    const result = found.map((s) => s.title + "\n" + s.text).join("\n\n");
+    update.lookups.push({ name: "search_ftc", label: "Looked for programs like it", result, ok: true });
+    return madeCall("search_ftc", { search: text }) + toolResponse(result + PROGRAM_GUIDE);
   }
 
   /** Searches the FTC library for the model, before it answers. */

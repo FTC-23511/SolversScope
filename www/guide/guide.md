@@ -441,7 +441,8 @@ help with code, FTC rules ("How many points is a HIVE tip worth?"), the open log
   filter can make mistakes: if it stops a normal question, ask it another way. Nothing it stops is saved or reported.
 - **Click a time** in an answer to jump there on the timeline.
 - **Whose model it is:** SolversScope runs Granite 4.2, an open model by IBM (Apache 2.0 license).
-- **It thinks first:** Ask works every question out before it answers. Most answers take 10 to 20 seconds, hard ones up to a minute.
+- **Robot code:** ask for a TeleOp or an auto ("Write a TeleOp with mecanum drive and a claw"). Ask starts from programs that are known to compile. Still build it in Android Studio, change the names to yours and test with the wheels off the ground.
+- **It thinks when it needs to:** easy questions are answered right away. For harder ones Ask works the answer out first, which can take up to a minute.
 - **Check it:** it is a small AI model and it makes mistakes. Open **Looked up** under an answer to see the data it used,
   and look at the log yourself before changing anything on the robot.
 - General answers come from the offline Wikipedia and from what the model learned in training, so it doesn't know recent news,

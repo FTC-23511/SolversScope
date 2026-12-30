@@ -416,6 +416,26 @@ while (opModeIsActive()) {
 ```
 The order matters: target first, then `RUN_TO_POSITION`, then power. The motor holds the height by itself. Find your own numbers by moving it by hand and reading the telemetry. If it goes the wrong way, reverse the motor.
 
+## Hold an arm at a position with a PID controller (Java code)
+```java
+double kP = 0.005, kI = 0, kD = 0.0002;
+double target = 500; // encoder ticks
+double sum = 0, lastError = 0;
+ElapsedTime timer = new ElapsedTime();
+waitForStart();
+timer.reset();
+while (opModeIsActive()) {
+  double dt = Math.max(timer.seconds(), 0.001);
+  timer.reset();
+  double error = target - arm.getCurrentPosition();
+  sum = Range.clip(sum + error * dt, -1000, 1000); // limits windup
+  double power = kP * error + kI * sum + kD * (error - lastError) / dt;
+  lastError = error;
+  arm.setPower(Range.clip(power, -1, 1));
+}
+```
+The motor runs with `RUN_WITHOUT_ENCODER`, which still reads the encoder. Tune kP first until it gets there without swinging, then a little kD, and kI only if it stops short. An arm that sags needs a constant power against gravity more than it needs kI.
+
 ## Choose the alliance and start side before the match (Java code)
 ```java
 boolean isRed = true;

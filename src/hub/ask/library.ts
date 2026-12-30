@@ -33,6 +33,7 @@ export const SOURCES: { [source: string]: string } = {
   basics: "FTC basics",
   tools: "software FTC teams use",
   java: "Java for FTC",
+  programs: "complete FTC program that compiles",
   yours: "your file",
   docs: "FTC Docs",
   gm0: "Game Manual 0",
@@ -142,7 +143,7 @@ export function terms(text: string): string[] {
 }
 
 const FTC_WORDS =
-  /\b([IEAGRTC]\d{3}|ftc|first tech|biobuzz|hives?|nectar|pollen|alliances?|robots?|drivetrain|mecanum|swerve|motors?|servos?|encoders?|odometry|dead ?wheels?|pinpoint|otos|limelight|webcam|imu|gamepad|op ?modes?|teleop|tele-op|auto|autonomous|endgame|hardware ?map|set ?power|set ?position|april ?tags?|(control|expansion) hubs?|balls|rankings?|qualifiers?|driver station|driver hub|portfolio|engineering notebooks?|judges?|judging|(inspire|think|connect|reach|sustain|innovate|control|design|compass) award|ranking points?|swarm|pollinator|referees?|fouls?|penalty|penalties|(yellow|red) cards?|raspberry pi|safety glasses|legal|cameras?|lift|flywheel|bulk reads?|run_to_position|3d print\w*|launch(ing)?|leagues?|(distance|colou?r|touch) sensors?|the field|field size|scoring|pinning|robot inspection|gear ratios?|gearbox(es)?|sprockets?|timing belts?|linear slides?|drawer slides?|lead screws?|rigging|feedforward|kinematics|state machines?|holonomic|x-drive|dead ?wheels?|laser cut\w*|polycarbonate|PETG|XT ?30|integral windup|slew rate|the pits?|our pits?|loading zone|park(ing)?|qualif\w+|playoffs?|advance(ment)?|drive team|human player|coach|gobilda|rev robotics|andymark|starting configuration|pneumatics?|sdk|field-centric|preloads?|matches|match)\b/i;
+  /\b([IEAGRTC]\d{3}|ftc|first tech|biobuzz|hives?|nectar|pollen|alliances?|robots?|drivetrain|mecanum|swerve|motors?|servos?|encoders?|odometry|dead ?wheels?|pinpoint|otos|limelight|webcam|imu|gamepad|op ?modes?|teleop|tele-op|auto|autonomous|endgame|hardware ?map|set ?power|set ?position|april ?tags?|(control|expansion) hubs?|balls|rankings?|qualifiers?|driver station|driver hub|portfolio|engineering notebooks?|judges?|judging|(inspire|think|connect|reach|sustain|innovate|control|design|compass) award|ranking points?|swarm|pollinator|referees?|fouls?|penalty|penalties|(yellow|red) cards?|raspberry pi|safety glasses|legal|cameras?|lift|flywheel|bulk reads?|run_to_position|3d print\w*|launch(ing)?|leagues?|(distance|colou?r|touch) sensors?|the field|field size|scoring|pinning|robot inspection|gear ratios?|gearbox(es)?|sprockets?|timing belts?|linear slides?|drawer slides?|lead screws?|rigging|feedforward|kinematics|state machines?|holonomic|x-drive|dead ?wheels?|laser cut\w*|polycarbonate|PETG|XT ?30|integral windup|slew rate|the pits?|our pits?|loading zone|park(ing)?|qualif\w+|playoffs?|advance(ment)?|drive team|human player|coach|time-?outs?|the glass|gobilda|rev robotics|andymark|starting configuration|pneumatics?|sdk|field-centric|preloads?|matches|match)\b/i;
 /** Software that FTC teams use. Checked first: "compare Road Runner and Pedro" isn't about comparing runs. */
 const TOOL_NAMES =
   /\b(pedro ?path\w*|road ?runner|solvers ?lib|ftc ?lib|next ?ftc|meep ?meep|(ftc|acme) dashboard|slothboard|easy ?open ?cv|vision ?portal|advantage ?(scope|kit)|ftc ?scout|octo ?quad|pure pursuit|bezier|path[- ]?(following|followers?)|command[- ]based|(sloth|dairy)\b.*\b(ftc|library|hot reload|robot))\b/i;
@@ -255,7 +256,8 @@ export class LibraryIndex {
     return Math.max(0, ...this.entries.flatMap((e) => e.asks.map((ask) => this.alike(wanted, ask))));
   }
 
-  search(query: string, limit: number): Section[] {
+  /** `only`: the kind of section to look in. Whole programs are only found when asked for. */
+  search(query: string, limit: number, only?: string): Section[] {
     const asked = new Set(terms(query));
     // Each word of the question counts once: as itself, or a bit less as one of the manual's words for it
     const wanted = [...new Set(splitNames(query.toLowerCase()).split(/[^a-z0-9]+/))]
@@ -291,7 +293,10 @@ export class LibraryIndex {
       parts: 1.1,
       sample: wantsCode ? 1.3 : 0.6
     };
-    const scored = this.entries.map((entry) => {
+    const entries = this.entries.filter(({ section: { source } }) =>
+      only === undefined ? source !== "programs" : source === only
+    );
+    const scored = entries.map((entry) => {
       const value = ({ term, weight }: { term: string; weight: number }) => {
         const count = entry.counts.get(term);
         if (count === undefined) return 0;
@@ -329,7 +334,8 @@ export class LibraryIndex {
       .filter(({ section, score }) => {
         taken[section.source] = (taken[section.source] ?? 0) + 1;
         return (
-          taken[section.source] <= (section.source === "rules" || (aboutTool && section.source === "tools") ? 3 : 2) &&
+          taken[section.source] <=
+            (section.source === "rules" || only !== undefined || (aboutTool && section.source === "tools") ? 3 : 2) &&
           score >= best[0].score * 0.35
         );
       })

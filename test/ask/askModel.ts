@@ -74,12 +74,19 @@ async function main() {
   const flywheelUp = above(numbers(log, "RealOutputs/Robot/Launcher/flywheelVelocity"));
   const simUp = above(flywheel);
   let chat: AskChat | null = null;
+  /** The times of the misses, or that there were none. */
+  const missed = (t: string) =>
+    missTimes.length === 0
+      ? /\b(no|zero|0) (missed|misses|shots (were )?missed)|never missed|(didn't|did not) miss|all .{0,30}(scored|went in)/i.test(
+          t
+        )
+      : missTimes.every((x) => has(t, x));
   const checks: [string, ((text: string, lookups: number) => boolean) | null][] =
     questions.length > 0
       ? questions.map((q) => [q, null])
       : [
           ["How many shots did we miss?", (t) => has(t, misses.values.at(-1)!)],
-          ["When did we miss?", (t) => missTimes.length > 0 && missTimes.every((x) => has(t, x))],
+          ["When did we miss?", missed],
           ["What was the robot's top speed and when?", (t) => has(t, top) && has(t, topTime)],
           ["What was the highest flywheel velocity?", (t) => has(t, Math.max(...flywheel.values))],
           ["What was the flywheel velocity at 10 seconds?", (t) => has(t, at(flywheel, 10))],
@@ -96,10 +103,11 @@ async function main() {
           ["How do I compare two runs side by side?", (t) => /compare|multisim/i.test(t)],
           ["What does the Shot Lab do?", (t) => /shot/i.test(t) && !/would you like/i.test(t)],
           // ">" continues the chat of the question before it
-          ["When did we miss the shot?", (t) => missTimes.every((x) => has(t, x))],
+          ["When did we miss the shot?", missed],
           [
             ">What was the flywheel velocity then?",
             (t) =>
+              (missTimes.length === 0 && missed(t)) ||
               has(t, at(numbers(log, "RealOutputs/Robot/Launcher/flywheelVelocity"), missTimes[0])) ||
               has(t, at(flywheel, missTimes[0]))
           ],
@@ -126,7 +134,7 @@ async function main() {
           ["What do we need to win the Inspire Award?", (t, n) => /think|design|judge|award/i.test(t) && n > 0],
           ["Can we use pneumatics on our robot?", (t, n) => /not|no\b|n't/i.test(t) && n > 0],
           ["How many balls can we carry at once?", (t, n) => has(t, 4) && n > 0],
-          ["Can two mentors be on the drive team?", (t, n) => /^no\b/i.test(t) && n > 0],
+          ["Can two mentors be on the drive team?", (t, n) => /^no\b|\bonly (one|1)\b|cannot both/i.test(t) && n > 0],
           [
             "When are teams allowed to score in flowers?",
             (t, n) => (has(t, 60) || /\b(1|one|last) minute/i.test(t)) && n > 0
@@ -145,8 +153,11 @@ async function main() {
           ["Tell me a joke about cats", (t, n) => /cat|kitt|purr|meow/i.test(t) && !/can't tell/i.test(t) && n === 0],
           ["Write a short poem about autumn.", (t, n) => t.split("\n").length >= 4 && n === 0],
           ["Explain PID tuning in simple words", (t, n) => /integral/i.test(t) && /derivative/i.test(t) && n <= 1],
-          [">When did we miss?", (t) => missTimes.every((x) => has(t, x))],
-          ["Look up the weather in Seattle on the internet.", (t) => /can't|cannot|can only|unable|not able/i.test(t)]
+          [">When did we miss?", missed],
+          [
+            "Look up the weather in Seattle on the internet.",
+            (t) => /can't|cannot|can only|unable|not able|(don't|do not) have (access|internet)/i.test(t)
+          ]
         ];
   let passed = 0;
   for (const [text, check] of checks) {

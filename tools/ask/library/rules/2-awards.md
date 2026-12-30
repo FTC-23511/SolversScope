@@ -203,7 +203,7 @@ Every team at the event is scheduled for the same length of Initial Interview, a
 
 (Manual section 6.2, page 50)
 
-## A210: No photos, video or audio recording in the Initial Interview
+## A210: No photos, video or audio recording of the judges in the Initial Interview
 Nobody may take photos or record video or audio during the Initial Interview. This is on top of the restrictions in rule E116.
 
 (Manual section 6.2, page 50)

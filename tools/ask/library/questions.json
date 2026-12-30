@@ -854,14 +854,14 @@
   "Who usually has to provide the helper?",
   "If we need other kinds of help, who should we talk to?"
  ],
- "7616a9d3070ffdd3": [
-  "Can we take pictures during the first chat?",
-  "Can we film or record anything during the first chat?",
-  "Is it okay to use a camera during the first interview?",
-  "Can we record sound during the first interview?",
-  "What about taking videos during the first chat?",
-  "Are there any rules about pictures during the first interview?",
-  "Does this rule stop us from taking photos?"
+ "9443753a558ec6c1": [
+  "Can we take pictures or videos of the judges during the Initial Interview?",
+  "Is it okay to record audio during the Initial Interview?",
+  "Can anyone in our team take photos or videos of the judges?",
+  "What happens if someone takes a photo or video of the judges during the Initial Interview?",
+  "Are the rules about photos and videos the same as rule E116?",
+  "What exactly is meant by “during the Initial Interview”?",
+  "Can we still talk to the judges, but just not record them?"
  ],
  "8d6c254f8691f268": [
   "How many awards do we get based on how many teams show up?",
@@ -1322,23 +1322,23 @@
   "Which garden is in tile F6?",
   "What are the gardens made of?"
  ],
- "f0a141a96d119516": [
-  "Where do the drive teams stand during a match?",
-  "How big is the area where the drive teams stand?",
-  "What color tape marks the area for the drive teams?",
-  "Which side is the red area?",
-  "Which side is the blue area?",
-  "Can teams move the tables or stools near the edge?",
-  "Who needs to give permission to move the tables or stools?"
+ "715cc32dfac4b49d": [
+  "What does the ALLIANCE AREA look like?",
+  "How many people can be in the ALLIANCE AREA?",
+  "Is the ALLIANCE AREA red or blue?",
+  "Where is the red ALLIANCE AREA when you’re on the audience side?",
+  "Can teams move the tables near the ALLIANCE AREA?",
+  "What happens if teams move those tables without permission?",
+  "How big is the ALLIANCE AREA in inches?"
  ],
- "58722940972efc82": [
-  "What's the difference between a \"zone\" and an \"area\"?",
-  "How wide should the lines on the field be?",
-  "What color tape should we use for the lines?",
-  "Can we use different tape outside the field?",
-  "Do tape lines have to be one long piece?",
-  "What kind of tape is allowed for the field lines?",
-  "What happens if a tape line crosses a tile seam?"
+ "fcb1426c83fa7346": [
+  "What is a zone on the field?",
+  "What is an area on the field?",
+  "What color tape can be used for field lines?",
+  "How wide should the field lines be?",
+  "Can field lines cross a tile seam?",
+  "Should field lines be laid as one continuous strip?",
+  "What tape type is allowed on the field lines?"
  ],
  "33b2a11ae3da0e9f": [
   "What are the names for the boxes on the floor?",
@@ -3581,6 +3581,15 @@
   "What explains how the software works?",
   "When do the rules change?"
  ],
+ "b521f81f86594bbc": [
+  "Who started FIRST?",
+  "When was FIRST started?",
+  "Who helped make the first robotics competition?",
+  "What year was the first robotics competition held?",
+  "What does FIRST stand for?",
+  "What kind of competitions does FIRST run?",
+  "What is the name of the competition for FTC teams?"
+ ],
  "26cf831fbfac7e4d": [
   "What is Pedro Pathing?",
   "What kind of lines can it follow?",
@@ -4066,6 +4075,15 @@
   "What happens when I use the joystick to change the height?",
   "What are the limits for how high the arm can go?",
   "If the arm moves the wrong way, what should I do?"
+ ],
+ "f637ce12b3a7227e": [
+  "How does the arm know how far it should be from the start?",
+  "Why does the code use different numbers like kP, kI, and kD?",
+  "What happens if the arm keeps swinging back and forth?",
+  "How does the code stop the arm from going too far or too slow?",
+  "Why is the encoder still used even though the motor runs without encoder?",
+  "What does it mean when the arm “sags” and how is that fixed?",
+  "How does the power change over time to keep the arm steady?"
  ],
  "8a3629a1754afad0": [
   "What do I need to do before the match starts?",

@@ -306,8 +306,12 @@ SolversScope watches). Per-computer setup:
     `npm run test:ask-general -- search` (seconds) or `-- <engine> <model> [final|hard]`: 49 of 60 right with it, 37 without (2026-12-27).
   - Sums (`src/hub/ask/calculator.ts`): `workOut` answers the sums, conversions and dates in a question before the model does; `findWrongSum` checks every "sum = number" it
     writes, and `AskChat.write` has it go on from the right number. It must stay a parser (never `eval`), and leave a sum alone when unsure: a wrong "correction" is worse than none.
-  - Thinking is always on (the user's choice), hidden from the user. Granite would think for minutes, so `AskChat.write` ends it after `THOUGHT` characters (most for
-    several-step questions, `needsThought` in `general.ts`; least when the app worked the answer out) and makes it answer. "Low effort" is quicker but got easy puzzles wrong. About 22 tokens/s on an M3.
+  - Thinking switches itself on by how hard the question is (`difficulty` in `general.ts`; the user's choice, no setting), hidden from the user: none for finding one fact or when the app
+    worked the sum out, some for weighing, judging or picking a case, most for several steps, and a second try always thinks. Granite would go on for minutes, so `AskChat.write` ends it after
+    `THOUGHT` characters and makes it answer. "Low effort" is quicker but got easy puzzles wrong. About 22 tokens/s on an M3.
+  - Asked to write an FTC program (`wantsProgram` in `ftcCode.ts`), it starts from the closest of the complete programs in `tools/ask/library/programs.md` and its answer is made to begin with the
+    code. `fixFtcCode` then adds the package and imports and puts common slips right (made-up packages, `rightTrigger`, `hardwareMap` used before the OpMode runs, which crashes at INIT). On its own the
+    model got 0 of 11 programs to compile. Compile every program in that file against the SDK after editing it, and write new ones in the same style.
   - The model starts and reads its instructions at the first letter typed (`AskController.warmUp`).
   - A general question that found nothing in the FTC library goes on to Wikipedia, then the model's memory. Questions about rules or the user's robot never do (`isOurGame`).
   - `npm run test:ask-exam -- <engine> <model> [sets]` runs `test/ask/exam.json` on the real model. Compare with a run from before the change: scores swing by 1-2.

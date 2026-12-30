@@ -13,7 +13,8 @@ import RealChat, { CONTEXT_FULL, Generate } from "../../src/hub/ask/AskChat";
 import { badAnswer, BLOCKED, BLOCKED_ANSWER, CARE, checkQuestion, SWEARING } from "../../src/hub/ask/askFilter";
 import { ASK_TOOLS, describeLog, runTool, ToolArgs } from "../../src/hub/ask/askTools";
 import { evaluate, findWrongSum, workOut } from "../../src/hub/ask/calculator";
-import { isAboutLog, isFactQuestion, isOurGame, needsThought } from "../../src/hub/ask/general";
+import { fixFtcCode, wantsProgram } from "../../src/hub/ask/ftcCode";
+import { difficulty, isAboutLog, isFactQuestion, isOurGame, needsThought } from "../../src/hub/ask/general";
 import { isFtcQuestion, LibraryIndex } from "../../src/hub/ask/library";
 import { parseCall, plain, systemTurn, toolResponse, userTurn, visibleText } from "../../src/hub/ask/prompt";
 import { FileIndex, isForAsk, refuse, toSections, UserFile } from "../../src/hub/ask/userFiles";
@@ -251,6 +252,117 @@ async function calculator() {
   ])
     check("nothing to work out: " + question, workOut(question).length === 0, workOut(question));
 
+  const programs = new LibraryIndex(JSON.parse(fs.readFileSync("www/ask/library.json", "utf-8")));
+  // Its FTC programs get the imports they need, and nothing else is touched
+  const block = (code: string) => "Here:\n```java\n" + code + "\n```\nDone.";
+  const program = fixFtcCode(
+    block(
+      "import com.ftc.robotcore.OpMode;\nimport com.qualcomm.robotcore.util.DcMotor;\n@TeleOp // not an IMU\npublic class TeleOp extends LinearOpMode { DcMotor m; double x = gamepad1.leftStickX; }"
+    )
+  );
+  check(
+    "imports are put right",
+    program ===
+      block(
+        [
+          "package org.firstinspires.ftc.teamcode;",
+          "",
+          "import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;",
+          "import com.qualcomm.robotcore.eventloop.opmode.TeleOp;",
+          "import com.qualcomm.robotcore.hardware.DcMotor;",
+          "",
+          "@TeleOp // not an IMU",
+          "public class MyTeleOp extends LinearOpMode { DcMotor m; double x = gamepad1.left_stick_x; }"
+        ].join("\n")
+      ),
+    program
+  );
+  const early = fixFtcCode(
+    block(
+      [
+        "package a;",
+        "import com.qualcomm.robotcore.eventloop.opmode.*;",
+        "import com.qualcomm.robotcore.hardware.*;",
+        "@TeleOp",
+        "public class A extends LinearOpMode {",
+        '  private Servo claw = hardwareMap.get(Servo.class, "claw"); // the claw',
+        "  static final double OPEN = 0.6;",
+        "  claw.setPosition(OPEN);",
+        "  @Override",
+        "  public void runOpMode() {",
+        "    static final double SHUT = 0.2;",
+        "    claw.setPosition(claw.getCurrentPosition() + SHUT);",
+        "  }",
+        "}"
+      ].join("\n")
+    )
+  );
+  check(
+    "the robot's parts are looked up when the OpMode runs",
+    early.includes(
+      [
+        "  Servo claw;",
+        "  static final double OPEN = 0.6;",
+        "  @Override",
+        "  public void runOpMode() {",
+        '    claw = hardwareMap.get(Servo.class, "claw"); // the claw',
+        "    claw.setPosition(OPEN);",
+        "    final double SHUT = 0.2;",
+        "    claw.setPosition(claw.getPosition() + SHUT);"
+      ].join("\n")
+    ),
+    early
+  );
+  for (const same of [
+    block('DcMotor arm = hardwareMap.get(DcMotor.class, "arm");'),
+    block(
+      "package a;\nimport com.pedropathing.Range;\nimport com.qualcomm.robotcore.eventloop.opmode.*;\npublic class A extends OpMode { Range r; }"
+    ),
+    "No code: import com.ftc.X;"
+  ])
+    check("left as it is: " + same.slice(0, 60), fixFtcCode(same) === same, fixFtcCode(same));
+
+  for (const question of [
+    "Write a TeleOp with a claw",
+    "can you make an auto that drives forward?",
+    "Write a LinearOpMode that turns the robot",
+    "Show me code that reads the IMU in an OpMode"
+  ])
+    check("wants a program: " + question, wantsProgram(question));
+  for (const question of [
+    "How many points can we make in auto?",
+    "What does this code do in teleop?",
+    "Write an auto with Pedro Pathing",
+    "Can we use code from last year?"
+  ])
+    check("wants no program: " + question, !wantsProgram(question));
+
+  // A program has to begin with the code
+  const steps: string[] = [];
+  const coder = new RealChat({ ...source, library: programs }, async (prompt) => {
+    steps.push(prompt);
+    return { text: "TeleOp\npublic class A extends LinearOpMode {\n}\n```\nDone.", reason: "stop" };
+  });
+  const coded = await coder.ask("Write a TeleOp with a claw", () => {});
+  check(
+    "a program starts from one that works, with the code",
+    steps.length === 1 && steps[0].endsWith("<think></think>```java\n@") && steps[0].includes("ClawTeleOp"),
+    steps[0].slice(-60)
+  );
+  check(
+    "the answer is the whole program",
+    /import .*TeleOp;[\s\S]*@TeleOp\npublic class A/.test(coded.text),
+    coded.text
+  );
+  check("it says to check the program", coded.text.includes("Check this before you run it"), coded.text);
+  const slips = fixFtcCode(
+    block(
+      "@TeleOp\npublic class A extends LinearOpMode {\n  IMU imu;\n  public void runOpMode() {\n    while (opModeIsActive()) {\n      double h = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);\n      double x = Math.cos(-h);\n    }\n  }\n}"
+    )
+  );
+  check("angles for Math.cos are in radians", slips.includes("getYaw(AngleUnit.RADIANS)"), slips);
+  check("it waits for the start", slips.includes("    waitForStart();\n    while (opModeIsActive())"), slips);
+
   // The model writes a wrong sum, and goes on from the right one
   const prompts: string[] = [];
   const texts = ["That is 6 * 7 = 41, so 41 pens.", ", so 42 pens."];
@@ -277,6 +389,17 @@ async function calculator() {
     "hi"
   ])
     check("answers right away: " + question, !needsThought(question));
+  for (const [question, level] of [
+    ["How many alliances are in the playoffs of a 28 team event?", "medium"],
+    ["Why does our arm shake when it holds still?", "medium"],
+    ["Can you compare mecanum and swerve?", "medium"],
+    ["Is it legal to use two batteries?", "medium"],
+    ["What is the capital of Australia?", "easy"],
+    ["What was the robot's top speed and when?", "easy"],
+    ["What size is the field?", "easy"],
+    ["Three taps fill a pool in 8 hours. How long do 4 of the same taps need?", "hard"]
+  ])
+    check("difficulty: " + question, difficulty(question) === level, difficulty(question));
   const thoughts: string[] = [];
   const thinker = new AskChat(source, async (prompt, max, onText) => {
     thoughts.push(prompt);
@@ -289,7 +412,7 @@ async function calculator() {
   check("thinks before a hard question", thoughts[0].endsWith("<|im_start|>assistant\n<think>\n"));
   check("the thinking isn't shown", solved.text === "One sister." && !/so 2|secret/.test(shown), shown);
   await thinker.ask("hi", () => {});
-  check("it thinks before an easy one too", thoughts[1].endsWith("<think>\n"));
+  check("an easy one is answered right away", thoughts[1].endsWith("<think></think>"));
   check("or kept in the chat", !thoughts[1].includes("secret") && thoughts[1].includes("One sister."));
 
   // Thinking without end is stopped, and it answers with what it has
@@ -346,7 +469,7 @@ async function calculator() {
       "I need the guide.<tool_call>\n<function=search_guide>\n<parameter=search>\nruns\n</parameter>\n</function>\n</tool_call>";
     return { text: open.length === 1 ? call : open.length === 2 ? "So it is four. " : "Four.", reason: "stop" };
   });
-  const closed = await unclosed.ask("Tell me a joke", () => {});
+  const closed = await unclosed.ask("Why is a joke funny?", () => {});
   check("a lookup in unfinished thinking is made", closed.lookups.length === 1, closed.lookups.length);
   check("unfinished thinking still gives an answer", closed.text === "Four.", closed.text);
 

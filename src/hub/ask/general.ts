@@ -62,6 +62,22 @@ export function needsThought(question: string): boolean {
   return (amounts >= 2 && (sentences >= 2 || relations >= 1)) || (sentences >= 3 && relations + amounts >= 1);
 }
 
+/** Asks to weigh, explain or judge something instead of just finding it. */
+const WEIGH =
+  /\b(why|compare|difference|versus|vs|better|best|worst|trade-?offs?|pros|cons|should (we|i|our|my)|which (one|is|are|of|should)|what if|what happens (if|when)|figure out|debug|fix|wrong|problem|doesn't|doesnt|isn't|isnt|won't|wont|keeps?|legal|illegal|allowed|strategy|explain how|prove)\b/i;
+const LONG_QUESTION = 22;
+
+/** How long the model should think before it answers. Finding one fact needs none, and is twice as quick without. */
+export function difficulty(question: string): "easy" | "medium" | "hard" {
+  const text = question.trim().replace(/’/g, "'");
+  if (needsThought(text)) return "hard";
+  // "How many alliances with 28 teams?": the number picks a row or a case
+  const picks = /\bhow (many|much|long|far|big)\b/i.test(text) && /\d/.test(text);
+  return picks || WEIGH.test(text) || text.split(/\s+/).length > LONG_QUESTION || text.includes("```")
+    ? "medium"
+    : "easy";
+}
+
 export function isFactQuestion(question: string): boolean {
   const text = question.trim();
   if (text.length > 300 || TASK.test(text)) return false;

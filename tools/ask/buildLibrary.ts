@@ -190,6 +190,14 @@ walk(path.join(here, "rules"), ".md").forEach((file) => markdown("rules", file))
 markdown("basics", path.join(here, "basics.md"));
 markdown("tools", path.join(here, "tools.md"));
 markdown("java", path.join(here, "java.md"));
+// Whole programs, never cut up
+for (const part of fs
+  .readFileSync(here + "/programs.md", "utf-8")
+  .split(/^## /m)
+  .slice(1)) {
+  const [title, ...body] = part.split("\n");
+  sections.push({ source: "programs", title: title.trim(), text: body.join("\n").trim() });
+}
 const n = (x: number) => String(Number(x.toPrecision(4)));
 const parts = (title: string, rows: string[]) => sections.push(...chunk("parts", title, rows.join("\n")));
 parts(

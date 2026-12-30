@@ -39,12 +39,12 @@ async function main() {
       continue;
     }
     const prompt =
-      "<|turn>system\nYou help students on an FTC robotics team find rules. They ask in short everyday words, not the words of the manual.<turn|>\n" +
-      "<|turn>user\nHere is a section:\n" +
+      "<|im_start|>system\nYou help students on an FTC robotics team find rules. They ask in short everyday words, not the words of the manual.<|im_end|>\n" +
+      "<|im_start|>user\nHere is a section:\n" +
       title +
       "\n" +
       text +
-      "\n\nWrite 7 different short questions a student would ask that this section answers. Use simple everyday words and synonyms instead of the section's own terms. Cover its different facts. Only the questions, one per line.<turn|>\n<|turn>model\n";
+      "\n\nWrite 7 different short questions a student would ask that this section answers. Use simple everyday words and synonyms instead of the section's own terms. Cover its different facts. Only the questions, one per line.<|im_end|>\n<|im_start|>assistant\n<think></think>";
     const { text: answer } = await engine.generate(
       prompt,
       200,

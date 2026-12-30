@@ -1,7 +1,7 @@
 {
   "name": "solversscope",
   "productName": "SolversScope",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "description": "Robot telemetry application",
   "author": {
     "name": "FTC Team 23511 Seattle Solvers",
@@ -26,6 +26,7 @@
     "test:ask": "rolldown test/ask/askTests.ts --file bundles/test-ask.mjs --format esm --platform node --log-level warn && node bundles/test-ask.mjs",
     "test:ask-sandbox": "rolldown test/ask/askSandbox.ts --file bundles/test-ask-sandbox.mjs --format esm --platform node --log-level warn && node bundles/test-ask-sandbox.mjs",
     "test:ask-model": "rolldown test/ask/askModel.ts --file bundles/test-ask-model.mjs --format esm --platform node --log-level warn && node bundles/test-ask-model.mjs",
+    "test:ask-exam": "rolldown test/ask/askExam.ts --file bundles/test-ask-exam.mjs --format esm --platform node --log-level warn && node bundles/test-ask-exam.mjs",
     "test:ask-general": "rolldown test/ask/askGeneral.ts --file bundles/test-ask-general.mjs --format esm --platform node --log-level warn && node bundles/test-ask-general.mjs",
     "test:update": "rolldown test/update/updateTests.ts --file bundles/test-update.mjs --format esm --platform node --log-level warn && node bundles/test-update.mjs",
     "update:base": "node tools/update/base.cjs",
@@ -220,21 +221,21 @@
     "mac": {
       "extraResources": [
         {
-          "from": "askEngine/${os}-${arch}",
-          "to": "askEngine"
+          "from": "SolversScope/${os}-${arch}",
+          "to": "SolversScope"
         },
         {
-          "from": "askModel",
-          "to": "askEngine",
+          "from": "SolversScope",
+          "to": "SolversScope",
           "filter": [
             "*.gguf"
           ]
         },
         {
-          "from": "askWikipedia",
-          "to": "askEngine",
+          "from": "data",
+          "to": "SolversScope",
           "filter": [
-            "wikipedia.db"
+            "data.db"
           ]
         }
       ],
@@ -281,22 +282,22 @@
       "icon": "icons/window-icon.png",
       "extraResources": [
         {
-          "from": "askEngine/win-x64",
-          "to": "askEngine"
+          "from": "SolversScope/win-x64",
+          "to": "SolversScope"
         },
         {
-          "from": "askEngine/win-x64-runtime",
-          "to": "askEngine"
+          "from": "SolversScope/win-x64-runtime",
+          "to": "SolversScope"
         },
         {
-          "from": "bundles/askProcess.js",
-          "to": "askEngine/askProcess.js"
+          "from": "bundles/solversscopeProcess.js",
+          "to": "SolversScope/solversscopeProcess.js"
         },
         {
-          "from": "askWikipedia",
-          "to": "askEngine",
+          "from": "data",
+          "to": "SolversScope",
           "filter": [
-            "wikipedia.db"
+            "data.db"
           ]
         }
       ]

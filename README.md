@@ -26,7 +26,7 @@ Every field, robot model, layout and texture is inside the installer. Open it an
 | **Mac** (Apple Silicon: M1 or newer, macOS 13 or newer; not Intel Macs) | [**SolversScope-Mac.dmg**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Mac.dmg) and [**SolversScope-Mac.002.dmgpart**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Mac.002.dmgpart) | Put both in the same folder, open the `.dmg` and drag SolversScope to **Applications**. The first time, macOS blocks it because it is not notarized: double-click it and close the warning, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. |
 | **Windows** (64-bit) | [**SolversScope-Windows.exe**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Windows.exe), [**model part 1**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Windows-model.part1) and [**model part 2**](https://github.com/FTC-23511/SolversScope/releases/latest/download/SolversScope-Windows-model.part2) | Put all three in the same folder and run the `.exe`. If SmartScreen warns, click **More info**, then **Run anyway** (it is not code-signed). It installs for your user only; no admin rights needed. |
 
-The extra files carry the 3.3 GB model for the **Ask** tab (GitHub limits each file to 2 GB). After installing you can delete the downloads. Ask needs 8 GB of memory or more.
+The extra files carry the 3 GB model for the **Ask** tab (GitHub limits each file to 2 GB). After installing you can delete the downloads. Ask needs 8 GB of memory or more.
 
 You do not need a robot. Open a log file, or drive in Drive Competition.
 
@@ -52,9 +52,9 @@ npm run compile      # builds the app (Rolldown)
 npm start            # opens SolversScope in development mode
 ```
 
-From source, the Ask tab asks for its model once: press **Choose the model file…** and pick `gemma-4-e2b.gguf`, or
+From source, the Ask tab asks for its model once: press **Choose the model file…** and pick `SolversScope.gguf`, or
 either `SolversScope-Windows-model` file with the other one in the same folder. For general facts it also uses the offline Wikipedia
-in `askWikipedia/wikipedia.db`, which is not in git (see "Build the installers"). Ask works without it, but gets more facts wrong.
+in `data/data.db`, which is not in git (see "Build the installers"). Ask works without it, but gets more facts wrong.
 
 The official FTC field, the tipping-HIVE sim field and the HIVE models are FIRST CAD. They are **not in git**: keep
 them in `lite/static/bundledAssets/` (gitignored). `npm start` and the installers both read that folder.
@@ -69,14 +69,14 @@ npx electron-builder build --mac dmg --arm64      # Mac DMG (Apple Silicon); sig
 npx electron-builder build --win nsis --x64       # Windows installer; on a Mac this needs Rosetta
 ```
 
-The Windows installer also needs Microsoft's C++ runtime in `askEngine/win-x64-runtime/` (`msvcp140.dll`, `vcruntime140.dll`,
+The Windows installer also needs Microsoft's C++ runtime in `SolversScope/win-x64-runtime/` (`msvcp140.dll`, `vcruntime140.dll`,
 `vcruntime140_1.dll` from Visual Studio's `VC\Redist` folder; the **Windows checks** action on GitHub saves them as a download).
 
-Both need Ask's offline Wikipedia, `askWikipedia/wikipedia.db` (not in git: copy it from a teammate, or build it). To build it,
+Both need Ask's offline Wikipedia, `data/data.db` (not in git: copy it from a teammate, or build it). To build it,
 download the newest `wikipedia_en_top_nopic` file from https://download.kiwix.org/zim/wikipedia/ (about 3 GB) and run
 `npm run ask:wikipedia -- <that file>`. You can delete the download afterwards.
 
-The Mac build also needs the model at `askModel/gemma-4-e2b.gguf` (copy it from SolversScope's data folder). Publish the DMG in
+The Mac build also needs the model at `SolversScope/SolversScope.gguf` (copy it from a teammate, or from `Contents/Resources/SolversScope` in the installed app). Publish the DMG in
 pieces (`hdiutil segment -segmentSize 1900m -o SolversScope-Mac <the dmg>`) and the model for Windows as
 `split -b 1900m` pieces named `SolversScope-Windows-model.part1` / `.part2`.
 

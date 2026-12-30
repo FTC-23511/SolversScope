@@ -5,7 +5,7 @@
 // at the root directory of this project.
 
 /**
- * Fills askEngine/<os>-<arch>/ (not committed) with the libraries the Ask tab runs its model with: `npm run ask:engine`.
+ * Fills SolversScope/<os>-<arch>/ (not committed) with the libraries the Ask tab runs its model with: `npm run ask:engine`.
  * They are llama.cpp v1.0.0's core libraries, taken from two pinned npm packages (nothing in those packages is run), and
  * koffi, which lets JavaScript call them. Left out on purpose: llama-common and llama-addon, which contain model
  * downloaders for Hugging Face and Docker. llama.cpp's own Mac download isn't used because it needs ggml-rpc, which opens
@@ -78,7 +78,7 @@ function* untar(data) {
   }
 }
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../askEngine");
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../SolversScope");
 await Promise.all(
   Object.entries(TARGETS).map(async ([target, packages]) => {
     const files = new Map();
@@ -101,7 +101,7 @@ await Promise.all(
     fs.rmSync(folder, { recursive: true, force: true });
     fs.mkdirSync(folder, { recursive: true });
     files.forEach((contents, base) => fs.writeFileSync(path.join(folder, base), contents, { mode: 0o755 }));
-    console.log("askEngine/" + target + ": " + files.size + " files, no networking code");
+    console.log("SolversScope/" + target + ": " + files.size + " files, no networking code");
     if (target !== "win-x64") return;
     const response = await fetch("https://nodejs.org/dist/v" + NODE.version + "/win-x64/node.exe");
     if (!response.ok) throw new Error("node.exe: " + response.status);
@@ -110,6 +110,6 @@ await Promise.all(
     fs.writeFileSync(path.join(folder, "node.exe"), node);
     // Without one here, Node looks for it in the folders above, which the seal doesn't let it read, and stops
     fs.writeFileSync(path.join(folder, "package.json"), '{ "type": "commonjs" }\n');
-    console.log("askEngine/" + target + ": node " + NODE.version + " for the sealed process");
+    console.log("SolversScope/" + target + ": node " + NODE.version + " for the sealed process");
   })
 );

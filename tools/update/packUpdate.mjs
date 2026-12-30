@@ -44,7 +44,7 @@ const names = ["bundles", "www", "simRuntime"]
   )
   .filter((name) => !name.split("/").some((part) => part.startsWith(".")))
   // Tests, and what always comes from the installer
-  .filter((name) => !/^bundles\/(test-|fit-log|launcher\.js|askProcess\.js|askSeal\.js)/.test(name))
+  .filter((name) => !/^bundles\/(test-|fit-log|launcher\.js|solversscopeProcess\.js|solversscopeSeal\.js)/.test(name))
   .sort();
 
 const contents = names.map((name) => {

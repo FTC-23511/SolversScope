@@ -30,6 +30,38 @@ export function isAboutLog(question: string, logOpen: boolean): boolean {
   return OURS.test(question) || (logOpen && IN_LOG.test(question));
 }
 
+/** Only about FTC or the user's own robot, where an answer from memory could be last season's rule. */
+const OUR_GAME =
+  /\b([IEAGRTC]\d{3}|ftc|first tech|biobuzz|hives?|nectar|pollen|alliances?|we|our|ours|us|teams?|rules?|legal|allowed|season|manual|match(es)?|inspection|referees?|fouls?|penalt(y|ies)|teleop|autonomous|auto|op ?modes?|drive (team|coach)|human player|portfolio|notebook|qualifiers?|driver (station|hub)|(control|expansion) hubs?|limelight|pinpoint|otos|gobilda|rev robotics|andymark|sdk|the robots?|ranking|points?|scor(e|es|ing)|flowers?|gardens?|the pits?|judges?(?!.*\bcourt)|interviews?|inspire|advancement|ceremon(y|ies)|competitions?|tournaments?)\b/i;
+
+export function isOurGame(question: string): boolean {
+  // The US isn't us
+  question = question.replace(/\bU\.?S\.?(?![\w])/g, "America");
+  return OUR_GAME.test(question);
+}
+
+/** Rules come from the library: thinking about them first is slower and no better. */
+const RULES =
+  /\b([IEAGRTC]\d{3}|ftc|biobuzz|hives?|nectar|pollen|alliances?|rules?|legal|allowed|season|manual|match(es)?|inspection|referees?|fouls?|penalt(y|ies)|awards?|portfolio)\b/i;
+const PUZZLE =
+  /\b(logic|puzzle|riddle|prove|solve|step by step|think (hard|carefully|it through))\b|\b(what('s| is)|why|find|where).*\b(wrong|bug|mistake|print|output)\b[\s\S]*[;{}]|[;{}][\s\S]*\b(wrong|bug|mistake|print|output)\b/i;
+/** Ties the parts of a problem together: "twice as many", "in front of", "each brother". */
+const RELATION =
+  /\b(each|every|all|both|together|total|altogether|twice|double|half|times as|more than|less than|fewer|older|younger|taller|shorter|faster|slower|behind|in front of|next to|left of|right of|average|chance|probability|remain(s|ing)?|same|same way|then|after|until|per|if)\b/gi;
+const AMOUNTS = /\d[\d,]*(\.\d+)?|\b(two|three|four|five|six|seven|eight|nine|ten|twelve|dozen|half|twice|double)\b/gi;
+
+/** Whether a question has several steps to get right, so that working them out first is worth the wait. */
+export function needsThought(question: string): boolean {
+  const text = question.trim();
+  if (RULES.test(text)) return false;
+  if (PUZZLE.test(text)) return true;
+  if (!/\?|\b(find|work out|calculate|how|what|who|when)\b/i.test(text)) return false;
+  const amounts = text.match(AMOUNTS)?.length ?? 0;
+  const relations = new Set((text.match(RELATION) ?? []).map((word) => word.toLowerCase())).size;
+  const sentences = text.split(/[.?!]\s+/).length;
+  return (amounts >= 2 && (sentences >= 2 || relations >= 1)) || (sentences >= 3 && relations + amounts >= 1);
+}
+
 export function isFactQuestion(question: string): boolean {
   const text = question.trim();
   if (text.length > 300 || TASK.test(text)) return false;

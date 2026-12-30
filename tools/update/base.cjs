@@ -8,7 +8,9 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "../..");
 const FILE = path.join(ROOT, "src/main/electron/update/base.json");
-const ASSETS = ["bundledAssets", "lite/static/bundledAssets", "askEngine", "askWikipedia"];
+const ASSETS = ["bundledAssets", "lite/static/bundledAssets", "SolversScope", "data"];
+// Ask's model isn't on every computer that builds, so it counts by the hash the app expects
+const MODEL = "src/shared/ask.ts";
 
 const hash = (text) => crypto.createHash("sha256").update(text).digest("hex").slice(0, 16);
 
@@ -21,7 +23,7 @@ function listing(folder) {
     .filter((x) => x.isFile() && !x.name.startsWith("."))
     .map((x) => path.join(x.parentPath, x.name))
     // The app's own copy of a bundle, made when Ask runs from source
-    .filter((x) => path.basename(x) !== "askProcess.js" && !x.endsWith(".part"))
+    .filter((x) => path.basename(x) !== "solversscopeProcess.js" && !/\.(part|gguf)$/.test(x))
     .map((x) => path.relative(full, x).split(path.sep).join("/") + " " + fs.statSync(x).size);
   return hash(files.sort().join("\n"));
 }
@@ -36,11 +38,12 @@ function currentParts() {
       .map((name) => name + " " + version(name))
       .join("\n")
   );
-  for (const name of ["launcher.js", "askProcess.js", "askSeal.js"]) {
+  for (const name of ["launcher.js", "solversscopeProcess.js", "solversscopeSeal.js"]) {
     // Without the base number itself, which is compiled into the launcher
     const code = fs.readFileSync(path.join(ROOT, "bundles", name), "utf-8");
     parts[name] = hash(code.replace(/\bbase\s*[=:]\s*\d+/g, "base"));
   }
+  parts.model = /sha256: "(\w{16})/.exec(fs.readFileSync(path.join(ROOT, MODEL), "utf-8"))[1];
   for (const folder of ASSETS) parts[folder] = listing(folder);
   return parts;
 }

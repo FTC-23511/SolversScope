@@ -15,8 +15,8 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { ASK_MODEL, AskReply, AskRequest, AskState, Passage } from "../../shared/ask";
-import type { FromModel, ToModel } from "../ask/askProcess";
 import { cleanModel, copyModel, findPieces, hashFile } from "../ask/modelFile";
+import type { FromModel, ToModel } from "../ask/solversscopeProcess";
 import Wikipedia, { WIKIPEDIA_FILE } from "../ask/wikipedia";
 import { INSTALLED_FILES } from "./ElectronConstants";
 
@@ -32,7 +32,7 @@ let idle: NodeJS.Timeout | null = null;
 /** Questions being answered, by "<window id>:<question id>". */
 const running = new Set<string>();
 
-const folder = () => path.join(app.getPath("userData"), "ask");
+const folder = () => path.join(app.getPath("userData"), "SolversScope");
 /** The Mac app carries the model inside it. (Windows' installer puts it in the user's folder instead.) */
 const bundledPath = () => path.join(engineFolder(), ASK_MODEL.file);
 const isBundled = () => sizeOf(bundledPath()) === ASK_MODEL.bytes;
@@ -41,18 +41,30 @@ const modelPath = () => (isBundled() ? bundledPath() : installPath());
 const partPath = () => installPath() + ".part";
 const engineFolder = () =>
   app.isPackaged
-    ? path.join(process.resourcesPath, "askEngine")
+    ? path.join(process.resourcesPath, "SolversScope")
     : path.join(
         __dirname,
-        "../askEngine",
+        "../SolversScope",
         (process.platform === "darwin" ? "mac" : process.platform === "win32" ? "win" : "linux") + "-" + process.arch
       );
+
+/** Where versions up to 1.3.1 kept their own model, which this one can't use: 3 GB that would never be freed. */
+function removeOldModel() {
+  const old = path.join(app.getPath("userData"), "ask");
+  try {
+    fs.rmSync(path.join(old, "gemma-4-e2b.gguf"), { force: true });
+    fs.rmdirSync(old);
+  } catch {
+    // Not there, or something else is in it
+  }
+}
 
 /** Opened at the first question that needs it; null when this build doesn't have it. */
 let wikipedia: Wikipedia | null | undefined;
 function openWikipedia(): Wikipedia | null {
   if (wikipedia === undefined) {
-    const file = path.join(app.isPackaged ? engineFolder() : path.join(__dirname, "../askWikipedia"), WIKIPEDIA_FILE);
+    const inFolder = app.isPackaged ? engineFolder() : path.join(__dirname, "../data");
+    const file = path.join(inFolder, WIKIPEDIA_FILE);
     try {
       wikipedia = fs.existsSync(file) ? new Wikipedia(file) : null;
     } catch {
@@ -108,9 +120,7 @@ async function checkAndInstall() {
   const hash = await hashFile(partPath());
   if (hash !== ASK_MODEL.sha256 && hash !== ASK_MODEL.cleanSha256) {
     fs.rmSync(partPath());
-    throw new Error(
-      "That file isn't the " + ASK_MODEL.name + " model SolversScope uses, or it is damaged. It was not kept."
-    );
+    throw new Error("That file isn't the model this version of SolversScope uses, or it is damaged. It was not kept.");
   }
   cleanModel(partPath());
   fs.renameSync(partPath(), installPath());
@@ -132,9 +142,7 @@ async function install(file: string) {
     const pieces = findPieces(file, ASK_MODEL.bytes);
     if (pieces === null && sizeOf(file) !== ASK_MODEL.bytes) {
       throw new Error(
-        "That file isn't the " +
-          ASK_MODEL.name +
-          " model SolversScope uses. Choose a SolversScope-Windows-model file or " +
+        "That file isn't the model this version of SolversScope uses. Choose a SolversScope-Windows-model file or " +
           ASK_MODEL.file +
           "."
       );
@@ -158,23 +166,23 @@ function ensureProcess(): UtilityProcess {
     if (value !== undefined) env[name] = value;
   }
   // Always the installer's copy: updates never carry the code that seals the model in
-  let script = path.join(INSTALLED_FILES, "bundles/askProcess.js");
+  let script = path.join(INSTALLED_FILES, "bundles/solversscopeProcess.js");
   let args = [engineFolder(), modelPath()];
   if (process.platform === "win32") {
     // The model runs in a sealed Node outside the app, which this process starts. It can't read inside the app's archive,
-    // so the installer keeps a copy of askProcess.js next to the engine
+    // so the installer keeps a copy of solversscopeProcess.js next to the engine
     // (from source, copy it there now: the installer already has it).
-    const sealedScript = path.join(engineFolder(), "askProcess.js");
+    const sealedScript = path.join(engineFolder(), "solversscopeProcess.js");
     if (!app.isPackaged) fs.copyFileSync(script, sealedScript);
     args = [engineFolder(), sealedScript, modelPath()];
-    script = path.join(INSTALLED_FILES, "bundles/askSeal.js");
+    script = path.join(INSTALLED_FILES, "bundles/solversscopeSeal.js");
     for (const name of ["SystemRoot", "windir", "SystemDrive", "TEMP", "TMP", "LOCALAPPDATA"]) {
       const value = process.env[name];
       if (value !== undefined) env[name] = value;
     }
   }
   const started = utilityProcess.fork(script, args, {
-    serviceName: "SolversScope Ask",
+    serviceName: "SolversScope",
     env,
     stdio: "ignore"
   });
@@ -251,6 +259,7 @@ export function stopAsk(windowId: number) {
 }
 
 export async function handleAsk(window: BrowserWindow, message: AskRequest, send: Send) {
+  if (windows.size === 0 && app.isPackaged) removeOldModel();
   windows.set(window.id, { window, send });
   switch (message.t) {
     case "state":

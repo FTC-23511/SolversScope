@@ -5,12 +5,12 @@
 // at the root directory of this project.
 
 /**
- * Windows only: the utilityProcess the app talks to in place of askProcess.js. It starts askProcess.js sealed and relays.
+ * Windows only: the utilityProcess the app talks to in place of solversscopeProcess.js. It starts solversscopeProcess.js sealed and relays.
  * It is its own process so that reading the pipes never holds up the app.
  */
 
-import type { ToModel } from "./askProcess";
 import { startModel } from "./sealedModel";
+import type { ToModel } from "./solversscopeProcess";
 
 const [engineFolder, script, modelPath] = process.argv.slice(2);
 const model = startModel(

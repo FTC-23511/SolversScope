@@ -5,7 +5,7 @@
 // at the root directory of this project.
 
 /**
- * Builds askWikipedia/wikipedia.db, the Ask tab's offline Wikipedia, from a text-only archive of Wikipedia's top articles:
+ * Builds data/data.db, the Ask tab's offline Wikipedia, from a text-only archive of Wikipedia's top articles:
  *   npm run ask:wikipedia -- <wikipedia_en_top_nopic_YYYY-MM.zim> [report file]
  * The archive comes from download.kiwix.org/zim/wikipedia (about 3 GB; delete it afterwards). Of each article it keeps the
  * whole introduction and the first half of every section, without tables and references. Articles and paragraphs that don't
@@ -35,7 +35,7 @@ const OTHER_PAGES = /^(Category|Portal|Template|Wikipedia|File|Help|Module|Draft
 /** An article with this many filtered words, and this many per 1000 words, is about something that doesn't belong here. */
 const BAD_COUNT = 4;
 const BAD_RATE = 2.5;
-const OUT = "askWikipedia/wikipedia.db";
+const OUT = "data/data.db";
 /** School subjects that use many of the filtered words. They stay, without the paragraphs that have one. */
 const SCHOOL = new Set(
   (

@@ -8,16 +8,33 @@
 
 import { badAnswer, BLOCKED_ANSWER, checkQuestion } from "./askFilter";
 import { AskSource, describeLog, firstLookups, runTool, searchFiles } from "./askTools";
-import { madeCall, parseCall, systemTurn, toolResponse, userTurn, visibleText } from "./gemmaPrompt";
-import { isAboutLog, isFactQuestion, wikipediaText } from "./general";
+import { evaluate, findWrongSum, showNumber, workOut } from "./calculator";
+import { isAboutLog, isFactQuestion, isOurGame, needsThought, wikipediaText } from "./general";
 import { isFtcQuestion, mayBeFtc } from "./library";
+import {
+  closeBeforeCall,
+  endThinking,
+  isThinking,
+  madeCall,
+  parseCall,
+  pastAnswer,
+  systemTurn,
+  THINK_FIRST,
+  toolResponse,
+  userTurn,
+  visibleText,
+  withoutThoughts
+} from "./prompt";
 import type { FileIndex } from "./userFiles";
 
-/** The model's side: continues the prompt. Throws an error whose message starts with CONTEXT_FULL when it doesn't fit. */
+/**
+ * The model's side: continues the prompt. `onText` returns true to stop it there (the reason is then "cancelled"). Throws an
+ * error whose message starts with CONTEXT_FULL when it doesn't fit.
+ */
 export type Generate = (
   prompt: string,
   maxTokens: number,
-  onText: (piece: string) => void
+  onText: (piece: string) => boolean
 ) => Promise<{ text: string; reason: "stop" | "length" | "cancelled" }>;
 
 export const CONTEXT_FULL = "context-full";
@@ -27,13 +44,18 @@ export interface AskUpdate {
   text: string;
   /** What it looked up, in order, with what came back. */
   lookups: { name: string; label: string; result: string; ok: boolean }[];
+  /** Working out a hard question: nothing to show yet. */
+  thinking?: boolean;
 }
 
+const TOO_MUCH = "That question needs more than the model can read at once.";
 const MAX_LOOKUPS = 8;
 const MAX_TOKENS = 1500;
+/** Characters of thinking before every answer (100 take about 1.5 s): then it has to answer with what it has. */
+const THOUGHT = { hard: 2000, usual: 900, afterLookup: 500, workedOut: 250 };
 /** Signs that it took "the search didn't show it" for "there is no such rule". */
 const NO_RULE =
-  /\b(rules?|manual|library|results?|documentation|information)\b[^.\n]{0,60}\b(do|does|did)(n't| not) (specify|say|state|mention|give|include|list|set)|\b(not|n't) (specified|mentioned|find|found)\b|\bno (specific|mention)\b/i;
+  /\b(rules?|manual|library|results?|documentation|information)\b[^.\n]{0,60}\b(do|does|did)(n't| not) (specify|say|state|mention|give|include|list|set)|(\bnot|n't) (specified|mentioned|find|found)\b|\bno (specific|mention)\b/i;
 const CHECK_MANUAL =
   "\n\n(This is only from the few sections the search found. There may still be a rule: check the Competition Manual.)";
 /** Signs that it gave up without looking anything up. */
@@ -43,6 +65,22 @@ const GAVE_UP =
 const WANTS_CODE =
   /\b(write|give|show|make|create|need)\b.*\b(code|program|method|class|opmode|auto|autonomous|teleop)\b/i;
 const SHOW_CODE = "\n\n(The user can't see these results. Write the code itself in your answer, in a code block.)";
+/** Signs that the FTC library was the wrong place to look. */
+const NOT_THERE =
+  /\b(couldn't|could not|can't|cannot|didn't|did not|unable to) find\b|\b(do|does|did)(n't| not) (contain|have|include|provide|mention|cover|give|specify|state|say)\b|\bno (information|mention)\b|(\bnot|n't) (mentioned|related|contain\w*|found)\b/i;
+/** Signs that it thinks its lookups are all it knows. */
+const NO_KNOWLEDGE =
+  /\b(don't|do not) have (direct )?access to (general|real|world|external|factual|that|this|information)|\b(don't|do not) have (real.world|general|current|live) (data|knowledge|information)|\b(outside|beyond) the scope\b/i;
+/** Made up, so there is nothing to look up, even if it is about a robot. */
+const CREATIVE = /\b(story|stories|poem|haiku|limerick|joke|song|lyrics|rap|riddle)\b/i;
+const NEEDS_INTERNET = /\b(internet|online|web|website|weather|news|today|tonight|tomorrow|yesterday|right now)\b/i;
+const NOT_FTC = "\n(This isn't about FTC. Answer from what you know.)";
+/** Without this it turns down stories and the like, because they have nothing to do with FTC or the log. */
+const GENERAL =
+  "\n(This looks like a general request. If it is, do it yourself, fully, without mentioning FTC, the log or functions.)";
+const SUMS_NOTE = "\n\n(Worked out exactly by the app. Use these numbers.)";
+/** Wrong sums put right in one answer. */
+const MAX_FIXES = 12;
 const WIKIPEDIA_NOTE =
   "\n\n(These may or may not be about the question. Use them for names, dates and numbers if they are; if not, answer from what you know. Don't mention this search.)";
 /** Asks back about data that it could look up. */
@@ -71,7 +109,7 @@ export default class AskChat {
   setFiles(files: FileIndex) {
     // A file that was switched off or removed is forgotten, with the answers that came from it
     if (this.source.files?.names.some((name) => !files.names.includes(name)))
-      this.turns = this.turns.filter((turn) => !turn.includes("call:search_files"));
+      this.turns = this.turns.filter((turn) => !turn.includes("<function=search_files>"));
     this.source.files = files;
     this.system = systemTurn(describeLog(this.source.log), files.names);
   }
@@ -85,66 +123,129 @@ export default class AskChat {
       onUpdate(update);
       return { ...update, cancelled: false };
     }
-    let turn = userTurn(question);
+    let head = userTurn(question);
+    let turn = head;
     const asked = new Set<string>();
     let retried = false;
+    const logOpen = this.source.log.getFieldCount() > 0;
+    const creative = CREATIVE.test(question) && !isOurGame(question);
+    const hard = needsThought(question) && !(logOpen && isAboutLog(question, true));
+    let thought = hard ? THOUGHT.hard : THOUGHT.usual;
     const inFiles = this.searchFiles(question, update);
     if (inFiles !== "") onUpdate(update);
     turn += inFiles;
-    if (inFiles !== "" && this.source.files?.isAbout(question)) {
+    const sums = this.workOut(question, update);
+    if (sums !== "") onUpdate(update);
+    turn += sums;
+    if (sums !== "" && !isOurGame(question)) {
+      // The answer is worked out already
+      thought = THOUGHT.workedOut;
+    } else if (inFiles !== "" && this.source.files?.isAbout(question)) {
       // "What does my code do?": the file is the answer, the rest would only distract
-    } else if (isFtcQuestion(question, this.source.library)) {
+    } else if (!creative && isFtcQuestion(question, this.source.library)) {
       turn += this.searchLibrary(question, update);
       onUpdate(update);
     } else {
       for (const { name, args } of firstLookups(question, this.source)) {
         const outcome = runTool(name, args, this.source);
         update.lookups.push({ name, label: outcome.label, result: outcome.text, ok: outcome.ok });
-        turn += madeCall(name, args) + toolResponse(name, outcome.text);
+        turn += madeCall(name, args) + toolResponse(outcome.text);
         onUpdate(update);
       }
-      if (
-        update.lookups.length === 0 &&
-        !isAboutLog(question, this.source.log.getFieldCount() > 0) &&
-        isFactQuestion(question)
-      ) {
+      if (update.lookups.length === 0 && !isAboutLog(question, logOpen) && isFactQuestion(question)) {
         turn += await this.searchWikipedia(question, update);
         onUpdate(update);
       }
     }
+    if (
+      update.lookups.length === 0 &&
+      !isAboutLog(question, logOpen) &&
+      !isOurGame(question) &&
+      !NEEDS_INTERNET.test(question)
+    )
+      turn = head = userTurn(question + GENERAL);
+    const start = turn;
     for (;;) {
-      let draft = "";
-      const result = await this.run(turn, (piece) => {
-        draft += piece;
+      const result = await this.write(turn, question, thought, (draft) => {
+        update.thinking = isThinking(draft);
         update.text = visibleText(draft);
         if (badAnswer(update.text)) update.text = BLOCKED_ANSWER;
         onUpdate(update);
+      }).catch((error) => {
+        // Its own lookups filled its memory: go back to what the app looked up
+        if (turn === start || !(error instanceof Error) || error.message !== TOO_MUCH) throw error;
+        return null;
       });
+      if (result === null) {
+        turn = start;
+        continue;
+      }
       if (badAnswer(visibleText(result.text))) {
         update.text = BLOCKED_ANSWER;
         onUpdate(update);
         return { ...update, cancelled: false };
       }
+      update.thinking = false;
       if (result.reason === "cancelled") return { ...update, cancelled: true };
+      // It has thought about the question: from here on only about what it looks up
+      thought = Math.min(thought, THOUGHT.afterLookup);
       const call = parseCall(result.text);
+      // It writes "don’t" as often as "don't"
+      const said = withoutThoughts(result.text).replace(/’/g, "'");
       // Better a search that finds nothing useful than "I don't know" when the answer is in the library
-      if (call === null && update.lookups.length === 0 && !retried && GAVE_UP.test(result.text) && mayBeFtc(question)) {
+      if (
+        call === null &&
+        update.lookups.length === 0 &&
+        !retried &&
+        // Or that there is no such rule, without looking
+        (GAVE_UP.test(said) || (/\b(manual|rules?)\b/i.test(said) && NO_RULE.test(said))) &&
+        mayBeFtc(question)
+      ) {
         retried = true;
         turn = userTurn(question) + this.searchLibrary(question, update);
         onUpdate(update);
+        continue;
+      }
+      // "Who invented the electric motor?" sounds like FTC, but its library only has this season and robot building
+      if (
+        call === null &&
+        !retried &&
+        update.lookups.length > 0 &&
+        update.lookups.every((l) => l.name === "search_ftc") &&
+        !isOurGame(question) &&
+        NOT_THERE.test(said)
+      ) {
+        retried = true;
+        update.lookups.length = 0;
+        const facts = await this.searchWikipedia(question, update);
+        turn = facts === "" ? userTurn(question + NOT_FTC) : userTurn(question) + facts;
+        onUpdate(update);
+        continue;
+      }
+      if (
+        call === null &&
+        !retried &&
+        update.lookups.length === 0 &&
+        NO_KNOWLEDGE.test(said) &&
+        !isAboutLog(question, logOpen) &&
+        !isOurGame(question) &&
+        !NEEDS_INTERNET.test(question)
+      ) {
+        retried = true;
+        turn = userTurn(question + NOT_FTC);
         continue;
       }
       if (
         call === null &&
         update.lookups.length <= 2 &&
         !retried &&
-        (DODGED.test(result.text) ||
-          (update.lookups.some((l) => l.ok) && /\b(do not|don't) have access to\b/i.test(result.text)) ||
-          (this.source.log.getFieldCount() > 0 && !mayBeFtc(question) && ASKS_BACK.test(result.text)))
+        (DODGED.test(said) ||
+          (update.lookups.some((l) => l.ok) && /\b(do not|don't) have access to\b/i.test(said)) ||
+          (logOpen && !mayBeFtc(question) && ASKS_BACK.test(said)))
       ) {
         retried = true;
         // Keep what it already found, or it says that it can't get it
-        const found = turn.slice(userTurn(question).length);
+        const found = turn.slice(head.length);
         const hint = update.lookups.some((l) => l.ok && l.name === "search_ftc")
           ? "(Answer from the results below. They have what you need.)"
           : "(Look this up yourself with your functions, then answer. Use the whole log. Don't ask me anything.)";
@@ -155,17 +256,16 @@ export default class AskChat {
         update.text = visibleText(result.text);
         if (result.reason === "length")
           update.text += "\n\n(Stopped here: the answer got too long. Ask it to continue.)";
-        if (update.lookups.some((l) => l.name === "search_ftc") && NO_RULE.test(update.text))
-          update.text += CHECK_MANUAL;
+        if (update.lookups.some((l) => l.name === "search_ftc") && NO_RULE.test(said)) update.text += CHECK_MANUAL;
         if (update.text === "")
           update.text = "I couldn't find an answer to that. Try asking about one thing at a time.";
-        this.turns.push(turn + result.text.replace(/<\|tool_call>[\s\S]*$/, "") + "<turn|>\n");
+        this.turns.push(turn + pastAnswer(result.text));
         onUpdate(update);
         return { ...update, cancelled: false };
       }
       if (call.name === "search_files") {
         const again = this.searchFiles(String(call.args.search ?? question), update);
-        turn += again !== "" ? again : result.text + toolResponse(call.name, "Nothing found in the files.");
+        turn += again !== "" ? again : result.text + toolResponse("Nothing found in the files.");
         if (again === "") update.lookups.push({ name: call.name, label: "Searched your files", result: "", ok: false });
         onUpdate(update);
         continue;
@@ -173,23 +273,87 @@ export default class AskChat {
       if (call.name === "search_wikipedia") {
         // It copies the lookup made for an earlier question
         const again = await this.searchWikipedia(String(call.args.search ?? question), update);
-        turn +=
-          again === "" ? result.text + toolResponse(call.name, "Nothing found. Answer from what you know.") : again;
+        turn += again === "" ? result.text + toolResponse("Nothing found. Answer from what you know.") : again;
         if (again === "") update.lookups.push({ name: call.name, label: "Searched Wikipedia", result: "", ok: false });
         onUpdate(update);
         continue;
       }
+      if (call.name === "calculate") {
+        // It copies the sum worked out for an earlier question
+        const sum = String(call.args.sum ?? "");
+        const value = evaluate(sum);
+        const text = value === null ? "Not a sum. Work it out in steps." : sum + " = " + showNumber(value);
+        update.lookups.push({ name: call.name, label: "Worked out " + sum, result: text, ok: value !== null });
+        turn += result.text + toolResponse(text);
+        onUpdate(update);
+        continue;
+      }
       const outcome = runTool(call.name, call.args, this.source);
+      // The app may have looked the same thing up before it answered
+      const known = update.lookups.some((l) => l.name === call.name && l.result === outcome.text);
       update.lookups.push({ name: call.name, label: outcome.label, result: outcome.text, ok: outcome.ok });
       onUpdate(update);
       // Asking the same thing again means it is stuck: tell it to finish
       const key = call.name + JSON.stringify(call.args);
+      const repeated = known || asked.has(key);
       const nudge =
-        asked.has(key) || update.lookups.length === MAX_LOOKUPS
+        repeated || update.lookups.length === MAX_LOOKUPS
           ? " You already have this. Answer now with what you know."
           : "";
       asked.add(key);
-      turn += result.text + toolResponse(call.name, outcome.text + nudge);
+      turn += result.text + toolResponse(repeated ? nudge.trim() : outcome.text + nudge);
+    }
+  }
+
+  /** Sums, conversions and dates in the question, worked out before the model answers. */
+  private workOut(question: string, update: AskUpdate): string {
+    const lines = workOut(question);
+    if (lines.length === 0) return "";
+    const text = lines.join("\n");
+    update.lookups.push({ name: "calculate", label: "Worked out the numbers", result: text, ok: true });
+    return madeCall("calculate", { sum: question.trim() }) + toolResponse(text + SUMS_NOTE);
+  }
+
+  /**
+   * Has the model write. At the first wrong sum it is stopped and goes on from the correct number, and thinking that takes
+   * too long is ended so that it answers.
+   */
+  private async write(turn: string, question: string, thought: number, onDraft: (draft: string) => void) {
+    let kept = THINK_FIRST;
+    // The markers around the thinking aren't part of a sum
+    const wrongSum = (text: string) =>
+      findWrongSum(
+        text.replace(/<\/?think>/g, (m) => "?".repeat(m.length)),
+        question
+      );
+    for (let fixes = 0; ; ) {
+      let draft = kept;
+      let halted = false;
+      const result = await this.run(turn + kept, MAX_TOKENS, (piece) => {
+        if (halted) return true;
+        draft += piece;
+        onDraft(draft);
+        const thoughtTooLong = isThinking(draft) && draft.length > thought;
+        // Only whole sentences and lines: the end of a number or sum may still come
+        const end = /\s/.test(piece) ? Math.max(draft.lastIndexOf("\n"), draft.lastIndexOf(". ")) : 0;
+        const lines = draft.slice(0, Math.max(0, end));
+        const inCode = lines.split("```").length % 2 === 0;
+        halted = thoughtTooLong || (lines !== "" && !inCode && fixes < MAX_FIXES && wrongSum(lines) !== null);
+        return halted;
+      });
+      // A lookup asked for in the middle of its thinking
+      const text = closeBeforeCall(kept + result.text);
+      if (result.reason === "cancelled" && !halted) return { text, reason: result.reason };
+      const wrong = fixes < MAX_FIXES ? wrongSum(text) : null;
+      if (wrong !== null) {
+        kept = text.slice(0, wrong.start) + wrong.right;
+        fixes++;
+      } else if (isThinking(text) && (text.length > thought || result.reason !== "cancelled")) {
+        kept = endThinking(text);
+      } else if (halted && result.reason === "cancelled") {
+        kept = text;
+      } else return { text, reason: result.reason };
+      onDraft(kept);
     }
   }
 
@@ -204,7 +368,7 @@ export default class AskChat {
       result: found,
       ok: true
     });
-    return madeCall("search_files", { search: text }) + toolResponse("search_files", found);
+    return madeCall("search_files", { search: text }) + toolResponse(found);
   }
 
   /** Searches the FTC library for the model, before it answers. */
@@ -217,7 +381,7 @@ export default class AskChat {
     const found = runTool("search_ftc", { search }, this.source);
     update.lookups.push({ name: "search_ftc", label: found.label, result: found.text, ok: found.ok });
     const note = WANTS_CODE.test(text) && found.text.includes("```") ? SHOW_CODE : "";
-    return madeCall("search_ftc", { search }) + toolResponse("search_ftc", found.text + note);
+    return madeCall("search_ftc", { search }) + toolResponse(found.text + note);
   }
 
   /** Looks a general question up in the offline Wikipedia, before the model answers. Nothing when it has nothing on it. */
@@ -233,18 +397,22 @@ export default class AskChat {
     if (found === "") return "";
     const label = "Searched the offline Wikipedia for “" + search + "”";
     update.lookups.push({ name: "search_wikipedia", label, result: found, ok: true });
-    return madeCall("search_wikipedia", { search }) + toolResponse("search_wikipedia", found + WIKIPEDIA_NOTE);
+    return madeCall("search_wikipedia", { search }) + toolResponse(found + WIKIPEDIA_NOTE);
+  }
+
+  /** Has the model read its instructions and the chat so far, so that the next question starts right away. */
+  async warmUp() {
+    await this.run("", 0, () => true).catch(() => {});
   }
 
   /** Continues the conversation, forgetting its oldest questions when it no longer fits. */
-  private async run(turn: string, onText: (piece: string) => void) {
+  private async run(turn: string, maxTokens: number, onText: (piece: string) => boolean) {
     for (;;) {
       try {
-        return await this.generate(this.system + this.turns.join("") + turn, MAX_TOKENS, onText);
+        return await this.generate(this.system + this.turns.join("") + turn, maxTokens, onText);
       } catch (error) {
         if (!(error instanceof Error) || !error.message.startsWith(CONTEXT_FULL)) throw error;
-        if (this.turns.length === 0)
-          throw new Error("That question needs more of the log than the model can read at once.");
+        if (this.turns.length === 0) throw new Error(TOO_MUCH);
         this.turns.shift();
       }
     }

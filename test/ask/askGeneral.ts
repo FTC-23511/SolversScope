@@ -18,6 +18,7 @@ import { LibraryIndex } from "../../src/hub/ask/library";
 import AskEngine from "../../src/main/ask/AskEngine";
 import Wikipedia from "../../src/main/ask/wikipedia";
 import Log from "../../src/shared/log/Log";
+import { generateWith } from "./askModelRun";
 
 const TUNE: [string, RegExp][] = [
   ["Who was the 14th president of the United States?", /pierce/i],
@@ -90,7 +91,7 @@ const HARD: [string, RegExp][] = [
 
 async function main() {
   const [engineFolder, model, which] = process.argv.slice(2);
-  const wikipedia = new Wikipedia("askWikipedia/wikipedia.db");
+  const wikipedia = new Wikipedia("data/data.db");
   if (engineFolder === "search") {
     for (const [name, set] of [
       ["tune", TUNE],
@@ -143,7 +144,7 @@ async function main() {
           shots: () => [],
           wikipedia: kind === "with" ? async (q) => passages.get(q) ?? [] : undefined
         },
-        (prompt, max, onText) => engine.generate(prompt, Math.min(max, 160), onText, () => false)
+        generateWith(engine, 160)
       );
       const result = await chat.ask(question, () => {});
       const ok = answer.test(result.text);

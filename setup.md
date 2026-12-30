@@ -57,7 +57,7 @@ npm start          # opens SolversScope
 The official FTC field and the tipping-HIVE sim field are FIRST CAD and are not in git. Copy the
 `lite/static/bundledAssets` folder from a teammate's computer into yours before `npm start`.
 
-Ask's offline Wikipedia, `askWikipedia/wikipedia.db`, is not in git either: copy the `askWikipedia` folder the same way. Ask works
+Ask's offline Wikipedia, `data/data.db`, is not in git either: copy the `data` folder the same way. Ask works
 without it, but gets more general facts wrong.
 
 After the first time, you only need `npm start`. If someone pushed an update, run `git pull`, then `npm run compile`,

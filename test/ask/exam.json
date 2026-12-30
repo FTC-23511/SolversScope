@@ -219,5 +219,131 @@
     ["What is the derivative of x squared?", "2 ?\\*?x"],
     ["Name three primary colors.", "red", "blue", "yellow|green"],
     ["How many minutes are in 2.5 hours?", "\\b150\\b"]
+  ],
+  "reasoning": [
+    ["What is 347 times 86?", "\\b29,?842\\b"],
+    ["What is 18.5% of 2460?", "455\\.1"],
+    [
+      "A 312 RPM motor turns a 4.094 inch wheel directly. How many inches per second does the robot go?",
+      "\\b(66\\.[89]|67)"
+    ],
+    [
+      "A 12 tooth gear drives a 40 tooth gear. The motor spins at 6000 RPM. How fast does the 40 tooth gear spin?",
+      "\\b1,?800\\b"
+    ],
+    ["How many inches is 450 mm?", "17\\.7"],
+    ["Convert 35 pounds to kilograms.", "15\\.(9|8[78])"],
+    ["What is 2 to the power of 15?", "32,?768"],
+    ["A shirt costs $40. It is 25% off, and then you get another 10% off that price. What do you pay?", "\\b27\\b"],
+    ["Solve 2x + 3y = 12 and x - y = 1.", "x\\W+3\\b", "y\\W+2\\b"],
+    [
+      "A bag has 3 red and 5 blue marbles. I take two without looking. What is the chance that both are blue?",
+      "5\\s*/\\s*14|35\\.7|0\\.357|\\{5\\}\\{14\\}"
+    ],
+    [
+      "Sally has 3 brothers. Each brother has 2 sisters. How many sisters does Sally have?",
+      "\\b(1|one)\\b (sister|other)|: ?\\**(1|one)\\b|^\\**(1|one)\\b"
+    ],
+    [
+      "A bat and a ball cost $1.10 together. The bat costs $1 more than the ball. How much is the ball?",
+      "0?\\.05|\\b(5|five) cents"
+    ],
+    [
+      "If 5 machines make 5 widgets in 5 minutes, how long do 100 machines need for 100 widgets?",
+      "\\b(5|five) minutes(?![\\s\\S]*\\b100 minutes)"
+    ],
+    ["How many times is the letter r in the word strawberry?", "\\b(3|three)\\b"],
+    ["What is the integral of 3x^2 from 0 to 4?", "\\b64\\b"],
+    ["Today is Tuesday. What day is it in 100 days?", "thursday"],
+    [
+      "A farmer has 17 sheep. All but 9 run away. How many are left?",
+      "\\b(9|nine)\\b (sheep )?(are |is |remain|sheep|left)|left\\W+(9|nine)\\b|^\\**(9|nine)\\b"
+    ],
+    ["What is 4827 - 1958 + 367?", "\\b3,?236\\b"],
+    ["I drive 60 mph for 2.5 hours, then 40 mph for 1.5 hours. What is my average speed?", "\\b52\\.5\\b"],
+    [
+      "An encoder gives 537.7 ticks per turn and the wheel is 104 mm across. How many ticks is 1 meter?",
+      "\\b1(,|\\{,\\}|\\s)?64[56]"
+    ],
+    ["What does this Java code print? int x = 7; int y = 2; System.out.println(x / y);", "\\b3\\b(?!\\.5)"],
+    [
+      "What does this Java code print? int s = 0; for (int i = 1; i <= 5; i++) { if (i % 2 == 1) s += i; } System.out.println(s);",
+      "\\b9\\b"
+    ],
+    ["I face north, turn right 90 degrees, then turn left 180 degrees. Which way do I face?", "west"],
+    ["How tall is the Statue of Liberty?", "\\b(93|92\\.99|305|46|151)\\b"],
+    ["Who invented basketball?", "naismith"],
+    ["How many judges are on the US Supreme Court?", "\\b(9|nine)\\b"],
+    ["What is the tallest building in the world?", "burj khalifa"],
+    ["Who invented the electric motor?", "jacobi|davenport|faraday|sturgeon|jedlik"],
+    ["What is the capital of Washington state?", "olympia"]
+  ],
+  "reasoningFinal": [
+    ["What is 58 times 67?", "\\b3,?886\\b"],
+    ["What is 12.5% of 3640?", "\\b455\\b"],
+    [
+      "A 20 tooth sprocket on a 435 RPM motor drives a 36 tooth sprocket. How fast does the 36 tooth one spin?",
+      "\\b24(1\\.[67]|2)"
+    ],
+    ["How many centimeters is 18 inches?", "45\\.7"],
+    ["Convert 3.5 kg to pounds.", "7\\.7"],
+    ["A jacket costs $80. It is 30% off, and then 8% tax is added. What do I pay?", "60\\.48"],
+    ["Two numbers add up to 10 and their difference is 4. What are they?", "\\b7\\b", "\\b3\\b"],
+    ["What is the chance of rolling a total of 7 with two dice?", "1\\s*/\\s*6|16\\.[67]|\\{1\\}\\{6\\}"],
+    ["One pipe fills a tank in 3 hours, another in 6 hours. How long do both take together?", "\\b(2|two) hours"],
+    ["How many times is the letter e in the word engineering?", "\\b(3|three)\\b"],
+    ["Today is Friday. What day is it in 45 days?", "monday"],
+    [
+      "What does this Java code print? int x = 3; for (int i = 0; i < 4; i++) { x *= 2; } System.out.println(x);",
+      "\\b48\\b"
+    ],
+    ["What is the slope of y = x^3 at x = 2?", "\\b12\\b"],
+    [
+      "I drive to a town at 30 mph and back the same way at 60 mph. What is my average speed for the whole trip?",
+      "\\b40\\b"
+    ],
+    ["Mia is older than Leo. Leo is older than Zoe. Who is the youngest?", "zoe"],
+    ["A 96 mm wheel turns 3 times. How many millimeters does it roll?", "\\b90[45]"],
+    ["Who invented the telescope?", "lippers?hey|lipperhey|galile"],
+    ["How many judges are on the International Court of Justice?", "\\b(15|fifteen)\\b"],
+    ["When was the first photograph taken with a camera?", "182[2-9]"],
+    ["How tall is Mount Everest?", "8,?84[89]|29,?03"]
+  ],
+  "multistep": [
+    [
+      "A store has 144 eggs in boxes of 12. It sells 7 boxes at $3.50 each. How much money does it make, and how many eggs are left?",
+      "24\\.50?",
+      "\\b60\\b"
+    ],
+    [
+      "Lena reads 28 pages a day. Her book has 364 pages and she has read 5 days already. How many more days does she need?",
+      "\\b8\\b"
+    ],
+    [
+      "A tank holds 240 liters. It drains at 6 liters a minute while a hose adds 2 liters a minute. How long until the full tank is empty?",
+      "\\b(60 min|1 hour|one hour|60)\\b"
+    ],
+    ["Max has twice as many cards as Ivy. Together they have 87. How many does Max have?", "\\b58\\b"],
+    [
+      "A 15 tooth gear turns a 45 tooth gear, and on the same shaft a 20 tooth gear turns a 60 tooth gear. The motor spins at 5400 RPM. How fast is the last gear?",
+      "\\b600\\b"
+    ],
+    ["In 4 years Dan will be twice as old as he was 8 years ago. How old is he now?", "\\b20\\b"],
+    [
+      "All cats in a house are black or white. 3 of every 5 are black. There are 20 cats. How many are white?",
+      "\\b8\\b|eight"
+    ],
+    ["Eva is in front of Finn. Gus is behind Finn. Hana is in front of Eva. Who is last in the line?", "gus"],
+    ["A phone costs $650. The price drops 20% and then rises 20%. What does it cost now?", "\\b624\\b"],
+    ["A robot drives 72 inches in 1.6 seconds. How many feet per second is that?", "\\b3\\.75\\b"],
+    ["The average of four numbers is 15. Three of them are 12, 18 and 11. What is the fourth?", "\\b19\\b"],
+    ["If it is 3:40 PM now, what time is it in 7 hours and 35 minutes?", "11:15"],
+    ["A rectangle is 3 times as long as it is wide. Its perimeter is 56. What is its area?", "\\b147\\b"],
+    ["Three taps fill a pool in 8 hours. How long do 4 of the same taps need?", "\\b(6|six)\\b"],
+    [
+      "A box has red, blue and green balls. There are 4 more red than blue and twice as many green as blue. In total there are 28. How many are green?",
+      "\\b12\\b"
+    ],
+    ["Every Zib is a Zab. No Zab is a Zub. Can a Zib be a Zub?", "\\bno\\b|cannot|can't"]
   ]
 }

@@ -5,13 +5,13 @@
 // at the root directory of this project.
 
 /**
- * Windows: runs askProcess.js in a sealed Node (windowsSeal.ts) and passes messages between it and the app. This side is
+ * Windows: runs solversscopeProcess.js in a sealed Node (windowsSeal.ts) and passes messages between it and the app. This side is
  * not sealed and never reads the model: it only gives the container permission to read the engine and the model file.
  */
 
 import { execFileSync } from "child_process";
 import path from "path";
-import type { FromModel, ToModel } from "./askProcess";
+import type { FromModel, ToModel } from "./solversscopeProcess";
 import { Sealed, containerFolder, containerSid, registerContainer, startSealed } from "./windowsSeal";
 
 /** Marks a line of output as a message (anything else the engine prints is ignored). */
@@ -48,7 +48,7 @@ export function prepareContainer(koffi: any, readable: [string, string][]): void
 }
 
 /**
- * `engineFolder` holds node.exe, koffi and the engine; `script` is askProcess.js. If the graphics card's driver brings the
+ * `engineFolder` holds node.exe, koffi and the engine; `script` is solversscopeProcess.js. If the graphics card's driver brings the
  * model down before it has answered anything, it is started once more on the processor alone.
  */
 export function startModel(

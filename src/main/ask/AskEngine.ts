@@ -303,7 +303,7 @@ export default class AskEngine {
       result.text += text;
       if (text !== "") onText(text);
       // The model asked for a function's result: the caller runs it and continues
-      if (result.text.endsWith("<tool_call|>")) return { ...result, reason: "stop" };
+      if (result.text.endsWith("</tool_call>")) return { ...result, reason: "stop" };
       await this.decode([token]);
     }
     return result;

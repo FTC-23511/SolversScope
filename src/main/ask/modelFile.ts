@@ -55,19 +55,21 @@ export async function copyModel(files: string[], to: string) {
 }
 
 /**
- * A model file is only numbers and a word list, but its description names a few web pages (license, home page). Nothing
- * reads them; this overwrites them with spaces anyway. Returns how many it blanked. The file's size stays the same.
+ * A model file is only numbers and a word list, but its description may name web pages (license, home page), and it has a
+ * chat template, which is a small script. Nothing reads them (prompt.ts writes the chat format); this overwrites them with
+ * spaces anyway. Returns how many it blanked. The file's size stays the same.
  */
 export function cleanModel(file: string): number {
   const fd = fs.openSync(file, "r+");
   try {
-    const head = Buffer.alloc(256 * 1024);
+    const head = Buffer.alloc(24 * 1024 * 1024);
     fs.readSync(fd, head, 0, head.length, 0);
     if (head.toString("latin1", 0, 4) !== "GGUF") throw new Error("That isn't a model file.");
     const sizes: { [type: number]: number } = { 0: 1, 1: 1, 2: 2, 3: 2, 4: 4, 5: 4, 6: 4, 7: 1, 10: 8, 11: 8, 12: 8 };
     const count = Number(head.readBigUInt64LE(16));
     let at = 24;
     let blanked = 0;
+    let key = "";
     const string = () => {
       const length = Number(head.readBigUInt64LE(at));
       const start = at + 8;
@@ -77,7 +79,8 @@ export function cleanModel(file: string): number {
     const value = (type: number) => {
       if (type === 8) {
         const { start, length, text } = string();
-        if (/https?:|www\./i.test(text)) {
+        // The word list is needed exactly as it is
+        if (key === "tokenizer.chat_template" || (!key.startsWith("tokenizer.") && /https?:|www\./i.test(text))) {
           fs.writeSync(fd, Buffer.alloc(length, " "), 0, length, start);
           blanked++;
         }
@@ -91,8 +94,7 @@ export function cleanModel(file: string): number {
       }
     };
     for (let i = 0; i < count; i++) {
-      // The word list and chat format come last and are needed exactly as they are
-      if (string().text.startsWith("tokenizer.")) break;
+      key = string().text;
       at += 4;
       value(head.readUInt32LE(at - 4));
     }

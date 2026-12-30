@@ -27,41 +27,41 @@ jobs:
         run: |
           $crt = Get-ChildItem "C:\Program Files\Microsoft Visual Studio\*\*\VC\Redist\MSVC\*\x64\Microsoft.VC14*.CRT" |
             Sort-Object FullName | Select-Object -Last 1
-          New-Item -ItemType Directory -Force askEngine\win-x64-runtime | Out-Null
+          New-Item -ItemType Directory -Force SolversScope\win-x64-runtime | Out-Null
           foreach ($name in "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll") {
-            Copy-Item (Join-Path $crt $name) askEngine\win-x64-runtime
+            Copy-Item (Join-Path $crt $name) SolversScope\win-x64-runtime
           }
-          Copy-Item askEngine\win-x64-runtime\* askEngine\win-x64
+          Copy-Item SolversScope\win-x64-runtime\* SolversScope\win-x64
       - uses: actions/upload-artifact@v4
         with:
           name: win-x64-runtime
-          path: askEngine/win-x64-runtime
+          path: SolversScope/win-x64-runtime
       - uses: actions/cache@v4
         id: model
         with:
           path: model
-          key: gemma-fa401b55
-      - name: Get the model (Google's own file, the one SolversScope accepts)
+          key: granite-2e08e279
+      - name: Get the model (IBM's own file, the one SolversScope accepts)
         if: steps.model.outputs.cache-hit != 'true'
         shell: bash
         timeout-minutes: 8
         run: |
           pip install -q "huggingface_hub>=0.32" hf_xet
-          python -c "from huggingface_hub import hf_hub_download; hf_hub_download('google/gemma-4-E2B-it-qat-q4_0-gguf', 'gemma-4-E2B_q4_0-it.gguf', revision='675cff42a74c774d6cb76f76d8eacb49b48c9b93', local_dir='model')"
-          mv model/gemma-4-E2B_q4_0-it.gguf model/gemma-4-e2b.gguf
-          echo "fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634  model/gemma-4-e2b.gguf" | sha256sum -c
+          python -c "from huggingface_hub import hf_hub_download; hf_hub_download('ibm-granite/granite-4.2-3b-GGUF', 'granite-4.2-3b-Q6_K.gguf', local_dir='model')"
+          mv model/granite-4.2-3b-Q6_K.gguf model/SolversScope.gguf
+          echo "2e08e2790489162105be79b7f26a81fde28ea30119fa6df12594acd59f12dd96  model/SolversScope.gguf" | sha256sum -c
       - run: npm run compile
       - name: Seal, with the Windows firewall on
         shell: pwsh
         run: |
           Set-NetFirewallProfile -All -Enabled True
-          npm run test:ask-sandbox-windows -- "$PWD\askEngine\win-x64" "$PWD\model\gemma-4-e2b.gguf"
+          npm run test:ask-sandbox-windows -- "$PWD\SolversScope\win-x64" "$PWD\model\SolversScope.gguf"
       - name: Seal, with the Windows firewall off
         if: always()
         shell: pwsh
         run: |
           Set-NetFirewallProfile -All -Enabled False
-          npm run test:ask-sandbox-windows -- "$PWD\askEngine\win-x64" "$PWD\model\gemma-4-e2b.gguf"
+          npm run test:ask-sandbox-windows -- "$PWD\SolversScope\win-x64" "$PWD\model\SolversScope.gguf"
 
   tests:
     runs-on: windows-latest

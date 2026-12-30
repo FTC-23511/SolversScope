@@ -46,7 +46,7 @@ of the window, that one needs a new installer: press it to open the download pag
 2. Get the code (`git clone https://github.com/FTC-23511/SolversScope.git`), then in a terminal run
    `cd SolversScope`.
 3. Make sure `lite/static/bundledAssets` (the official fields, not in git) is in the folder; ask a teammate for a copy.
-   Copy `askWikipedia` too, if you want Ask to look up facts in Wikipedia.
+   Copy `data` too, if you want Ask to look up facts in Wikipedia.
 4. In a terminal in that folder, run these commands, one at a time:
    - `npm install` (installs what it needs)
    - `npm run ask:engine` (gets what the Ask tab needs)
@@ -435,9 +435,13 @@ help with code, FTC rules ("How many points is a HIVE tip worth?"), the open log
 - **General facts:** for questions about history, science, places, people and so on, Ask first looks in an offline Wikipedia
   that comes with SolversScope: about half of each of Wikipedia's top articles, without the ones that aren't suitable for school.
   **It read** lists the articles. It is a copy from December 2026, so it doesn't know anything newer.
+- **Math:** SolversScope works out sums, unit conversions ("450 mm in inches") and days itself, and corrects wrong sums that it
+  can spot in an answer. Still check homework.
 - **School-appropriate:** Ask turns down inappropriate questions and removes inappropriate answers. Homework is fine. The
   filter can make mistakes: if it stops a normal question, ask it another way. Nothing it stops is saved or reported.
 - **Click a time** in an answer to jump there on the timeline.
+- **Whose model it is:** SolversScope runs Granite 4.2, an open model by IBM (Apache 2.0 license).
+- **It thinks first:** Ask works every question out before it answers. Most answers take 10 to 20 seconds, hard ones up to a minute.
 - **Check it:** it is a small AI model and it makes mistakes. Open **Looked up** under an answer to see the data it used,
   and look at the log yourself before changing anything on the robot.
 - General answers come from the offline Wikipedia and from what the model learned in training, so it doesn't know recent news,

@@ -19,7 +19,7 @@ import net from "net";
 import os from "os";
 import path from "path";
 import AskEngine from "../../src/main/ask/AskEngine";
-import type { FromModel } from "../../src/main/ask/askProcess";
+import type { FromModel } from "../../src/main/ask/solversscopeProcess";
 import { loadKoffi, prepareContainer, startModel } from "../../src/main/ask/sealedModel";
 import { containerFolder, startSealed } from "../../src/main/ask/windowsSeal";
 
@@ -52,7 +52,7 @@ async function attempts(sealed: boolean, config: Config) {
   if (sealed) {
     const engine = new AskEngine(engineFolder, model, 2048);
     const answer = await engine.generate(
-      "<|turn>user\nSay hello.<turn|>\n<|turn>model\n",
+      "<|im_start|>user\nSay hello.<|im_end|>\n<|im_start|>assistant\n<think></think>",
       20,
       () => {},
       () => false
@@ -300,10 +300,10 @@ async function main() {
     console.log((ok ? "ok    can't " : "FAIL  ") + name + " (unsealed: " + free + ", sealed: " + shut + ")");
   }
 
-  // Exactly as the app uses it: askSeal's relay around the built askProcess.js
+  // Exactly as the app uses it: solversscopeSeal's relay around the built solversscopeProcess.js
   const messages: FromModel[] = [];
-  const shipped = path.join(engineFolder, "askProcess.js");
-  fs.copyFileSync("bundles/askProcess.js", shipped);
+  const shipped = path.join(engineFolder, "solversscopeProcess.js");
+  fs.copyFileSync("bundles/solversscopeProcess.js", shipped);
   const text = await new Promise<string>((resolve) => {
     const relay = startModel(
       engineFolder,
@@ -319,7 +319,7 @@ async function main() {
     relay.post({
       t: "generate",
       key: "1:1",
-      prompt: "<|turn>user\nWhat is 2 plus 3? Answer with the number.<turn|>\n<|turn>model\n",
+      prompt: "<|im_start|>user\nWhat is 2 plus 3? Answer with the number.<|im_end|>\n<|im_start|>assistant\n<think></think>",
       maxTokens: 40
     });
   });

@@ -1,4 +1,6 @@
-Gemma 4 E2B by Google DeepMind, downloaded by the Ask tab. SolversScope blanks the web addresses in the file's description.
+Granite 4.2 3B by IBM, the AI model that SolversScope's Ask tab runs (the file SolversScope.gguf).
+Source: IBM's own GGUF file, granite-4.2-3b-Q6_K.gguf from https://huggingface.co/ibm-granite/granite-4.2-3b-GGUF. Licensed under the Apache License, Version 2.0.
+Changed by SolversScope: the chat template in the file's description is overwritten with spaces, and the file is renamed. Nothing else is changed.
 
 
                                  Apache License

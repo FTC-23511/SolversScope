@@ -37,12 +37,12 @@ jobs:
         shell: pwsh
         run: |
           Start-Process .\SolversScope-Windows.exe -ArgumentList "/S" -Wait
-          $model = "$env:APPDATA\SolversScope\ask\gemma-4-e2b.gguf"
+          $model = "$env:APPDATA\SolversScope\SolversScope\SolversScope.gguf"
           $hash = (Get-FileHash $model -Algorithm SHA256).Hash
-          if ($hash -ne "abae06748c66506e7fd11c45aeedc4874c1fcac85770bad472f7f63025c36e55") { throw "wrong model: $hash" }
+          if ($hash -ne "33d491019ad1ad7ce3164d91cf21defc2034797ccd58bbd4e17d0c657d6d4592") { throw "wrong model: $hash" }
           "model joined correctly"
           $app = "$env:LOCALAPPDATA\Programs\solversscope"
-          foreach ($file in "SolversScope.exe", "resources\askEngine\node.exe", "resources\askEngine\askProcess.js", "resources\askEngine\package.json", "resources\askEngine\msvcp140.dll", "resources\askEngine\wikipedia.db") {
+          foreach ($file in "SolversScope.exe", "resources\SolversScope\node.exe", "resources\SolversScope\solversscopeProcess.js", "resources\SolversScope\package.json", "resources\SolversScope\msvcp140.dll", "resources\SolversScope\data.db") {
             if (!(Test-Path "$app\$file")) { throw "missing $file in $(Get-ChildItem $env:LOCALAPPDATA\Programs)" }
           }
           # Already counted, so this machine doesn't add a user (installCount.ts)

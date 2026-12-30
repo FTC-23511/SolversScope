@@ -104,3 +104,7 @@ Output speed = motor speed / ratio. Output torque = motor torque x ratio, minus 
 
 ## Where to find official answers
 The Competition Manual is the final word on rules, and it changes with Team Updates on Thursdays. Official questions go to the FTC Q&A. If the rules sheet here and the current manual disagree, the manual is right. FTC Docs and the samples in the FtcRobotController project explain the software.
+
+## Who founded FIRST and when?
+
+FIRST was founded in 1989 by inventor Dean Kamen. Woodie Flowers, a professor at MIT, helped create its first robotics competition, which was held in 1992. FIRST stands for "For Inspiration and Recognition of Science and Technology". It runs FIRST LEGO League, FIRST Tech Challenge (FTC) and FIRST Robotics Competition (FRC).

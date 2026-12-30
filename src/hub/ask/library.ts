@@ -65,7 +65,10 @@ const SAME: { [word: string]: string[] } = {
   raspberry: ["coprocessor", "computer"],
   brother: ["child"],
   sister: ["child"],
-  kid: ["child"],
+  kid: ["child", "student", "people", "drive team"],
+  glass: ["alliance area", "drive team"],
+  elimination: ["playoff"],
+  bracket: ["playoff"],
   sibling: ["child"],
   parent: ["adult", "student", "driver", "mentor"],
   mentor: ["coach", "student", "adult"],
@@ -139,7 +142,7 @@ export function terms(text: string): string[] {
 }
 
 const FTC_WORDS =
-  /\b([IEAGRTC]\d{3}|ftc|first tech|biobuzz|hives?|nectar|pollen|alliances?|robots?|drivetrain|mecanum|swerve|motors?|servos?|encoders?|odometry|dead ?wheels?|pinpoint|otos|limelight|webcam|imu|gamepad|op ?modes?|teleop|tele-op|auto|autonomous|endgame|hardware ?map|set ?power|set ?position|april ?tags?|(control|expansion) hubs?|balls|rankings?|qualifiers?|driver station|driver hub|portfolio|judges?|judging|(inspire|think|connect|reach|sustain|innovate|control|design|compass) award|ranking points?|swarm|pollinator|referees?|fouls?|penalty|penalties|(yellow|red) cards?|raspberry pi|safety glasses|legal|cameras?|lift|flywheel|bulk reads?|run_to_position|3d print\w*|launch(ing)?|leagues?|the field|field size|scoring|pinning|robot inspection|gear ratios?|gearbox(es)?|sprockets?|timing belts?|linear slides?|drawer slides?|lead screws?|rigging|feedforward|kinematics|state machines?|holonomic|x-drive|dead ?wheels?|laser cut\w*|polycarbonate|PETG|XT ?30|integral windup|slew rate|the pits?|our pits?|loading zone|park(ing)?|qualif\w+|playoffs?|advance(ment)?|drive team|human player|coach|gobilda|rev robotics|andymark|starting configuration|pneumatics?|sdk|field-centric|preloads?|matches|match)\b/i;
+  /\b([IEAGRTC]\d{3}|ftc|first tech|biobuzz|hives?|nectar|pollen|alliances?|robots?|drivetrain|mecanum|swerve|motors?|servos?|encoders?|odometry|dead ?wheels?|pinpoint|otos|limelight|webcam|imu|gamepad|op ?modes?|teleop|tele-op|auto|autonomous|endgame|hardware ?map|set ?power|set ?position|april ?tags?|(control|expansion) hubs?|balls|rankings?|qualifiers?|driver station|driver hub|portfolio|engineering notebooks?|judges?|judging|(inspire|think|connect|reach|sustain|innovate|control|design|compass) award|ranking points?|swarm|pollinator|referees?|fouls?|penalty|penalties|(yellow|red) cards?|raspberry pi|safety glasses|legal|cameras?|lift|flywheel|bulk reads?|run_to_position|3d print\w*|launch(ing)?|leagues?|(distance|colou?r|touch) sensors?|the field|field size|scoring|pinning|robot inspection|gear ratios?|gearbox(es)?|sprockets?|timing belts?|linear slides?|drawer slides?|lead screws?|rigging|feedforward|kinematics|state machines?|holonomic|x-drive|dead ?wheels?|laser cut\w*|polycarbonate|PETG|XT ?30|integral windup|slew rate|the pits?|our pits?|loading zone|park(ing)?|qualif\w+|playoffs?|advance(ment)?|drive team|human player|coach|gobilda|rev robotics|andymark|starting configuration|pneumatics?|sdk|field-centric|preloads?|matches|match)\b/i;
 /** Software that FTC teams use. Checked first: "compare Road Runner and Pedro" isn't about comparing runs. */
 const TOOL_NAMES =
   /\b(pedro ?path\w*|road ?runner|solvers ?lib|ftc ?lib|next ?ftc|meep ?meep|(ftc|acme) dashboard|slothboard|easy ?open ?cv|vision ?portal|advantage ?(scope|kit)|ftc ?scout|octo ?quad|pure pursuit|bezier|path[- ]?(following|followers?)|command[- ]based|(sloth|dairy)\b.*\b(ftc|library|hot reload|robot))\b/i;
@@ -273,6 +276,8 @@ export class LibraryIndex {
       /\b(rule|legal|allow|allowed|illegal|penalty|foul|points?|score|scoring|worth|limit|maximum|many|can (we|i|you|a robot))\b/i.test(
         query
       );
+    const wantsPoints = /\b(points?|worth)\b|\bscore\b.*\bfor\b/i.test(query);
+    const wantsCount = /\bhow many\b/i.test(query);
     const favor: { [source: string]: number } = {
       rules: wantsCode ? 0.8 : wantsRule ? 1.5 : 1.2,
       manual: wantsCode ? 0.7 : 1,
@@ -300,6 +305,10 @@ export class LibraryIndex {
       score *= favor[entry.section.source] ?? 1;
       // Definitions repeat the rules in short: the rule itself has the limits and penalties
       if (entry.section.title.startsWith("Glossary")) score *= GLOSSARY;
+      // What it is worth, not what is forbidden
+      if (wantsPoints && /\bpoints?\b/i.test(entry.section.title)) score *= 1.3;
+      if (wantsPoints && /penalty:/.test(entry.section.title)) score *= 0.75;
+      if (wantsCount && !wantsPoints && /\bhow many\b/i.test(entry.section.title)) score *= 1.3;
       if (wantsCode && entry.section.title.endsWith("what it shows")) score *= 0.6;
       if (wantsCode && entry.section.source === "tools" && entry.section.text.includes("```")) score *= 1.5;
       // Lists the old names next to the new ones: only for those who ask about old code

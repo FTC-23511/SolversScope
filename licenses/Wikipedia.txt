@@ -2,7 +2,7 @@ Wikipedia, by the Wikipedia contributors
 https://en.wikipedia.org - text as published by Kiwix in wikipedia_en_top_nopic_2026-12.zim (https://download.kiwix.org/zim/wikipedia/)
 Licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
 
-Used in the Ask tab's offline Wikipedia (askEngine/wikipedia.db in the installed app). Each article keeps its title; its authors are
+Used in the Ask tab's offline Wikipedia (SolversScope/data.db in the installed app). Each article keeps its title; its authors are
 listed in the history of the article with that title at https://en.wikipedia.org.
 
 Changes: a selection of articles, turned into plain text and shortened to the introduction and about half of each section. Pictures,

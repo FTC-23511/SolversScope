@@ -6,7 +6,7 @@
 
 /**
  * Keeps Ask suitable for students: checks a question before the model gets it, and the model's answer before it is shown.
- * It only catches clear cases. The rules in gemmaPrompt.ts tell the model to turn down the rest, which a list of words can't
+ * It only catches clear cases. The rules in prompt.ts tell the model to turn down the rest, which a list of words can't
  * judge (a history or health question may use the same words). No match is stored or sent anywhere.
  *
  * Everyday robot words must stay allowed: add whole phrases, not single words, and run test:ask, which checks that no FTC

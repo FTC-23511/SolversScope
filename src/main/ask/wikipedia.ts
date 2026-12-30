@@ -15,7 +15,7 @@ import zlib from "zlib";
 import { terms } from "../../hub/ask/library";
 import type { Passage } from "../../shared/ask";
 
-export const WIKIPEDIA_FILE = "wikipedia.db";
+export const WIKIPEDIA_FILE = "data.db";
 
 /** An article's name the way it is looked up: no accents, capitals or punctuation. */
 export function nameKey(name: string): string {

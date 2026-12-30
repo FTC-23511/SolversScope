@@ -21,7 +21,7 @@ import { FileIndex, isForAsk, MAX_TOTAL_CHARS, UserFile } from "../ask/userFiles
 import { extractAutoShots } from "../autoShotExtract";
 import TabController from "./TabController";
 
-type Pending = { onText: (piece: string) => void; resolve: (r: any) => void; reject: (e: Error) => void };
+type Pending = { onText: (piece: string) => boolean; resolve: (r: any) => void; reject: (e: Error) => void };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = ""): HTMLElementTagNameMap[K] {
   const element = document.createElement(tag);
@@ -61,6 +61,8 @@ export default class AskController implements TabController {
   private FILE_NOTE = el("p", "ask-file-note");
   private FOOT = el("p", "ask-foot");
   private chat: AskChat | null = null;
+  /** The chat being made, from the first letter typed. */
+  private opening: Promise<AskChat> | null = null;
   private chatLog: Log | null = null;
   /** The question being answered. */
   private activeId: number | null = null;
@@ -83,7 +85,7 @@ export default class AskController implements TabController {
     const pending = AskController.pending.get(message.id);
     if (pending === undefined) return;
     if (message.t === "text") {
-      pending.onText(message.text);
+      if (pending.onText(message.text)) window.sendMainMessage("ask", { t: "stop", id: message.id } as AskRequest);
       return;
     }
     AskController.pending.delete(message.id);
@@ -121,6 +123,7 @@ export default class AskController implements TabController {
     this.INPUT.rows = 2;
     this.INPUT.maxLength = 1000;
     this.INPUT.setAttribute("aria-label", "Your question");
+    this.INPUT.addEventListener("input", () => void this.warmUp());
     this.INPUT.addEventListener("keydown", (event) => {
       // Shortcuts like Space (play) must not fire while typing
       event.stopPropagation();
@@ -338,7 +341,7 @@ export default class AskController implements TabController {
     await saveManual(manual);
     AskController.library = null;
     AskController.open.forEach((tab) => {
-      if (!tab.busy) tab.chat = null;
+      if (!tab.busy) tab.chat = tab.opening = null;
       tab.showLibrary();
     });
   }
@@ -391,7 +394,7 @@ export default class AskController implements TabController {
           "",
           "Ask anything: a general question, help with code, or something about the open log, like “When did we miss?”. The answers come from " +
             ASK_MODEL.name +
-            ", a small AI model that runs on this computer and works without internet."
+            "'s small AI model, which runs on this computer and works without internet."
         ),
         el(
           "p",
@@ -428,6 +431,7 @@ export default class AskController implements TabController {
   private reset() {
     if (this.busy) this.stop();
     this.chat = null;
+    this.opening = null;
     this.cleared++;
     this.chatLog = window.log;
     this.MESSAGES.replaceChildren();
@@ -456,6 +460,37 @@ export default class AskController implements TabController {
     });
   };
 
+  /** A new chat, about the log that is open now. */
+  private async openChat(): Promise<AskChat> {
+    AskController.guide ??= fetch("guide/guide.md").then((r) => r.text());
+    const log = window.log;
+    return new AskChat(
+      {
+        log,
+        guide: await AskController.guide.catch(() => ""),
+        library: await AskController.loadLibrary(),
+        files: new FileIndex(AskController.files),
+        wikipedia: this.searchWikipedia,
+        shots: () => extractAutoShots().map((s) => ({ time: s.time, result: s.robotSimResult }))
+      },
+      this.generate
+    );
+  }
+
+  /** Someone starts typing the first question: start the model and have it read its instructions meanwhile. */
+  private async warmUp() {
+    if (this.busy || this.opening !== null || AskController.state?.s !== "ready") return;
+    this.chatLog = window.log;
+    this.stopping = false;
+    const opening = (this.opening = this.openChat());
+    const chat = await opening.catch(() => null);
+    // Cleared, or asked already
+    if (this.opening !== opening || this.busy) return;
+    this.chat = chat;
+    if (chat === null) this.opening = null;
+    else await chat.warmUp();
+  }
+
   private async submit(text: string) {
     const question = text.trim();
     if (question === "" || this.busy) return;
@@ -474,25 +509,19 @@ export default class AskController implements TabController {
     this.MESSAGES.append(el("div", "ask-question", question), answer);
     this.scroll();
     try {
-      if (this.chat === null) {
-        AskController.guide ??= fetch("guide/guide.md").then((r) => r.text());
-        const log = window.log;
-        this.chat = new AskChat(
-          {
-            log,
-            guide: await AskController.guide.catch(() => ""),
-            library: await AskController.loadLibrary(),
-            files: new FileIndex(AskController.files),
-            wikipedia: this.searchWikipedia,
-            shots: () => extractAutoShots().map((s) => ({ time: s.time, result: s.robotSimResult }))
-          },
-          this.generate
-        );
-      }
+      this.opening ??= this.openChat();
+      this.chat ??= await this.opening;
       const result = await this.chat.ask(question, (update) => {
         const last = update.lookups[update.lookups.length - 1];
         body.classList.toggle("ask-waiting", update.text === "");
-        body.textContent = update.text !== "" ? update.text : last !== undefined ? last.label + "…" : waiting;
+        body.textContent =
+          update.text !== ""
+            ? update.text
+            : update.thinking
+            ? "Thinking…"
+            : last !== undefined
+            ? last.label + "…"
+            : waiting;
         this.scroll();
       });
       body.classList.remove("ask-waiting");
@@ -501,15 +530,17 @@ export default class AskController implements TabController {
         this.showText(
           body,
           result.text,
-          result.lookups.some((l) => !/^search_(ftc|guide|wikipedia|files)$/.test(l.name))
+          result.lookups.some((l) => !/^(search_(ftc|guide|wikipedia|files)|calculate)$/.test(l.name))
         );
       this.showLookups(answer, result);
     } catch (error) {
+      if (this.chat === null) this.opening = null;
       body.className = "ask-text ask-bad";
       body.textContent = error instanceof Error ? error.message : String(error);
     }
     if (this.cleared !== cleared) {
       this.chat = null;
+      this.opening = null;
       this.send({ t: "forget" });
     }
     this.activeId = null;

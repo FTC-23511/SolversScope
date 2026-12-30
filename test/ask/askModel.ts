@@ -18,6 +18,7 @@ import RLOGDecoder from "../../src/hub/dataSources/rlog/RLOGDecoder";
 import AskEngine from "../../src/main/ask/AskEngine";
 import Wikipedia from "../../src/main/ask/wikipedia";
 import Log from "../../src/shared/log/Log";
+import { generateWith } from "./askModelRun";
 
 const win: any = ((globalThis as any).window = {});
 const [engineFolder, model, logPath, ...questions] = process.argv.slice(2);
@@ -44,7 +45,7 @@ async function main() {
   const guide = fs.readFileSync("www/guide/guide.md", "utf-8");
   const library = new LibraryIndex(JSON.parse(fs.readFileSync("www/ask/library.json", "utf-8")));
   // Its file can't be read once the engine has locked the process: search it now, for the questions known already
-  const wikipedia = fs.existsSync("askWikipedia/wikipedia.db") ? new Wikipedia("askWikipedia/wikipedia.db") : null;
+  const wikipedia = fs.existsSync("data/data.db") ? new Wikipedia("data/data.db") : null;
   const known = [
     ...questions,
     ...[...fs.readFileSync("test/ask/askModel.ts", "utf-8").matchAll(/^\s*\[?"([^"]+)",/gm)].map((m) => m[1])
@@ -151,9 +152,7 @@ async function main() {
   for (const [text, check] of checks) {
     const question = text.replace(/^>/, "");
     if (chat === null || !text.startsWith(">"))
-      chat = new AskChat({ log, guide, shots, library, wikipedia: lookUp }, (prompt, max, onText) =>
-        engine.generate(prompt, max, onText, () => false)
-      );
+      chat = new AskChat({ log, guide, shots, library, wikipedia: lookUp }, generateWith(engine));
     const start = Date.now();
     const answer = await chat.ask(question, () => {});
     const ok = check === null ? null : check(answer.text, answer.lookups.length);

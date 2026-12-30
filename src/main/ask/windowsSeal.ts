@@ -9,7 +9,7 @@
  * so the model's process has to be born locked: an AppContainer with no capabilities (no network, no files but Windows'
  * own and the ones granted to it by name), not allowed to start programs, in a job that shuts it off from the clipboard
  * and desktop. Only the three pipes handed to it connect it to the rest of the computer.
- * startSealed() is called from outside (askSeal.ts); isSealed() from inside, before the model is read.
+ * startSealed() is called from outside (solversscopeSeal.ts); isSealed() from inside, before the model is read.
  */
 
 /** The FFI module (koffi), loaded from the engine folder. */
@@ -107,7 +107,7 @@ function api(koffi: Koffi) {
  */
 export function registerContainer(koffi: Koffi) {
   const out = koffi.alloc("void *", 1);
-  const result: number = api(koffi).CreateProfile(CONTAINER, "SolversScope Ask", "SolversScope Ask", null, 0, out);
+  const result: number = api(koffi).CreateProfile(CONTAINER, "SolversScope", "SolversScope", null, 0, out);
   if (result !== 0 && result >>> 0 !== 0x800700b7) throw new Error("Windows couldn't make the sealed container.");
 }
 

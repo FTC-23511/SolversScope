@@ -6,15 +6,15 @@
 
 /** Messages between the Ask tab, the main process (src/main/electron/ask.ts) and the model's process (src/main/ask). */
 
-/** Google's own 4-bit file of Gemma 4 E2B: the user picks the file, and only exactly this one is accepted. Ask has no address
- * to get it from, on purpose. */
+/** IBM's own 6-bit file of Granite 4.2 3B: the user picks the file, and only exactly this one is accepted. Ask has no address
+ * to get it from, on purpose. The app calls it SolversScope; licenses/ says whose it is. */
 export const ASK_MODEL = {
-  name: "Gemma 4 E2B",
-  file: "gemma-4-e2b.gguf",
-  bytes: 3349516256,
-  sha256: "fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634",
-  /** The same file after the web addresses in its description are blanked out (cleanModel). */
-  cleanSha256: "abae06748c66506e7fd11c45aeedc4874c1fcac85770bad472f7f63025c36e55"
+  name: "SolversScope",
+  file: "SolversScope.gguf",
+  bytes: 3006359072,
+  sha256: "2e08e2790489162105be79b7f26a81fde28ea30119fa6df12594acd59f12dd96",
+  /** The same file after its description's web addresses and chat template are blanked out (cleanModel). */
+  cleanSha256: "33d491019ad1ad7ce3164d91cf21defc2034797ccd58bbd4e17d0c657d6d4592"
 };
 
 /** How much text the model can hold at once (tokens). */

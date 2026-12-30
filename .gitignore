@@ -1,7 +1,6 @@
 /node_modules
-/askEngine
-/askModel
-/askWikipedia
+/SolversScope
+/data
 /dist
 /bundles
 /lite/static/bundles

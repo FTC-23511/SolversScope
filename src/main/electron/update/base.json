@@ -1,14 +1,15 @@
 {
-  "base": 1,
+  "base": 2,
   "contents": {
     "electron": "45.3.3",
     "node_modules": "89e89d968cdd3e43",
     "launcher.js": "7dfe3d78f00a50b3",
-    "askProcess.js": "18b4e5411cd512f4",
-    "askSeal.js": "652006a076ae407a",
+    "solversscopeProcess.js": "0133fe8dde7e6621",
+    "solversscopeSeal.js": "7ae113785c569311",
+    "model": "2e08e27904891621",
     "bundledAssets": "e80db57fb0ce40db",
     "lite/static/bundledAssets": "e60f5009c006ceab",
-    "askEngine": "9534ad09e632dafc",
-    "askWikipedia": "8a42425170afc21d"
+    "SolversScope": "9534ad09e632dafc",
+    "data": "5ae538a506430cd7"
   }
 }

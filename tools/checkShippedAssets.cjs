@@ -53,18 +53,18 @@ exports.default = async function (context) {
   }[context.electronPlatformName + "-" + context.arch];
   // The Mac app carries Ask's model. The Windows installer can't (2 GB limit): it joins the pieces published beside it
   if (context.electronPlatformName === "darwin") {
-    const model = path.join(root, "askModel", "gemma-4-e2b.gguf");
-    if (!fs.existsSync(model) || fs.statSync(model).size !== 3349516256) {
-      throw new Error("Installer would be missing the Ask model. Put gemma-4-e2b.gguf in askModel/ (see README).");
+    const model = path.join(root, "SolversScope", "SolversScope.gguf");
+    if (!fs.existsSync(model) || fs.statSync(model).size !== 3006359072) {
+      throw new Error("Installer would be missing the Ask model. Put SolversScope.gguf in SolversScope/ (see README).");
     }
   }
   // Ask's offline Wikipedia
-  if (engine !== undefined && !fs.existsSync(path.join(root, "askWikipedia", "wikipedia.db"))) {
-    throw new Error("Installer would be missing askWikipedia/wikipedia.db. Run `npm run ask:wikipedia` (see README).");
+  if (engine !== undefined && !fs.existsSync(path.join(root, "data", "data.db"))) {
+    throw new Error("Installer would be missing data/data.db. Run `npm run ask:wikipedia` (see README).");
   }
   for (const file of engine ?? []) {
-    if (!fs.existsSync(path.join(root, "askEngine", file))) {
-      throw new Error("Installer would be missing askEngine/" + file + ". Run `npm run ask:engine` (see setup.md).");
+    if (!fs.existsSync(path.join(root, "SolversScope", file))) {
+      throw new Error("Installer would be missing SolversScope/" + file + ". Run `npm run ask:engine` (see setup.md).");
     }
   }
   const missing = REQUIRED.filter((name) => {

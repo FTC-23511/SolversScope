@@ -35,7 +35,7 @@ async function attempts(locked: boolean) {
   if (locked) {
     const engine = new AskEngine(engineFolder, model, 2048);
     const answer = await engine.generate(
-      "<|turn>user\nSay hello.<turn|>\n<|turn>model\n",
+      "<|im_start|>user\nSay hello.<|im_end|>\n<|im_start|>assistant\n<think></think>",
       20,
       () => {},
       () => false

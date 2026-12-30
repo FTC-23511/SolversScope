@@ -88,7 +88,7 @@ npm run downloads            # or: npm run downloads -- owner/repo   (GITHUB_TOK
      - An update carries only `bundles/`, `www/`, `simRuntime/`. In main-process code use `INSTALLED_FILES` (ElectronConstants) for anything else, never `__dirname`: it breaks only in updated apps.
      - `APP_VERSION` is the running code's version; `app.getVersion()` is the installer's (the tabs file is named after it on purpose, so updates keep the tabs).
      - `base.json` numbers what updates can't carry (Electron, node_modules, models, launcher, Ask's process and engine). `update:base` raises it, the installer build and `update:pack` check it.
-     - `askProcess.js` / `askSeal.js` always come from the installer, so an update can't weaken Ask's seal. Ask itself still contacts nothing.
+     - `solversscopeProcess.js` / `solversscopeSeal.js` always come from the installer, so an update can't weaken Ask's seal. Ask itself still contacts nothing.
      - The launcher can't be updated: keep it tiny. The private key is `~/.config/solversscope/update-key.pem`: never commit, print or replace it (the public half is built into every installer).
      - `updates` must stay a pre-release, or the README's `releases/latest` links break.
    - The one exception is Drive Competition multiplayer (`src/hub/multiplayer/`): Supabase Realtime, only ever the team's two projects in the team account (`SUPABASE_SERVERS` in `src/shared/supabaseServers.ts`, publishable keys: `hottufjhotvydzzfhqdg` = server 0, which also carries the online count + lobby list, and `zaspwoqqecwajlgisqgb` = server 1). Each project has its own message limit, so each new field goes on the reachable server with the fewest fields (`pickServer`, `srv` in the lobby ad); a server whose lobby can't be opened is skipped for 5 min (`markServerBad`, e.g. a paused free project). Add a project to `SUPABASE_SERVERS` for more room (free plan: 2 projects per account; don't use extra accounts). There is no URL/key setting (old saved overrides are deleted on start); don't add one. Multiplayer only needs Realtime public access on (no tables). The leaderboard is the one database use: server 0 has the tables + functions in `supabase/leaderboard.sql` (run it in that project's SQL editor; RLS on with no policies, the app only calls the `lb_*` SECURITY DEFINER functions). The user/download counter (`supabase/downloads.sql`, same project) is the other: the app calls only `dl_register_install` (once per computer, see the user count note above), the database fetches GitHub's raw download counts itself, and `npm run downloads` reads `dl_totals()`. Never send log data over it.
@@ -258,28 +258,29 @@ SolversScope watches). Per-computer setup:
   - Tests: `test/sim/robotSimTests.ts` (part of `npm run test:sim`) and `npm run test:robotsim -- <robot project> [OpMode]`, which runs real code with no app
     (env: `TEST_PADS` `[[s,{index:value}],...]`, `TEST_SECONDS`, `TEST_INIT`, `TEST_EVERY`, `TEST_SETUP` = saved setup .json, `SIM_CACHE`, `V=1`).
     Dev runs of the app share your real SolversScope folder: pass `--user-data-dir=<folder>` when testing so saved tabs aren't touched.
-- **Ask tab** (`TabType.Ask`, Alt+A, `AskController` builds everything in `renderer21`): a general assistant (any topic, by the user's choice: don't narrow it to SolversScope) that also answers questions about the log and app; Gemma 4 E2B running locally. Rules that must
+- **Ask tab** (`TabType.Ask`, Alt+A, `AskController` builds everything in `renderer21`): a general assistant (any topic, by the user's choice: don't narrow it to SolversScope) that also answers questions about the log and app; IBM's Granite 4.2 3B (6-bit) running locally. The user wants everything of Ask's that people can see (files, folders, the model) called SolversScope. Rules that must
   stay true: the model only ever gets text and gives text; its only abilities are the read-only lookups in `src/hub/ask/askTools.ts` (never add one that writes,
   opens files or reaches outside the app); answers are shown as plain text with links removed; no chat or log data leaves the computer.
   Chats are never saved: they live in memory and end with the window or the app (`endModel` in `src/main/electron/ask.ts`; `test:ask` checks that nothing in Ask stores them).
-  - Filter (`src/hub/ask/askFilter.ts`): checks each question before the model gets it and each answer before it is shown; the rules in `gemmaPrompt.ts` cover what words can't.
+  - Filter (`src/hub/ask/askFilter.ts`): checks each question before the model gets it and each answer before it is shown; the rules in `prompt.ts` (Granite's chat format) cover what words can't.
     Homework is allowed (the user's choice). The word list (`askFilterWords.ts`) and test examples (`test/ask/filterExamples.ts`) are base64 on purpose:
     **never write an inappropriate word in the code, tests, output or chat.** After changing the rules, also ask the real model ordinary school questions: too strict a wording made it refuse history.
-  - Model file: `ASK_MODEL` in `src/shared/ask.ts` (Google's own GGUF, SHA-256). The user picks the file; `src/main/electron/ask.ts` copies it to
-    `<userData>/ask`, checks the hash, blanks the web addresses in its description (`cleanModel`) and owns the one model process (closed after 5 idle min).
-    Releases carry the model: inside the Mac app (`askModel/`, gitignored, read from `Resources/askEngine`), and for Windows as two pieces
-    beside the installer that `tools/installer.nsh` joins into `<userData>/ask`. GitHub and NSIS stop at 2 GB a file, so the DMG is segmented (README).
+  - Model file: `ASK_MODEL` in `src/shared/ask.ts` (IBM's own GGUF, SHA-256), named `SolversScope.gguf`. Installers up to 1.3.1 had another
+    model, which this code can't talk to: its hash is in `base.json` (`model`), so those apps are told to get the new installer. The old file is deleted (`removeOldModel`, `installer.nsh`). The user picks the file; `src/main/electron/ask.ts` copies it to
+    `<userData>/SolversScope`, checks the hash, blanks the web addresses and chat template in its description (`cleanModel`) and owns the one model process (closed after 5 idle min).
+    Releases carry the model: inside the Mac app (`SolversScope/`, gitignored, read from `Resources/SolversScope`), and for Windows as two pieces
+    beside the installer that `tools/installer.nsh` joins into `<userData>/SolversScope`. GitHub and NSIS stop at 2 GB a file, so the DMG is segmented (README).
     **Ask contacts nothing, ever** (the user's rule): no download, no addresses, no update check. Don't add one back. `test:ask` fails if network code or an address appears in it.
     The model isn't fine-tuned either: that would need outside tools and downloads, which the user turned down.
-  - `src/main/ask/askProcess.ts` (utilityProcess) + `AskEngine.ts`: calls llama.cpp's C API through koffi. Before the model is read, `lockDown` (macOS `sandbox_init`) refuses the
+  - `src/main/ask/solversscopeProcess.ts` (utilityProcess) + `AskEngine.ts`: calls llama.cpp's C API through koffi. Before the model is read, `lockDown` (macOS `sandbox_init`) refuses the
     whole process everything except: reading the engine, the model and macOS's own libraries, and the graphics chip. No network (localhost too), programs, other apps, clipboard, keychain,
     file writes or user files, and it can't be undone. **No lock, no model:** the engine refuses to run where it can't be locked (Linux says why). Never add an
     exception.
-  - **Windows seal** (`src/main/ask/windowsSeal.ts`): a running process can't lock itself, so `askSeal.ts` (utilityProcess) starts the same `askProcess.js`
+  - **Windows seal** (`src/main/ask/windowsSeal.ts`): a running process can't lock itself, so `solversscopeSeal.ts` (utilityProcess) starts the same `solversscopeProcess.js`
     in a shipped `node.exe` born inside an AppContainer with no capabilities (no network, no user files), with child processes refused and a one-process
     job with every UI limit (clipboard, desktop). It talks only through its stdin/stdout pipes. `lockDown` refuses unless the token says it is in such a
     container. `sealedModel.ts` grants the container read access to the engine folder and the model, and restarts on the processor alone if the graphics
-    driver ends the process before any answer. `askSeal.ts` runs in Electron, which refuses `koffi.view` (plain Node allows it, so the sandbox test can't notice): only the **Installer check** action tests Ask in the installed app. `npm run test:ask-sandbox-windows -- <engine folder> <model.gguf>` tries the ways out; run it (GitHub
+    driver ends the process before any answer. `solversscopeSeal.ts` runs in Electron, which refuses `koffi.view` (plain Node allows it, so the sandbox test can't notice): only the **Installer check** action tests Ask in the installed app. `npm run test:ask-sandbox-windows -- <engine folder> <model.gguf>` tries the ways out; run it (GitHub
     Actions → **Windows checks**, or push to `windows-test`) after touching the seal, Electron's version, Node's version or the engine.
     `npm run test:ask-sandbox -- <engine folder> <model.gguf>` tries about 27 ways out, each also run unlocked to prove the attempt itself works. Run it after touching the lock,
     Electron or the engine. A locked process can't open its output file, so test scripts print once before creating the engine.
@@ -298,16 +299,23 @@ SolversScope watches). Per-computer setup:
   - The user's own files (drop box in the tab): `fileStore.ts` reads files, folders and PDFs in the app and keeps their text in IndexedDB (`ask-files`); `userFiles.ts` cuts them into
     sections and `FileIndex` picks the ones that fit a question, which the app hands over as a `search_files` lookup made for the model. The model still opens nothing. With no files its prompt
     is exactly the same as without this. Switching a file off or removing it also drops the turns that used it (`AskChat.setFiles`). A dropped Competition Manual becomes the manual. Beside the box, logs still open as logs.
-  - Offline Wikipedia (`src/main/ask/wikipedia.ts`, `askWikipedia/wikipedia.db`, gitignored, 479 MB, required by the build check): the introduction and about half of every section of
+  - Offline Wikipedia (`src/main/ask/wikipedia.ts`, `data/data.db`, gitignored, 479 MB, required by the build check): the introduction and about half of every section of
     48,684 top articles, built by `npm run ask:wikipedia -- <wikipedia_en_top_nopic zim from Kiwix> [report]` (`tools/ask/wikipedia/`, about 5 min; the user's limit is 500 MB, give or take 75).
     SQLite with a full-text index, read by the main process, never by the model's. The app decides when to look (`general.ts`: `isFactQuestion`, `isAboutLog`), after the FTC and log checks.
     `filterWords.ts` (base64, same rule as the Ask filter) leaves out articles and paragraphs; `SCHOOL` in `buildWikipedia.ts` lists health and history articles that must stay. CC BY-SA 4.0: keep `licenses/Wikipedia.txt`.
     `npm run test:ask-general -- search` (seconds) or `-- <engine> <model> [final|hard]`: 49 of 60 right with it, 37 without (2026-12-27).
-  - Engine files: `npm run ask:engine` fills `askEngine/<os>-<arch>` (gitignored, required by the build check) from hash-pinned npm packages (plus Windows'
-    `node.exe` from nodejs.org; Microsoft's C++ runtime DLLs go by hand in `askEngine/win-x64-runtime`, see README), leaving out
+  - Sums (`src/hub/ask/calculator.ts`): `workOut` answers the sums, conversions and dates in a question before the model does; `findWrongSum` checks every "sum = number" it
+    writes, and `AskChat.write` has it go on from the right number. It must stay a parser (never `eval`), and leave a sum alone when unsure: a wrong "correction" is worse than none.
+  - Thinking is always on (the user's choice), hidden from the user. Granite would think for minutes, so `AskChat.write` ends it after `THOUGHT` characters (most for
+    several-step questions, `needsThought` in `general.ts`; least when the app worked the answer out) and makes it answer. "Low effort" is quicker but got easy puzzles wrong. About 22 tokens/s on an M3.
+  - The model starts and reads its instructions at the first letter typed (`AskController.warmUp`).
+  - A general question that found nothing in the FTC library goes on to Wikipedia, then the model's memory. Questions about rules or the user's robot never do (`isOurGame`).
+  - `npm run test:ask-exam -- <engine> <model> [sets]` runs `test/ask/exam.json` on the real model. Compare with a run from before the change: scores swing by 1-2.
+  - Engine files: `npm run ask:engine` fills `SolversScope/<os>-<arch>` (gitignored, required by the build check) from hash-pinned npm packages (plus Windows'
+    `node.exe` from nodejs.org; Microsoft's C++ runtime DLLs go by hand in `SolversScope/win-x64-runtime`, see README), leaving out
     `llama-common` (it has downloaders) and refusing any library with networking code. The structs in `AskEngine.ts` must match that llama.cpp version's `llama.h`.
   - Tests: `npm run compile && npm run test:ask` (lookups, prompt safety, shipped process has no network code) and
-    `npm run test:ask-model -- askEngine/mac-arm64 <model.gguf> <sim log.rlog>` (real questions with answers worked out from the log; run it after changing prompts or lookups).
+    `npm run test:ask-model -- SolversScope/mac-arm64 <model.gguf> <sim log.rlog>` (real questions with answers worked out from the log; run it after changing prompts or lookups).
 - **HIVE solids:** `GamePresets.hiveSolids(angles)` builds the HIVE as solids balls bounce off, ported from the robot repo's
   `BioBuzzField.hive()/addTray()/frame()`: each CELL tray (floor, walls, roof panels, closed inner end, brace rods; open only at
   the mouth), the beam, the frame's sloped legs and crossbar (`src/shared/physics/FieldSolids.ts`: exact sphere-vs-prism contact).

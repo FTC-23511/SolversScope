@@ -18,10 +18,10 @@ const MAX_LENGTH = 300;
 
 /** LaTeX and typographic signs as plain ones. */
 function plainMath(text: string): string {
-  let out = text;
+  // Units first: their braces would hide the fraction around them. "\(" and "\[" only mark where math starts
+  let out = text.replace(/\\(?:text|mathrm|mathbf)\{([^{}]*)\}/g, " $1 ").replace(/\\[()[\]]/g, " ");
   for (let i = 0; i < 3; i++) out = out.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, "(($1)/($2))");
   return out
-    .replace(/\\(?:text|mathrm|mathbf)\{([^{}]*)\}/g, " $1 ")
     .replace(/\\sqrt\{([^{}]*)\}/g, "sqrt($1)")
     .replace(/\\(?:times|cdot)|[×·⋅∙]/g, "*")
     .replace(/\\div|÷/g, "/")

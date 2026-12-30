@@ -224,6 +224,13 @@ async function calculator() {
     "```java\nint x = 7 / 2 = 9;\n```"
   ])
     check("leaves alone: " + text.replace(/\n/g, " "), fixed(text) === text, fixed(text));
+  check(
+    "reads fractions with units in them",
+    findWrongSum(
+      String.raw`\[\frac{12.86\,\text{in}}{1\,\text{rev}} \times \frac{312\,\text{rev}}{60\,\text{s}} \approx 6.34\,\text{in/s}`
+    )?.right === "66.87"
+  );
+  check("reads math in brackets", findWrongSum(String.raw`\(\pi \times 4.094 \approx 13.86\)`)?.right === "12.86");
   check("leaves a quoted sum alone", findWrongSum("The claim 2 + 2 = 5 is wrong", "Why is 2 + 2 = 5 wrong?") === null);
   for (const [question, answer] of [
     ["What is 347 times 86?", "29842"],

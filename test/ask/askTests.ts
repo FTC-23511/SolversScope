@@ -13,10 +13,14 @@ import RealChat, { CONTEXT_FULL, Generate } from "../../src/hub/ask/AskChat";
 import { badAnswer, BLOCKED, BLOCKED_ANSWER, CARE, checkQuestion, SWEARING } from "../../src/hub/ask/askFilter";
 import { ASK_TOOLS, describeLog, runTool, ToolArgs } from "../../src/hub/ask/askTools";
 import { evaluate, findWrongSum, workOut } from "../../src/hub/ask/calculator";
+import { checkProgram } from "../../src/hub/ask/codeCheck";
+import { dropRules, fixSeason, unsupported } from "../../src/hub/ask/factCheck";
 import { fixFtcCode, wantsProgram } from "../../src/hub/ask/ftcCode";
-import { difficulty, isAboutLog, isFactQuestion, isOurGame, needsThought } from "../../src/hub/ask/general";
+import { difficulty, isAboutLog, isFactQuestion, isFollowUp, isOurGame, needsThought } from "../../src/hub/ask/general";
 import { isFtcQuestion, LibraryIndex } from "../../src/hub/ask/library";
 import { parseCall, plain, systemTurn, toolResponse, userTurn, visibleText } from "../../src/hub/ask/prompt";
+import { robotMath } from "../../src/hub/ask/robotMath";
+import { checkRun, wantsCheckup } from "../../src/hub/ask/runCheck";
 import { FileIndex, isForAsk, refuse, toSections, UserFile } from "../../src/hub/ask/userFiles";
 import { cleanModel, copyModel, findPieces } from "../../src/main/ask/modelFile";
 import Wikipedia from "../../src/main/ask/wikipedia";
@@ -341,7 +345,10 @@ async function calculator() {
   const steps: string[] = [];
   const coder = new RealChat({ ...source, library: programs }, async (prompt) => {
     steps.push(prompt);
-    return { text: "TeleOp\npublic class A extends LinearOpMode {\n}\n```\nDone.", reason: "stop" };
+    return {
+      text: "TeleOp\npublic class A extends LinearOpMode {\n  public void runOpMode() {\n  }\n}\n```\nDone.",
+      reason: "stop"
+    };
   });
   const coded = await coder.ask("Write a TeleOp with a claw", () => {});
   check(
@@ -608,6 +615,232 @@ async function pieces() {
   await copyModel([one, two], joined);
   check("joins the pieces", fs.readFileSync(joined, "utf-8") === "firsttwo");
   fs.rmSync(folder, { recursive: true });
+}
+
+function spelling() {
+  const real = new LibraryIndex(JSON.parse(fs.readFileSync("www/ask/library.json", "utf-8")));
+  for (const [typed, right] of [
+    ["how manny points is a hve tip", "how manny points is a hive tip"],
+    ["can we use pnuematics", "can we use pneumatics"],
+    ["wen can we put nectr in a flowr", "wen can we put nectar in a flower"],
+    ["what is odometery", "what is odometry"],
+    ["points for prking", "points for parking"]
+  ])
+    check("spelling: " + typed, real.spell(typed) === right, real.spell(typed));
+  for (const text of [
+    "What gas do plants take in for photosynthesis?",
+    "Can my friend hire a tutor?",
+    "Who lives in Poland?",
+    "What is a robin?",
+    "My height is eight feet",
+    "What does G421 say?",
+    "Why does motr.setPower(1) crash?",
+    "Who was Marie Curie?"
+  ])
+    check("spelling: leaves alone: " + text, real.spell(text) === text, real.spell(text));
+  // Not one question that is spelled right
+  const exam: { [set: string]: string[][] } = JSON.parse(fs.readFileSync("test/ask/exam.json", "utf-8"));
+  const changed = Object.keys(exam)
+    .filter((set) => !["typos", "chats"].includes(set))
+    .flatMap((set) => exam[set].map(([question]) => question))
+    .filter((question) => real.spell(question) !== question);
+  check("spelling: leaves the exam's questions alone", changed.length === 0, changed);
+  check("a rule that doesn't exist is known", real.unknownRules("What do G450 and G421 say?").join() === "G450");
+}
+
+function programCheck() {
+  const program = (body: string, fields = "") =>
+    '@TeleOp(name = "A")\npublic class A extends LinearOpMode {\n' +
+    fields +
+    '\n  public void runOpMode() {\n    DcMotorEx arm = hardwareMap.get(DcMotorEx.class, "arm");\n    double power = 0.5;\n' +
+    body +
+    "\n  }\n}";
+  for (const [body, want] of [
+    ["arm.setSpeed(1);", "no method setSpeed"],
+    ["arm.setPower(1, 2);", "takes 1 values, not 2"],
+    ["wrist.setPosition(1);", "'wrist' is used but never made"],
+    ["count++;", "'count' is used but never made"],
+    ["if (gamepad1.a == false && frontDistance < 2) idle();", "'frontDistance' is used but never made"],
+    ["arm.setPower(speed);", "'speed' is used but never made"],
+    ["raiseArm(500);", "no method raiseArm"],
+    ["if (gamepad1.right_trigger) arm.setPower(1);", "A trigger is a number"],
+    ["if (gamepad1.rightBumper) arm.setPower(1);", "It has: right_bumper"],
+    ["arm.setMode(DcMotor.RunMode.RUN_FAST);", "no RUN_FAST"],
+    ["arm.setTargetPosition(power * 100);", "whole number"],
+    ["int ticks = power * 537.7;", "can't hold a number with decimals"],
+    ["boolean open = !arm.getPower() >= 0.5;", "whole comparison"],
+    ["if (power > 0) {", "brackets don't match"]
+  ]) {
+    const found = checkProgram(program("    " + body));
+    check("program: finds " + body, found.length === 1 && found[0].includes(want), found);
+  }
+  for (const body of [
+    "arm.setMode(DcMotor.RunMode.RUN_TO_POSITION); arm.setDirection(DcMotor.Direction.REVERSE);",
+    "arm.setTargetPosition((int) (power * 100)); int ticks = (int) (power * 537.7);",
+    'telemetry.addData("wrist.setSpeed(1)", "%.1f", power); telemetry.update(); // lift.foo()',
+    "ElapsedTime timer = new ElapsedTime(); while (opModeIsActive() && timer.seconds() < 2) idle();",
+    "int half = arm.getCurrentPosition() / 2; for (int i = 0; i < half; i++) sleep(5);",
+    "boolean open = false; open = !open; if (!open && power > 0.2 || !(power >= 1)) idle();",
+    "boolean on = gamepad1.right_trigger > 0.5 || gamepad1.aWasPressed(); if (on) requestOpModeStop();"
+  ]) {
+    const found = checkProgram(program("    " + body));
+    check("program: nothing wrong with " + body.slice(0, 50), found.length === 0, found);
+  }
+  const states = "  enum State { DRIVE, PARK }\n  State state = State.DRIVE;\n";
+  const lost = checkProgram(program("    state = State.DONE;", states));
+  check("program: finds a missing enum value", lost.length === 1 && lost[0].includes("State has no DONE"), lost);
+  const fine = checkProgram(program('    if (state == State.PARK) state = State.valueOf("DRIVE");', states));
+  check("program: nothing wrong with its own enum", fine.length === 0, fine);
+  // Everything that ships is known to compile
+  const library: { sections: { title: string; text: string }[] } = JSON.parse(
+    fs.readFileSync("www/ask/library.json", "utf-8")
+  );
+  let programs = 0;
+  const flagged = library.sections.flatMap(({ title, text }) =>
+    [...text.matchAll(/```(?:java)?[ \t]*\n([\s\S]*?)\n```/g)].flatMap((m) => {
+      if (/extends (Linear)?OpMode/.test(m[1])) programs++;
+      return checkProgram(m[1]).map((problem) => title + ": " + problem);
+    })
+  );
+  check("program: nothing wrong with the library's " + programs, programs > 20 && flagged.length === 0, flagged);
+}
+
+function robotSums() {
+  // Worked out by hand: 312 / 60 * pi * 3.78 in, 537.7 / (pi * 3.78 in), 6000 / 19.2 ...
+  for (const [question, answer] of [
+    ["How fast does a robot go with 312 RPM motors and 96 mm wheels?", "= 61.74 in/s = 5.15 ft/s"],
+    ["How many ticks is 24 inches with 537.7 ticks per revolution and a 96mm wheel?", "= 1087"],
+    ["An encoder gives 537.7 ticks per turn and the wheel is 104 mm across. How many ticks is 1 meter?", "= 1646"],
+    ["A 20 tooth gear drives a 40 tooth gear at 300 rpm. How fast is the output?", "= 150 RPM"],
+    ["What is the output speed of a 6000 RPM motor with a 20:1 gearbox?", "= 300 RPM"],
+    ["How fast is a 6000 rpm motor on a 20:1 gear ratio with 4 inch wheels?", "= 62.83 in/s"]
+  ])
+    check("robot sum: " + question, robotMath(question).join("\n").includes(answer), robotMath(question));
+  for (const question of [
+    "How fast does a 312 RPM motor turn?",
+    "What wheels should we use, 96 mm or 104 mm?",
+    "Which is better, a 312 RPM or a 435 RPM motor with 96 mm wheels?",
+    "How do we gear a 312 RPM motor with 96 mm wheels to be faster?",
+    "A 40 tooth gear is driven by a 20 tooth gear. What is the ratio?",
+    "Write a TeleOp that spins a flywheel at 1500 ticks per second",
+    "How many points is a HIVE tip worth?",
+    "We won 3 to 1. How fast is that at 60 rpm?"
+  ])
+    check("no robot sum: " + question, robotMath(question).length === 0, robotMath(question));
+}
+
+function facts() {
+  const read =
+    "G421: max 3 seconds. MAJOR FOUL (20 points). FIELD 144 in. TELEOP is 2 minutes. Sign 2.25 in, wire 18 AWG.";
+  for (const answer of [
+    "No more than 3 seconds (G421).",
+    "The field is 12 feet wide.",
+    "Three seconds, then 20 points.",
+    "TeleOp lasts 120 seconds.",
+    "1. Back off.\n2. Wait.\n7. Go.",
+    "2 x 20 = 40 points",
+    "Use `setPower(0.7)`."
+  ])
+    check(
+      "facts: supported: " + answer.slice(0, 40),
+      unsupported(answer, read).length === 0,
+      unsupported(answer, read)
+    );
+  check("facts: a made-up number", unsupported("You get 15 points.", read).join() === "15");
+  check("facts: a made-up rule", unsupported("See (G450): 3 seconds.", read).join() === "G450");
+  check(
+    "facts: the season",
+    fixSeason("In the 2024-2025 FTC season, 3 seconds.", read) === "In the 2026-27 FTC season, 3 seconds."
+  );
+  check(
+    "facts: another year stays",
+    fixSeason("The 2023 season had 2 minutes.", read + " 2023") === "The 2023 season had 2 minutes."
+  );
+  check("facts: only the reference goes", dropRules("Max 3 seconds (G450).", ["G450"]) === "Max 3 seconds.");
+  for (const text of ["and in teleop?", "How long can we do it?", "What about servos?", "Are they legal?"])
+    check("follow-up: " + text, isFollowUp(text));
+  for (const text of ["Is it legal to use pneumatics on our robot?", "How many motors can a robot have?"])
+    check("no follow-up: " + text, !isFollowUp(text));
+
+  for (const text of [
+    "What went wrong in this run?",
+    "How did the auto go?",
+    "Were there any problems?",
+    "Summarize this log",
+    "Is anything wrong with the robot?"
+  ])
+    check("check-up: " + text, wantsCheckup(text));
+  for (const text of [
+    "What is wrong with my code?",
+    "How many shots did we miss?",
+    "What was the lowest battery voltage?",
+    "Summarize the rules for parking",
+    "What is wrong with this sentence?"
+  ])
+    check("no check-up: " + text, !wantsCheckup(text));
+  const run = checkRun(log, [
+    { time: 1, result: "in" },
+    { time: 2.5, result: "miss" }
+  ]).join("\n");
+  check("check-up: the weak battery", /lowest 8 V at 9 s. Under 10 V from 9 s/.test(run), run);
+  check("check-up: the miss", run.includes("2 shot, 1 missed (at 2.5 s)"), run);
+  check("check-up: nothing without a log", checkRun(new Log(false), []).length === 0);
+}
+
+/** Answers that the app sends back once to be put right. */
+async function secondTries() {
+  const say = (texts: string[], from = source) => {
+    const prompts: string[] = [];
+    const chat = new AskChat(from, async (prompt) => {
+      prompts.push(prompt);
+      return { text: texts[Math.min(prompts.length, texts.length) - 1], reason: "stop" };
+    });
+    return { chat, prompts };
+  };
+  const real = {
+    ...source,
+    library: new LibraryIndex(JSON.parse(fs.readFileSync("www/ask/library.json", "utf-8")))
+  };
+  const pin = "How long can you pin a robot?";
+  const made = say(["At most 47 seconds (G421).", "At most 3 seconds (G421)."], real);
+  const right = await made.chat.ask(pin, () => {});
+  check("a made-up number is asked again", right.text === "At most 3 seconds (G421)." && made.prompts.length === 2);
+  check("and it is told which", made.prompts[1].includes("These are not: 47)"));
+  await made.chat.ask("What is the penalty for it?", () => {});
+  check("a follow-up is searched with its topic", made.prompts[2].includes("pin a robot? What is the penalty for it?"));
+  check("and the wrong answer is forgotten", !made.prompts[2].includes("47 seconds"));
+  const stays = await say(["At most 47 seconds (G421)."], real).chat.ask(pin, () => {});
+  check("one that stays wrong says what to check", stays.text.includes("47 wasn't in what Ask read"), stays.text);
+  const none = say(["There is no rule G450."], real);
+  await none.chat.ask("What does rule G450 say?", () => {});
+  check(
+    "a rule that doesn't exist isn't looked for",
+    none.prompts[0].includes("There is no rule G450 in this season's")
+  );
+  const typo = say(["20 points."], real);
+  await typo.chat.ask("how manny points is a hve tip", () => {});
+  check("a misspelled question is searched", typo.prompts[0].includes("<function=search_ftc>"));
+  check("and the model reads it as typed", typo.prompts[0].includes("user\nhow manny points is a hve tip"));
+
+  const body = (line: string) =>
+    "TeleOp\npublic class A extends LinearOpMode {\n  public void runOpMode() {\n    " + line + "\n  }\n}\n```";
+  const code = say([body("arm.setPower(1);"), body("waitForStart();")], real);
+  const fixed = await code.chat.ask("Write a TeleOp with an arm", () => {});
+  check("a program with a mistake is written again", code.prompts.length === 2 && !fixed.text.includes("arm.setPower"));
+  check("and it is told what is wrong", code.prompts[1].includes("'arm' is used but never made"));
+  const worse = say([body("arm.setPower(1);"), body("arm.setPower(1); lift.setPower(1);")], real);
+  const kept = await worse.chat.ask("Write a TeleOp with an arm", () => {});
+  check("a worse second program is thrown away", !kept.text.includes("lift") && kept.text.includes("doesn't compile"));
+  let calls = 0;
+  const full = new AskChat(real, async () => {
+    if (++calls > 1) throw new Error(CONTEXT_FULL);
+    return { text: body("arm.setPower(1);"), reason: "stop" };
+  });
+  const first = await full.ask("Write a TeleOp with an arm", () => {});
+  check("with no room to put it right the first one stays", first.text.includes("arm.setPower(1)"), first.text);
+  const health = say(["The battery was weak."]);
+  await health.chat.ask("What went wrong in this run?", () => {});
+  check("the whole run is checked first", health.prompts[0].includes("lowest 8 V at 9 s"));
 }
 
 function modelFile() {
@@ -968,6 +1201,10 @@ async function wikipedia() {
   real.close();
 }
 
+spelling();
+programCheck();
+robotSums();
+facts();
 ftcLibrary();
 modelFile();
 shippedProcess();
@@ -976,6 +1213,7 @@ savesNoChats();
 userFiles()
   .then(pieces)
   .then(chats)
+  .then(secondTries)
   .then(calculator)
   .then(filter)
   .then(wikipedia)

@@ -435,13 +435,19 @@ help with code, FTC rules ("How many points is a HIVE tip worth?"), the open log
 - **General facts:** for questions about history, science, places, people and so on, Ask first looks in an offline Wikipedia
   that comes with SolversScope: about half of each of Wikipedia's top articles, without the ones that aren't suitable for school.
   **It read** lists the articles. It is a copy from December 2026, so it doesn't know anything newer.
-- **Math:** SolversScope works out sums, unit conversions ("450 mm in inches") and days itself, and corrects wrong sums that it
+- **How did the run go?** With a log open, ask "What went wrong in this run?" or "How did the auto go?". SolversScope goes through the
+  whole log first (battery, loop time, shots, flywheel, path, HIVE tips and error messages) and Ask tells you what stands out.
+- **Spelling:** a misspelled FTC word ("pnuematics") is still looked up.
+- **Follow-up questions** work: "How long can you pin a robot?", then "What is the penalty for it?".
+- **It checks itself:** if an answer about the rules has a number or rule that wasn't in what Ask read, it answers again. If the number is still
+  there, a note under the answer says to check it in the manual. It can't catch every mistake.
+- **Math:** SolversScope works out sums, unit conversions ("450 mm in inches"), wheel speeds, encoder ticks, gear ratios and days itself, and corrects wrong sums that it
   can spot in an answer. Still check homework.
 - **School-appropriate:** Ask turns down inappropriate questions and removes inappropriate answers. Homework is fine. The
   filter can make mistakes: if it stops a normal question, ask it another way. Nothing it stops is saved or reported.
 - **Click a time** in an answer to jump there on the timeline.
 - **Whose model it is:** SolversScope runs Granite 4.2, an open model by IBM (Apache 2.0 license).
-- **Robot code:** ask for a TeleOp or an auto ("Write a TeleOp with mecanum drive and a claw"). Ask starts from programs that are known to compile. Still build it in Android Studio, change the names to yours and test with the wheels off the ground.
+- **Robot code:** ask for a TeleOp or an auto ("Write a TeleOp with mecanum drive and a claw"). Ask starts from programs that are known to compile, checks its own code for names that the FTC SDK doesn't have, and fixes what it finds. Still build it in Android Studio, change the names to yours and test with the wheels off the ground.
 - **It thinks when it needs to:** easy questions are answered right away. For harder ones Ask works the answer out first, which can take up to a minute.
 - **Check it:** it is a small AI model and it makes mistakes. Open **Looked up** under an answer to see the data it used,
   and look at the log yourself before changing anything on the robot.

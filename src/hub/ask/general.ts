@@ -34,10 +34,27 @@ export function isAboutLog(question: string, logOpen: boolean): boolean {
 const OUR_GAME =
   /\b([IEAGRTC]\d{3}|ftc|first tech|biobuzz|hives?|nectar|pollen|alliances?|we|our|ours|us|teams?|rules?|legal|allowed|season|manual|match(es)?|inspection|referees?|fouls?|penalt(y|ies)|teleop|autonomous|auto|op ?modes?|drive (team|coach)|human player|portfolio|notebook|qualifiers?|driver (station|hub)|(control|expansion) hubs?|limelight|pinpoint|otos|gobilda|rev robotics|andymark|sdk|the robots?|ranking|points?|scor(e|es|ing)|flowers?|gardens?|the pits?|judges?(?!.*\bcourt)|interviews?|inspire|advancement|ceremon(y|ies)|competitions?|tournaments?)\b/i;
 
+/** "How many cameras can a robot have?" asks for this season's limit. */
+const ROBOT_LIMIT = /\b(how many|max|maximum|limit|most)\b.*\b(on|per|for|can|may) (a|one|each|any) robots?\b/i;
+
 export function isOurGame(question: string): boolean {
   // The US isn't us
   question = question.replace(/\bU\.?S\.?(?![\w])/g, "America");
-  return OUR_GAME.test(question);
+  return OUR_GAME.test(question) || ROBOT_LIMIT.test(question);
+}
+
+/** "It is legal": not about something said before. */
+const EMPTY_IT =
+  /\b(is|was) it (ever |still |also )?(ok|okay|legal|illegal|allowed|bad|good|possible|true|worth|better|safe|hard|easy)\b|\bdoes it (take|cost|matter|hurt|help)\b|\bit('s| is) (ok|legal|allowed)\b/gi;
+const POINTS_BACK =
+  /\b(it|its|they|them|their|those|these|that|this|he|she|him|her|his|the (same|first|second|third|other|last) one|one of them)\b/i;
+
+/** Whether a question only makes sense after the one before it: "and in teleop?", "how long can we do it?" */
+export function isFollowUp(question: string): boolean {
+  const text = question.trim();
+  const count = text.split(/\s+/).length;
+  if (/^(and|what about|how about|but|so|ok|also)\b|^why\??$/i.test(text)) return count < 14;
+  return count < 4 || (count < 14 && POINTS_BACK.test(text.replace(EMPTY_IT, " ")));
 }
 
 /** Rules come from the library: thinking about them first is slower and no better. */

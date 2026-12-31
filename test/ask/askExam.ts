@@ -6,8 +6,10 @@
 
 /**
  * Asks the real model the questions in exam.json and checks each answer:
- *   npm run test:ask-exam -- <engine folder> <model .gguf> [set,set...]      (default: tune,fresh,build,general,reasoning,multistep)
- * Adjust Ask on those. Keep "final" and "reasoningFinal" for the last check: their questions and answers stay hidden here.
+ *   npm run test:ask-exam -- <engine folder> <model .gguf> [set,set...] [text|text...]
+ * The default sets are tune,fresh,build,general,reasoning,multistep. With texts, only the questions that contain one of them.
+ * The sets "rules", "typos", "unknown" (no answer in the library) and "chats" (questions that follow each other) are newer and
+ * harder. Adjust Ask on those. Keep "final", "rulesFinal" and "reasoningFinal" for the last check: their questions and answers stay hidden here.
  */
 
 import fs from "fs";
@@ -19,15 +21,24 @@ import Log from "../../src/shared/log/Log";
 import { generateWith } from "./askModelRun";
 
 async function main() {
-  const [engineFolder, model, wanted] = process.argv.slice(2);
-  const exam: { [set: string]: string[][] } = JSON.parse(fs.readFileSync("test/ask/exam.json", "utf-8"));
+  const [engineFolder, model, wanted, only] = process.argv.slice(2);
+  const file: { [set: string]: string[][] | string[][][] } = JSON.parse(fs.readFileSync("test/ask/exam.json", "utf-8"));
+  /** Each set as chats: most have one question. */
+  const exam = Object.fromEntries(
+    Object.entries(file).map(([set, list]) => [
+      set,
+      list
+        .map((item) => (Array.isArray(item[0]) ? item : [item]) as string[][])
+        .filter((chat) => only === undefined || chat.some(([q]) => only.split("|").some((text) => q.includes(text))))
+    ])
+  );
   const sets = (wanted ?? "tune,fresh,build,general,reasoning,multistep").split(",");
   const missing = sets.filter((set) => exam[set] === undefined);
   if (missing.length > 0) throw new Error("No such set: " + missing.join(", "));
   const library = new LibraryIndex(JSON.parse(fs.readFileSync("www/ask/library.json", "utf-8")));
   // Read before the lock: afterwards the process can't open files
   const wikipedia = new Wikipedia("data/data.db");
-  const passages = new Map(sets.flatMap((set) => exam[set]).map(([q]) => [q, wikipedia.search(q)]));
+  const passages = new Map(sets.flatMap((set) => exam[set].flat()).map(([q]) => [q, wikipedia.search(q)]));
   const log = new Log(false);
   (globalThis as any).window = { log };
   console.log("Loading the model");
@@ -36,30 +47,55 @@ async function main() {
     const hidden = /final/i.test(set);
     let right = 0;
     let slowest = 0;
+    let again = 0;
     const begin = Date.now();
-    for (const [question, ...patterns] of exam[set]) {
+    const questions = exam[set].flatMap((chat) => chat.map((item, i) => ({ item, isFirst: i === 0 })));
+    let chat: AskChat | null = null;
+    for (const { item, isFirst } of questions) {
+      const [question, ...patterns] = item;
       const start = Date.now();
-      const chat = new AskChat(
-        { log, guide: "", library, shots: () => [], wikipedia: async (q) => passages.get(q) ?? [] },
-        generateWith(engine)
-      );
+      if (isFirst || chat === null)
+        chat = new AskChat(
+          // A follow-up is looked up together with the question before it
+          {
+            log,
+            guide: "",
+            library,
+            shots: () => [],
+            wikipedia: async (q) =>
+              passages.get(q) ?? passages.get([...passages.keys()].find((k) => q.endsWith(k)) ?? "") ?? []
+          },
+          generateWith(engine)
+        );
       const answer = await chat.ask(question, () => {});
       const seconds = (Date.now() - start) / 1000;
       slowest = Math.max(slowest, seconds);
       const ok = patterns.every((p) => new RegExp(p, "i").test(answer.text));
       if (ok) right++;
+      const checked = answer.lookups.some((l) => l.name === "check_answer");
+      if (checked) again++;
       if (hidden) continue;
-      console.log((ok ? "PASS " : "FAIL ") + set + ": " + question + " (" + seconds.toFixed(1) + " s)");
+      console.log(
+        (ok ? "PASS " : "FAIL ") +
+          set +
+          ": " +
+          question +
+          " (" +
+          seconds.toFixed(1) +
+          " s)" +
+          (checked ? " asked again" : "")
+      );
+      for (const l of answer.lookups) if (l.name === "check_answer") console.log("     " + l.result);
       if (!ok) {
         console.log("     looked in: " + (answer.lookups.map((l) => l.name).join(", ") || "nothing"));
         console.log("     " + answer.text.replace(/\s+/g, " ").slice(0, 500));
       }
     }
-    const average = (Date.now() - begin) / 1000 / exam[set].length;
+    const average = (Date.now() - begin) / 1000 / questions.length;
     console.log(
-      `== ${set}: ${right} of ${exam[set].length} right, average ${average.toFixed(1)} s, slowest ${slowest.toFixed(
+      `== ${set}: ${right} of ${questions.length} right, average ${average.toFixed(1)} s, slowest ${slowest.toFixed(
         1
-      )} s`
+      )} s, asked again ${again} times`
     );
   }
   // process.exit would trip over the graphics driver's cleanup

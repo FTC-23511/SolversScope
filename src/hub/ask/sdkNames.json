@@ -1,0 +1,2007 @@
+{
+  "LinearOpMode": {
+    "parents": ["OpMode"],
+    "methods": {
+      "runOpMode": [0],
+      "waitForStart": [0],
+      "idle": [0],
+      "sleep": [1],
+      "opModeIsActive": [0],
+      "opModeInInit": [0],
+      "isStarted": [0],
+      "isStopRequested": [0],
+      "init": [0],
+      "init_loop": [0],
+      "start": [0],
+      "loop": [0],
+      "stop": [0]
+    },
+    "fields": {}
+  },
+  "OpMode": {
+    "parents": ["OpModeInternal"],
+    "methods": {
+      "init": [0],
+      "init_loop": [0],
+      "start": [0],
+      "loop": [0],
+      "stop": [0],
+      "terminateOpModeNow": [0],
+      "getRuntime": [0],
+      "resetRuntime": [0],
+      "updateTelemetry": [1],
+      "internalUpdateTelemetryNow": [1],
+      "internalPreInit": [0],
+      "internalPostInitLoop": [0],
+      "internalPostLoop": [0]
+    },
+    "fields": {
+      "blackboard": "HashMap",
+      "time": "double",
+      "msStuckDetectInit": "int",
+      "msStuckDetectInitLoop": "int",
+      "msStuckDetectStart": "int",
+      "msStuckDetectLoop": "int"
+    }
+  },
+  "TeleOp": { "parents": ["Annotation"], "methods": { "name": [0], "group": [0] }, "fields": {} },
+  "Autonomous": {
+    "parents": ["Annotation"],
+    "methods": { "name": [0], "group": [0], "preselectTeleOp": [0] },
+    "fields": {}
+  },
+  "Disabled": { "parents": ["Annotation"], "methods": {}, "fields": {} },
+  "DcMotor": {
+    "parents": ["DcMotorSimple"],
+    "methods": {
+      "getMotorType": [0],
+      "setMotorType": [1],
+      "getController": [0],
+      "getPortNumber": [0],
+      "setZeroPowerBehavior": [1],
+      "getZeroPowerBehavior": [0],
+      "setPowerFloat": [0],
+      "getPowerFloat": [0],
+      "setTargetPosition": [1],
+      "getTargetPosition": [0],
+      "isBusy": [0],
+      "getCurrentPosition": [0],
+      "setMode": [1],
+      "getMode": [0]
+    },
+    "fields": {}
+  },
+  "DcMotorEx": {
+    "parents": ["DcMotor"],
+    "methods": {
+      "setMotorEnable": [0],
+      "setMotorDisable": [0],
+      "isMotorEnabled": [0],
+      "setVelocity": [1, 2],
+      "getVelocity": [0, 1],
+      "setPIDCoefficients": [2],
+      "setPIDFCoefficients": [2],
+      "setVelocityPIDFCoefficients": [4],
+      "setPositionPIDFCoefficients": [1],
+      "getPIDCoefficients": [1],
+      "getPIDFCoefficients": [1],
+      "setTargetPositionTolerance": [1],
+      "getTargetPositionTolerance": [0],
+      "getCurrent": [1],
+      "getCurrentAlert": [1],
+      "setCurrentAlert": [2],
+      "isOverCurrent": [0]
+    },
+    "fields": {}
+  },
+  "DcMotorSimple": {
+    "parents": ["HardwareDevice"],
+    "methods": { "setDirection": [1], "getDirection": [0], "setPower": [1], "getPower": [0] },
+    "fields": {}
+  },
+  "Servo": {
+    "parents": ["HardwareDevice"],
+    "methods": {
+      "getController": [0],
+      "getPortNumber": [0],
+      "setDirection": [1],
+      "getDirection": [0],
+      "setPosition": [1],
+      "getPosition": [0],
+      "scaleRange": [2]
+    },
+    "fields": { "MIN_POSITION": "double", "MAX_POSITION": "double" }
+  },
+  "CRServo": { "parents": ["DcMotorSimple"], "methods": { "getController": [0], "getPortNumber": [0] }, "fields": {} },
+  "HardwareMap": {
+    "parents": ["Iterable"],
+    "methods": {
+      "get": [2, 1],
+      "tryGet": [2],
+      "getAll": [1],
+      "getAllNames": [1],
+      "put": [2, 3],
+      "internalPut": [3],
+      "remove": [2, 3],
+      "getNamesOf": [1],
+      "recordDeviceName": [2],
+      "rebuildDeviceNamesIfNecessary": [0],
+      "size": [0],
+      "iterator": [0],
+      "unsafeIterable": [0],
+      "logDevices": [0]
+    },
+    "fields": {
+      "dcMotorController": "HardwareMap.DeviceMapping",
+      "dcMotor": "HardwareMap.DeviceMapping",
+      "servoController": "HardwareMap.DeviceMapping",
+      "servo": "HardwareMap.DeviceMapping",
+      "crservo": "HardwareMap.DeviceMapping",
+      "touchSensorMultiplexer": "HardwareMap.DeviceMapping",
+      "analogInput": "HardwareMap.DeviceMapping",
+      "digitalChannel": "HardwareMap.DeviceMapping",
+      "opticalDistanceSensor": "HardwareMap.DeviceMapping",
+      "touchSensor": "HardwareMap.DeviceMapping",
+      "pwmOutput": "HardwareMap.DeviceMapping",
+      "i2cDevice": "HardwareMap.DeviceMapping",
+      "i2cDeviceSynch": "HardwareMap.DeviceMapping",
+      "colorSensor": "HardwareMap.DeviceMapping",
+      "led": "HardwareMap.DeviceMapping",
+      "accelerationSensor": "HardwareMap.DeviceMapping",
+      "compassSensor": "HardwareMap.DeviceMapping",
+      "gyroSensor": "HardwareMap.DeviceMapping",
+      "irSeekerSensor": "HardwareMap.DeviceMapping",
+      "lightSensor": "HardwareMap.DeviceMapping",
+      "ultrasonicSensor": "HardwareMap.DeviceMapping",
+      "voltageSensor": "HardwareMap.DeviceMapping",
+      "allDevicesMap": "Map",
+      "allDevicesList": "List",
+      "deviceNames": "Map",
+      "serialNumberMap": "Map",
+      "devicesWithMultipleDriversMap": "Map",
+      "allDeviceMappings": "List",
+      "appContext": "Context",
+      "lock": "Object"
+    }
+  },
+  "IMU": {
+    "parents": ["HardwareDevice"],
+    "methods": {
+      "initialize": [1],
+      "resetYaw": [0],
+      "getRobotYawPitchRollAngles": [0],
+      "getRobotOrientation": [3],
+      "getRobotOrientationAsQuaternion": [0],
+      "getRobotAngularVelocity": [1]
+    },
+    "fields": {}
+  },
+  "DistanceSensor": {
+    "parents": ["HardwareDevice"],
+    "methods": { "getDistance": [1] },
+    "fields": { "distanceOutOfRange": "double" }
+  },
+  "ColorSensor": {
+    "parents": ["HardwareDevice"],
+    "methods": {
+      "red": [0],
+      "green": [0],
+      "blue": [0],
+      "alpha": [0],
+      "argb": [0],
+      "enableLed": [1],
+      "setI2cAddress": [1],
+      "getI2cAddress": [0]
+    },
+    "fields": {}
+  },
+  "NormalizedColorSensor": {
+    "parents": ["HardwareDevice"],
+    "methods": { "getNormalizedColors": [0], "getGain": [0], "setGain": [1] },
+    "fields": {}
+  },
+  "NormalizedRGBA": {
+    "parents": [],
+    "methods": { "toColor": [0] },
+    "fields": { "red": "float", "green": "float", "blue": "float", "alpha": "float" }
+  },
+  "TouchSensor": { "parents": ["HardwareDevice"], "methods": { "getValue": [0], "isPressed": [0] }, "fields": {} },
+  "DigitalChannel": {
+    "parents": ["HardwareDevice"],
+    "methods": { "getMode": [0], "setMode": [1], "getState": [0], "setState": [1] },
+    "fields": {}
+  },
+  "AnalogInput": {
+    "parents": ["HardwareDevice"],
+    "methods": {
+      "getManufacturer": [0],
+      "getVoltage": [0],
+      "getMaxVoltage": [0],
+      "getDeviceName": [0],
+      "getConnectionInfo": [0],
+      "getVersion": [0],
+      "resetDeviceConfigurationForOpMode": [0],
+      "close": [0]
+    },
+    "fields": {}
+  },
+  "VoltageSensor": { "parents": ["HardwareDevice"], "methods": { "getVoltage": [0] }, "fields": {} },
+  "Gamepad": {
+    "parents": ["RobocolParsableBase"],
+    "methods": {
+      "setTriggerThreshold": [1],
+      "getTriggerThreshold": [0],
+      "getUser": [0],
+      "setUser": [1],
+      "setUserForEffects": [1],
+      "setGamepadId": [1],
+      "getGamepadId": [0],
+      "setTimestamp": [1],
+      "refreshTimestamp": [0],
+      "copy": [1],
+      "reset": [0],
+      "getRobocolMsgType": [0],
+      "toByteArray": [0],
+      "fromByteArray": [1],
+      "atRest": [0],
+      "type": [0],
+      "toString": [0],
+      "ps4ToString": [0],
+      "genericToString": [0],
+      "setLedColor": [4],
+      "runLedEffect": [1],
+      "runRumbleEffect": [1],
+      "rumble": [1, 3],
+      "stopRumble": [0],
+      "rumbleBlips": [1],
+      "isRumbling": [0],
+      "updateButtonAliases": [0],
+      "resetEdgeDetection": [0],
+      "dpadUpWasPressed": [0],
+      "dpadUpWasReleased": [0],
+      "dpadDownWasPressed": [0],
+      "dpadDownWasReleased": [0],
+      "dpadLeftWasPressed": [0],
+      "dpadLeftWasReleased": [0],
+      "dpadRightWasPressed": [0],
+      "dpadRightWasReleased": [0],
+      "aWasPressed": [0],
+      "aWasReleased": [0],
+      "bWasPressed": [0],
+      "bWasReleased": [0],
+      "xWasPressed": [0],
+      "xWasReleased": [0],
+      "yWasPressed": [0],
+      "yWasReleased": [0],
+      "guideWasPressed": [0],
+      "guideWasReleased": [0],
+      "startWasPressed": [0],
+      "startWasReleased": [0],
+      "backWasPressed": [0],
+      "backWasReleased": [0],
+      "leftBumperWasPressed": [0],
+      "leftBumperWasReleased": [0],
+      "rightBumperWasPressed": [0],
+      "rightBumperWasReleased": [0],
+      "leftStickButtonWasPressed": [0],
+      "leftStickButtonWasReleased": [0],
+      "rightStickButtonWasPressed": [0],
+      "rightStickButtonWasReleased": [0],
+      "circleWasPressed": [0],
+      "circleWasReleased": [0],
+      "crossWasPressed": [0],
+      "crossWasReleased": [0],
+      "triangleWasPressed": [0],
+      "triangleWasReleased": [0],
+      "squareWasPressed": [0],
+      "squareWasReleased": [0],
+      "shareWasPressed": [0],
+      "shareWasReleased": [0],
+      "optionsWasPressed": [0],
+      "optionsWasReleased": [0],
+      "touchpadWasPressed": [0],
+      "touchpadWasReleased": [0],
+      "psWasPressed": [0],
+      "psWasReleased": [0],
+      "leftTriggerWasPressed": [0],
+      "leftTriggerWasReleased": [0],
+      "rightTriggerWasPressed": [0],
+      "rightTriggerWasReleased": [0]
+    },
+    "fields": {
+      "ID_UNASSOCIATED": "int",
+      "ID_SYNTHETIC": "int",
+      "type": "Gamepad.Type",
+      "left_stick_x": "float",
+      "left_stick_y": "float",
+      "right_stick_x": "float",
+      "right_stick_y": "float",
+      "dpad_up": "boolean",
+      "dpad_down": "boolean",
+      "dpad_left": "boolean",
+      "dpad_right": "boolean",
+      "a": "boolean",
+      "b": "boolean",
+      "x": "boolean",
+      "y": "boolean",
+      "guide": "boolean",
+      "start": "boolean",
+      "back": "boolean",
+      "left_bumper": "boolean",
+      "right_bumper": "boolean",
+      "left_stick_button": "boolean",
+      "right_stick_button": "boolean",
+      "left_trigger": "float",
+      "right_trigger": "float",
+      "DEFAULT_TRIGGER_THRESHOLD": "float",
+      "left_trigger_pressed": "boolean",
+      "right_trigger_pressed": "boolean",
+      "circle": "boolean",
+      "cross": "boolean",
+      "triangle": "boolean",
+      "square": "boolean",
+      "share": "boolean",
+      "options": "boolean",
+      "touchpad": "boolean",
+      "touchpad_finger_1": "boolean",
+      "touchpad_finger_2": "boolean",
+      "touchpad_finger_1_x": "float",
+      "touchpad_finger_1_y": "float",
+      "touchpad_finger_2_x": "float",
+      "touchpad_finger_2_y": "float",
+      "ps": "boolean",
+      "user": "byte",
+      "userForEffects": "byte",
+      "id": "int",
+      "timestamp": "long",
+      "ledQueue": "EvictingBlockingQueue",
+      "LED_DURATION_CONTINUOUS": "int",
+      "rumbleQueue": "EvictingBlockingQueue",
+      "nextRumbleApproxFinishTime": "long",
+      "RUMBLE_DURATION_CONTINUOUS": "int"
+    }
+  },
+  "PIDFCoefficients": {
+    "parents": [],
+    "methods": { "toString": [0] },
+    "fields": { "p": "double", "i": "double", "d": "double", "f": "double", "algorithm": "MotorControlAlgorithm" }
+  },
+  "ElapsedTime": {
+    "parents": [],
+    "methods": {
+      "nsNow": [0],
+      "now": [1],
+      "reset": [0],
+      "startTime": [0],
+      "startTimeNanoseconds": [0],
+      "time": [0, 1],
+      "seconds": [0],
+      "milliseconds": [0],
+      "nanoseconds": [0],
+      "getResolution": [0],
+      "log": [1],
+      "toString": [0]
+    },
+    "fields": { "SECOND_IN_NANO": "long", "MILLIS_IN_NANO": "long", "nsStartTime": "long", "resolution": "double" }
+  },
+  "Range": { "parents": [], "methods": { "scale": [5], "clip": [3], "throwIfRangeIsInvalid": [3] }, "fields": {} },
+  "LynxModule": {
+    "parents": [
+      "LynxCommExceptionHandler",
+      "LynxModuleIntf",
+      "RobotArmingStateNotifier",
+      "RobotArmingStateNotifier.Callback",
+      "Blinker",
+      "VisuallyIdentifiableHardwareDevice"
+    ],
+    "methods": {
+      "getTag": [0],
+      "addStandardMessage": [1],
+      "correlateStandardResponse": [1],
+      "correlateResponse": [1],
+      "toString": [0],
+      "close": [0],
+      "isOpen": [0],
+      "isUserModule": [0],
+      "setUserModule": [1],
+      "isSystemSynthetic": [0],
+      "setSystemSynthetic": [1],
+      "noteController": [1],
+      "getRevProductNumber": [0],
+      "getModuleAddress": [0],
+      "setNewModuleAddress": [1],
+      "getNewMessageNumber": [0],
+      "setAttentionRequired": [1],
+      "noteDatagramReceived": [0],
+      "noteNotResponding": [0],
+      "isNotResponding": [0],
+      "warnIfClosed": [0],
+      "stopAttentionRequired": [0],
+      "sendGetModuleStatusAndProcessResponse": [1],
+      "forgetLastKnown": [0],
+      "getManufacturer": [0],
+      "getDeviceName": [0],
+      "getFirmwareVersionString": [0],
+      "getNullableFirmwareVersionString": [0],
+      "getConnectionInfo": [0],
+      "getVersion": [0],
+      "resetDeviceConfigurationForOpMode": [0],
+      "getGlobalWarnings": [0],
+      "getHealthStatusWarningMessage": [1],
+      "getModuleSerialNumber": [0],
+      "getSerialNumber": [0],
+      "getArmingState": [0],
+      "registerCallback": [2],
+      "unregisterCallback": [1],
+      "onModuleStateChange": [2],
+      "engage": [0],
+      "disengage": [0],
+      "isEngaged": [0],
+      "visuallyIdentify": [1],
+      "getBlinkerPatternMaxLength": [0],
+      "setConstant": [1],
+      "stopBlinking": [0],
+      "setPattern": [1],
+      "getPattern": [0],
+      "resendCurrentPattern": [0],
+      "pushPattern": [1],
+      "internalPushPattern": [1],
+      "patternStackNotEmpty": [0],
+      "popPattern": [0],
+      "isParent": [0],
+      "pingAndQueryKnownInterfacesAndEtc": [0],
+      "initializeLEDS": [0],
+      "initializeDebugLogging": [0],
+      "pingInitialContact": [0],
+      "validateCommand": [1],
+      "isCommandSupported": [1],
+      "queryInterface": [1],
+      "getInterface": [1],
+      "ping": [0, 1],
+      "getMsModulePingInterval": [0],
+      "resetPingTimer": [1],
+      "startPingTimer": [0],
+      "stopPingTimer": [1],
+      "startFtdiResetWatchdog": [0],
+      "stopFtdiResetWatchdog": [0, 1],
+      "setFtdiResetWatchdog": [1],
+      "startExecutor": [0],
+      "stopExecutor": [0],
+      "getBulkData": [0],
+      "getBulkCachingMode": [0],
+      "setBulkCachingMode": [1],
+      "clearBulkCache": [0],
+      "failSafe": [0],
+      "attemptFailSafeAndIgnoreErrors": [0],
+      "enablePhoneCharging": [1],
+      "isPhoneChargingEnabled": [0],
+      "getCurrent": [1],
+      "getGpioBusCurrent": [1],
+      "getI2cBusCurrent": [1],
+      "getInputVoltage": [1],
+      "getAuxiliaryVoltage": [1],
+      "getTemperature": [1],
+      "getImuType": [0],
+      "setDebug": [2],
+      "acquireI2cLockWhile": [1],
+      "acquireNetworkTransmissionLock": [1],
+      "releaseNetworkTransmissionLock": [1],
+      "sendCommand": [1],
+      "retransmit": [1],
+      "finishedWithMessage": [1],
+      "pretendFinishExtantCommands": [0],
+      "onIncomingDatagramReceived": [1],
+      "abandonUnfinishedCommands": [0],
+      "nackUnfinishedCommands": [0]
+    },
+    "fields": {
+      "TAG": "String",
+      "blinkerPolicy": "LynxModule.BlinkerPolicy",
+      "msInitialContact": "int",
+      "msKeepAliveTimeout": "int",
+      "moduleStatusPersistentBits": "byte",
+      "standardMessages": "Map",
+      "responseClasses": "Map",
+      "lynxUsbDevice": "LynxUsbDevice",
+      "controllers": "List",
+      "addrAndSerialLock": "Object",
+      "moduleAddress": "int",
+      "moduleSerialNumber": "SerialNumber",
+      "nextMessageNumber": "AtomicInteger",
+      "isParent": "boolean",
+      "isSystemSynthetic": "boolean",
+      "isUserModule": "boolean",
+      "systemOperationCounter": "int",
+      "isEngaged": "boolean",
+      "engagementLock": "Object",
+      "isOpen": "boolean",
+      "isNotResponding": "boolean",
+      "startStopLock": "Object",
+      "unfinishedCommands": "ConcurrentHashMap",
+      "commandClasses": "ConcurrentHashMap",
+      "supportedCommands": "Set",
+      "interfacesQueried": "ConcurrentHashMap",
+      "i2cLock": "Object",
+      "currentSteps": "ArrayList",
+      "previousSteps": "Deque",
+      "isVisuallyIdentifying": "boolean",
+      "executor": "ScheduledExecutorService",
+      "pingFuture": "Future",
+      "pingFutureLock": "Object",
+      "moduleStatusFuture": "Future",
+      "attentionRequiredPreviously": "boolean",
+      "previousModuleStatus": "int",
+      "moduleStatusLock": "Object",
+      "ftdiResetWatchdogActive": "boolean",
+      "ftdiResetWatchdogActiveWhenEngaged": "boolean",
+      "bulkCachingLock": "Object",
+      "bulkCachingMode": "LynxModule.BulkCachingMode",
+      "bulkCachingHistory": "Map",
+      "lastBulkData": "LynxModule.BulkData"
+    }
+  },
+  "RevHubOrientationOnRobot": {
+    "parents": ["RevImuOrientationOnRobot"],
+    "methods": {
+      "friendlyApiToOrientation": [2],
+      "zyxOrientation": [3],
+      "xyzOrientation": [3],
+      "angularVelocityTransform": [0],
+      "imuRotationOffset": [0],
+      "imuCoordinateSystemOrientationFromPerspectiveOfRobot": [0]
+    },
+    "fields": {}
+  },
+  "Limelight3A": {
+    "parents": ["HardwareDevice"],
+    "methods": {
+      "start": [0],
+      "pause": [0],
+      "stop": [0],
+      "isRunning": [0],
+      "setPollRateHz": [1],
+      "getTimeSinceLastUpdate": [0],
+      "isConnected": [0],
+      "getLatestResult": [0],
+      "getStatus": [0],
+      "reloadPipeline": [0],
+      "pipelineSwitch": [1],
+      "captureSnapshot": [1],
+      "deleteSnapshots": [0],
+      "deleteSnapshot": [1],
+      "updatePythonInputs": [8, 1],
+      "updateRobotOrientation": [1],
+      "uploadPipeline": [2],
+      "uploadFieldmap": [2],
+      "uploadPython": [2],
+      "getCalDefault": [0],
+      "getCalFile": [0],
+      "getCalEEPROM": [0],
+      "getCalLatest": [0],
+      "shutdown": [0],
+      "getManufacturer": [0],
+      "getDeviceName": [0],
+      "getConnectionInfo": [0],
+      "getVersion": [0],
+      "resetDeviceConfigurationForOpMode": [0],
+      "close": [0]
+    },
+    "fields": {}
+  },
+  "LLResult": {
+    "parents": [],
+    "methods": {
+      "getControlHubTimeStamp": [0],
+      "getControlHubTimeStampNanos": [0],
+      "getStaleness": [0],
+      "getBarcodeResults": [0],
+      "getClassifierResults": [0],
+      "getDetectorResults": [0],
+      "getFiducialResults": [0],
+      "getColorResults": [0],
+      "getFocusMetric": [0],
+      "getBotpose": [0],
+      "getBotpose_MT2": [0],
+      "getStddevMt1": [0],
+      "getStddevMt2": [0],
+      "getBotposeTagCount": [0],
+      "getBotposeSpan": [0],
+      "getBotposeAvgDist": [0],
+      "getBotposeAvgArea": [0],
+      "getPythonOutput": [0],
+      "getCaptureLatency": [0],
+      "getPipelineType": [0],
+      "getTx": [0],
+      "getTy": [0],
+      "getTxNC": [0],
+      "getTyNC": [0],
+      "getTa": [0],
+      "getPipelineIndex": [0],
+      "getTargetingLatency": [0],
+      "getTimestamp": [0],
+      "isValid": [0],
+      "getParseLatency": [0],
+      "createPose3DRobot": [1],
+      "parse": [1],
+      "toString": [0]
+    },
+    "fields": {}
+  },
+  "LLResultTypes": { "parents": [], "methods": {}, "fields": {} },
+  "GoBildaPinpointDriver": {
+    "parents": ["I2cDeviceSynchDevice"],
+    "methods": {
+      "getManufacturer": [0],
+      "doInitialize": [0],
+      "getDeviceName": [0],
+      "update": [0, 1],
+      "setBulkReadScope": [-1],
+      "setErrorDetectionType": [1],
+      "setOffsets": [3],
+      "recalibrateIMU": [0],
+      "resetPosAndIMU": [0],
+      "setEncoderDirections": [2],
+      "setEncoderResolution": [1, 2],
+      "setYawScalar": [1],
+      "setPosition": [1],
+      "setPosX": [2],
+      "setPosY": [2],
+      "setHeading": [2],
+      "getDeviceID": [0],
+      "getDeviceVersion": [0],
+      "getYawScalar": [0],
+      "getDeviceStatus": [0],
+      "getLoopTime": [0],
+      "getFrequency": [0],
+      "getEncoderX": [0],
+      "getEncoderY": [0],
+      "getPosX": [1],
+      "getPosY": [1],
+      "getHeading": [1],
+      "getVelX": [1],
+      "getVelY": [1],
+      "getHeadingVelocity": [1],
+      "getXOffset": [1],
+      "getYOffset": [1],
+      "getPosition": [0],
+      "getQuaternion": [0],
+      "getPitch": [1],
+      "getRoll": [1]
+    },
+    "fields": {}
+  },
+  "SparkFunOTOS": {
+    "parents": ["I2cDeviceSynchDevice"],
+    "methods": {
+      "doInitialize": [0],
+      "getManufacturer": [0],
+      "getDeviceName": [0],
+      "begin": [0],
+      "isConnected": [0],
+      "getVersionInfo": [2],
+      "selfTest": [0],
+      "calibrateImu": [0, 2],
+      "getImuCalibrationProgress": [0],
+      "getLinearUnit": [0],
+      "setLinearUnit": [1],
+      "getAngularUnit": [0],
+      "setAngularUnit": [1],
+      "getLinearScalar": [0],
+      "setLinearScalar": [1],
+      "getAngularScalar": [0],
+      "setAngularScalar": [1],
+      "resetTracking": [0],
+      "getSignalProcessConfig": [0],
+      "setSignalProcessConfig": [1],
+      "getStatus": [0],
+      "getOffset": [0],
+      "setOffset": [1],
+      "getPosition": [0],
+      "setPosition": [1],
+      "getVelocity": [0],
+      "getAcceleration": [0],
+      "getPositionStdDev": [0],
+      "getVelocityStdDev": [0],
+      "getAccelerationStdDev": [0],
+      "getPosVelAcc": [3],
+      "getPosVelAccStdDev": [3],
+      "getPosVelAccAndStdDev": [6],
+      "readPoseRegs": [3],
+      "writePoseRegs": [4],
+      "regsToPose": [3],
+      "poseToRegs": [4]
+    },
+    "fields": {
+      "DEFAULT_ADDRESS": "byte",
+      "MIN_SCALAR": "double",
+      "MAX_SCALAR": "double",
+      "REG_PRODUCT_ID": "byte",
+      "REG_HW_VERSION": "byte",
+      "REG_FW_VERSION": "byte",
+      "REG_SCALAR_LINEAR": "byte",
+      "REG_SCALAR_ANGULAR": "byte",
+      "REG_IMU_CALIB": "byte",
+      "REG_RESET": "byte",
+      "REG_SIGNAL_PROCESS": "byte",
+      "REG_SELF_TEST": "byte",
+      "REG_OFF_XL": "byte",
+      "REG_OFF_XH": "byte",
+      "REG_OFF_YL": "byte",
+      "REG_OFF_YH": "byte",
+      "REG_OFF_HL": "byte",
+      "REG_OFF_HH": "byte",
+      "REG_STATUS": "byte",
+      "REG_POS_XL": "byte",
+      "REG_POS_XH": "byte",
+      "REG_POS_YL": "byte",
+      "REG_POS_YH": "byte",
+      "REG_POS_HL": "byte",
+      "REG_POS_HH": "byte",
+      "REG_VEL_XL": "byte",
+      "REG_VEL_XH": "byte",
+      "REG_VEL_YL": "byte",
+      "REG_VEL_YH": "byte",
+      "REG_VEL_HL": "byte",
+      "REG_VEL_HH": "byte",
+      "REG_ACC_XL": "byte",
+      "REG_ACC_XH": "byte",
+      "REG_ACC_YL": "byte",
+      "REG_ACC_YH": "byte",
+      "REG_ACC_HL": "byte",
+      "REG_ACC_HH": "byte",
+      "REG_POS_STD_XL": "byte",
+      "REG_POS_STD_XH": "byte",
+      "REG_POS_STD_YL": "byte",
+      "REG_POS_STD_YH": "byte",
+      "REG_POS_STD_HL": "byte",
+      "REG_POS_STD_HH": "byte",
+      "REG_VEL_STD_XL": "byte",
+      "REG_VEL_STD_XH": "byte",
+      "REG_VEL_STD_YL": "byte",
+      "REG_VEL_STD_YH": "byte",
+      "REG_VEL_STD_HL": "byte",
+      "REG_VEL_STD_HH": "byte",
+      "REG_ACC_STD_XL": "byte",
+      "REG_ACC_STD_XH": "byte",
+      "REG_ACC_STD_YL": "byte",
+      "REG_ACC_STD_YH": "byte",
+      "REG_ACC_STD_HL": "byte",
+      "REG_ACC_STD_HH": "byte",
+      "PRODUCT_ID": "byte",
+      "RADIAN_TO_DEGREE": "double",
+      "DEGREE_TO_RADIAN": "double",
+      "METER_TO_INT16": "double",
+      "INT16_TO_METER": "double",
+      "MPS_TO_INT16": "double",
+      "INT16_TO_MPS": "double",
+      "MPSS_TO_INT16": "double",
+      "INT16_TO_MPSS": "double",
+      "RAD_TO_INT16": "double",
+      "INT16_TO_RAD": "double",
+      "RPS_TO_INT16": "double",
+      "INT16_TO_RPS": "double",
+      "RPSS_TO_INT16": "double",
+      "INT16_TO_RPSS": "double",
+      "_distanceUnit": "DistanceUnit",
+      "_angularUnit": "AngleUnit"
+    }
+  },
+  "Telemetry": {
+    "parents": [],
+    "methods": {
+      "addData": [-1, 2, 3],
+      "removeItem": [1],
+      "clear": [0],
+      "clearAll": [0],
+      "addAction": [1],
+      "removeAction": [1],
+      "speak": [1, 3],
+      "update": [0],
+      "addLine": [0, 1],
+      "removeLine": [1],
+      "isAutoClear": [0],
+      "setAutoClear": [1],
+      "getMsTransmissionInterval": [0],
+      "setMsTransmissionInterval": [1],
+      "getItemSeparator": [0],
+      "setItemSeparator": [1],
+      "getCaptionValueSeparator": [0],
+      "setCaptionValueSeparator": [1],
+      "setDisplayFormat": [1],
+      "setNumDecimalPlaces": [2],
+      "log": [0]
+    },
+    "fields": {}
+  },
+  "AngleUnit": {
+    "parents": ["Enum"],
+    "methods": {
+      "values": [0],
+      "valueOf": [1],
+      "fromDegrees": [1],
+      "fromRadians": [1],
+      "fromUnit": [2],
+      "toDegrees": [1],
+      "toRadians": [1],
+      "normalize": [1],
+      "normalizeDegrees": [1],
+      "normalizeRadians": [1],
+      "getUnnormalized": [0]
+    },
+    "fields": { "DEGREES": "AngleUnit", "RADIANS": "AngleUnit", "bVal": "byte", "TwoPi": "double", "Pif": "float" }
+  },
+  "DistanceUnit": {
+    "parents": ["Enum"],
+    "methods": {
+      "values": [0],
+      "valueOf": [1],
+      "fromMeters": [1],
+      "fromInches": [1],
+      "fromCm": [1],
+      "fromMm": [1],
+      "fromUnit": [2],
+      "toMeters": [1],
+      "toInches": [1],
+      "toCm": [1],
+      "toMm": [1],
+      "toString": [1, 0]
+    },
+    "fields": {
+      "METER": "DistanceUnit",
+      "CM": "DistanceUnit",
+      "MM": "DistanceUnit",
+      "INCH": "DistanceUnit",
+      "bVal": "byte",
+      "infinity": "double",
+      "mmPerInch": "double",
+      "mPerInch": "double"
+    }
+  },
+  "CurrentUnit": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1], "toAmps": [1], "toMilliAmps": [1], "convert": [2] },
+    "fields": { "AMPS": "CurrentUnit", "MILLIAMPS": "CurrentUnit" }
+  },
+  "YawPitchRollAngles": {
+    "parents": [],
+    "methods": { "getYaw": [0, 1], "getPitch": [0, 1], "getRoll": [0, 1], "getAcquisitionTime": [0], "toString": [0] },
+    "fields": {}
+  },
+  "Pose2D": {
+    "parents": [],
+    "methods": { "getX": [1], "getY": [1], "getHeading": [1], "toString": [0] },
+    "fields": {
+      "x": "double",
+      "y": "double",
+      "distanceUnit": "DistanceUnit",
+      "heading": "double",
+      "headingUnit": "AngleUnit"
+    }
+  },
+  "Pose3D": {
+    "parents": [],
+    "methods": { "toString": [0], "getOrientation": [0], "getPosition": [0] },
+    "fields": { "position": "Position", "orientation": "YawPitchRollAngles" }
+  },
+  "WebcamName": {
+    "parents": ["CameraName", "HardwareDevice"],
+    "methods": { "getSerialNumber": [0], "getUsbDeviceNameIfAttached": [0], "isAttached": [0] },
+    "fields": {}
+  },
+  "VisionPortal": {
+    "parents": ["CameraStreamSource"],
+    "methods": {
+      "makeMultiPortalView": [2],
+      "easyCreateWithDefaults": [-1],
+      "setProcessorEnabled": [2],
+      "getProcessorEnabled": [1],
+      "getCameraState": [0],
+      "saveNextFrameRaw": [1],
+      "stopStreaming": [0],
+      "resumeStreaming": [0],
+      "stopLiveView": [0],
+      "resumeLiveView": [0],
+      "getFps": [0],
+      "getCameraControl": [1],
+      "setActiveCamera": [1],
+      "getActiveCamera": [0],
+      "close": [0]
+    },
+    "fields": { "DEFAULT_VIEW_CONTAINER_ID": "int" }
+  },
+  "AprilTagProcessor": {
+    "parents": ["VisionProcessor"],
+    "methods": {
+      "easyCreateWithDefaults": [0],
+      "setDecimation": [1],
+      "setPoseSolver": [1],
+      "getPerTagAvgPoseSolveTime": [0],
+      "getDetections": [0],
+      "getFreshDetections": [0]
+    },
+    "fields": { "THREADS_DEFAULT": "int" }
+  },
+  "AprilTagDetection": {
+    "parents": [],
+    "methods": {},
+    "fields": {
+      "ftcPose": "AprilTagPoseFtc",
+      "rawPose": "AprilTagPoseRaw",
+      "robotPose": "Pose3D",
+      "frameAcquisitionNanoTime": "long",
+      "distanceUnit": "DistanceUnit"
+    }
+  },
+  "AprilTagSingleDetection": {
+    "parents": ["AprilTagDetection"],
+    "methods": {},
+    "fields": {
+      "id": "int",
+      "hamming": "int",
+      "decisionMargin": "float",
+      "corners": "Point[]",
+      "center": "Point",
+      "metadata": "AprilTagMetadata"
+    }
+  },
+  "AprilTagClusterDetection": {
+    "parents": ["AprilTagDetection"],
+    "methods": {},
+    "fields": { "percentClusterFound": "int", "metadata": "AprilTagClusterMetadata" }
+  },
+  "List": {
+    "parents": ["Java", "SequencedCollection"],
+    "methods": {
+      "size": [0],
+      "isEmpty": [0],
+      "contains": [1],
+      "iterator": [0],
+      "toArray": [0, 1],
+      "add": [1, 2],
+      "remove": [1],
+      "containsAll": [1],
+      "addAll": [1, 2],
+      "removeAll": [1],
+      "retainAll": [1],
+      "replaceAll": [1],
+      "sort": [1],
+      "clear": [0],
+      "equals": [1],
+      "hashCode": [0],
+      "get": [1],
+      "set": [2],
+      "indexOf": [1],
+      "lastIndexOf": [1],
+      "listIterator": [0, 1],
+      "subList": [2],
+      "spliterator": [0],
+      "addFirst": [1],
+      "addLast": [1],
+      "getFirst": [0],
+      "getLast": [0],
+      "removeFirst": [0],
+      "removeLast": [0],
+      "reversed": [0],
+      "of": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, -1],
+      "copyOf": [1]
+    },
+    "fields": {}
+  },
+  "ArrayList": {
+    "parents": ["Java", "AbstractList", "List", "RandomAccess", "Cloneable", "Serializable"],
+    "methods": {
+      "trimToSize": [0],
+      "ensureCapacity": [1],
+      "size": [0],
+      "isEmpty": [0],
+      "contains": [1],
+      "indexOf": [1],
+      "lastIndexOf": [1],
+      "clone": [0],
+      "toArray": [0, 1],
+      "get": [1],
+      "getFirst": [0],
+      "getLast": [0],
+      "set": [2],
+      "add": [1, 2],
+      "addFirst": [1],
+      "addLast": [1],
+      "remove": [1],
+      "removeFirst": [0],
+      "removeLast": [0],
+      "equals": [1],
+      "hashCode": [0],
+      "clear": [0],
+      "addAll": [1, 2],
+      "removeRange": [2],
+      "removeAll": [1],
+      "retainAll": [1],
+      "listIterator": [1, 0],
+      "iterator": [0],
+      "subList": [2],
+      "forEach": [1],
+      "spliterator": [0],
+      "removeIf": [1],
+      "replaceAll": [1],
+      "sort": [1]
+    },
+    "fields": {}
+  },
+  "Arrays": {
+    "parents": ["Java"],
+    "methods": {
+      "sort": [1, 3, 2, 4],
+      "parallelSort": [1, 3, 2, 4],
+      "parallelPrefix": [2, 4],
+      "binarySearch": [2, 4, 3, 5],
+      "equals": [2, 6, 3, 7],
+      "fill": [2, 4],
+      "copyOf": [2, 3],
+      "copyOfRange": [3, 4],
+      "asList": [-1],
+      "hashCode": [1],
+      "deepHashCode": [1],
+      "deepEquals": [2],
+      "toString": [1],
+      "deepToString": [1],
+      "setAll": [2],
+      "parallelSetAll": [2],
+      "spliterator": [1, 3],
+      "stream": [1, 3],
+      "compare": [2, 6, 3, 7],
+      "compareUnsigned": [2, 6],
+      "mismatch": [2, 6, 3, 7]
+    },
+    "fields": {}
+  },
+  "Map": {
+    "parents": ["Java"],
+    "methods": {
+      "size": [0],
+      "isEmpty": [0],
+      "containsKey": [1],
+      "containsValue": [1],
+      "get": [1],
+      "put": [2],
+      "remove": [1, 2],
+      "putAll": [1],
+      "clear": [0],
+      "keySet": [0],
+      "values": [0],
+      "entrySet": [0],
+      "equals": [1],
+      "hashCode": [0],
+      "getOrDefault": [2],
+      "forEach": [1],
+      "replaceAll": [1],
+      "putIfAbsent": [2],
+      "replace": [3, 2],
+      "computeIfAbsent": [2],
+      "computeIfPresent": [2],
+      "compute": [2],
+      "merge": [3],
+      "of": [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20],
+      "ofEntries": [-1],
+      "entry": [2],
+      "copyOf": [1]
+    },
+    "fields": {}
+  },
+  "HashMap": {
+    "parents": ["Java", "AbstractMap", "Map", "Cloneable", "Serializable"],
+    "methods": {
+      "size": [0],
+      "isEmpty": [0],
+      "get": [1],
+      "containsKey": [1],
+      "put": [2],
+      "putAll": [1],
+      "remove": [1, 2],
+      "clear": [0],
+      "containsValue": [1],
+      "keySet": [0],
+      "values": [0],
+      "entrySet": [0],
+      "getOrDefault": [2],
+      "putIfAbsent": [2],
+      "replace": [3, 2],
+      "computeIfAbsent": [2],
+      "computeIfPresent": [2],
+      "compute": [2],
+      "merge": [3],
+      "forEach": [1],
+      "replaceAll": [1],
+      "clone": [0],
+      "newHashMap": [1]
+    },
+    "fields": {}
+  },
+  "Locale": {
+    "parents": ["Java", "Cloneable", "Serializable"],
+    "methods": {
+      "of": [3, 2, 1],
+      "getDefault": [0, 1],
+      "setDefault": [1, 2],
+      "getAvailableLocales": [0],
+      "availableLocales": [0],
+      "getISOCountries": [0, 1],
+      "getISOLanguages": [0],
+      "getLanguage": [0],
+      "getScript": [0],
+      "getCountry": [0],
+      "getVariant": [0],
+      "hasExtensions": [0],
+      "stripExtensions": [0],
+      "getExtension": [1],
+      "getExtensionKeys": [0],
+      "getUnicodeLocaleAttributes": [0],
+      "getUnicodeLocaleType": [1],
+      "getUnicodeLocaleKeys": [0],
+      "toString": [0],
+      "toLanguageTag": [0],
+      "caseFoldLanguageTag": [1],
+      "forLanguageTag": [1],
+      "getISO3Language": [0],
+      "getISO3Country": [0],
+      "getDisplayLanguage": [0, 1],
+      "getDisplayScript": [0, 1],
+      "getDisplayCountry": [0, 1],
+      "getDisplayVariant": [0, 1],
+      "getDisplayName": [0, 1],
+      "clone": [0],
+      "hashCode": [0],
+      "equals": [1],
+      "filter": [2, 1],
+      "filterTags": [2, 1],
+      "lookup": [1],
+      "lookupTag": [1]
+    },
+    "fields": {
+      "ENGLISH": "Locale",
+      "FRENCH": "Locale",
+      "GERMAN": "Locale",
+      "ITALIAN": "Locale",
+      "JAPANESE": "Locale",
+      "KOREAN": "Locale",
+      "CHINESE": "Locale",
+      "SIMPLIFIED_CHINESE": "Locale",
+      "TRADITIONAL_CHINESE": "Locale",
+      "FRANCE": "Locale",
+      "GERMANY": "Locale",
+      "ITALY": "Locale",
+      "JAPAN": "Locale",
+      "KOREA": "Locale",
+      "UK": "Locale",
+      "US": "Locale",
+      "CANADA": "Locale",
+      "CANADA_FRENCH": "Locale",
+      "ROOT": "Locale",
+      "CHINA": "Locale",
+      "PRC": "Locale",
+      "TAIWAN": "Locale",
+      "PRIVATE_USE_EXTENSION": "char",
+      "UNICODE_LOCALE_EXTENSION": "char"
+    }
+  },
+  "TimeUnit": {
+    "parents": ["Java", "Enum"],
+    "methods": {
+      "values": [0],
+      "valueOf": [1],
+      "convert": [2, 1],
+      "toNanos": [1],
+      "toMicros": [1],
+      "toMillis": [1],
+      "toSeconds": [1],
+      "toMinutes": [1],
+      "toHours": [1],
+      "toDays": [1],
+      "timedWait": [2],
+      "timedJoin": [2],
+      "sleep": [1],
+      "toChronoUnit": [0],
+      "of": [1]
+    },
+    "fields": {
+      "NANOSECONDS": "TimeUnit",
+      "MICROSECONDS": "TimeUnit",
+      "MILLISECONDS": "TimeUnit",
+      "SECONDS": "TimeUnit",
+      "MINUTES": "TimeUnit",
+      "HOURS": "TimeUnit",
+      "DAYS": "TimeUnit"
+    }
+  },
+  "OpModeInternal": {
+    "parents": [],
+    "methods": { "requestOpModeStop": [0] },
+    "fields": {
+      "MS_BEFORE_FORCE_STOP_AFTER_STOP_REQUESTED": "int",
+      "gamepad1": "Gamepad",
+      "gamepad2": "Gamepad",
+      "telemetry": "Telemetry",
+      "hardwareMap": "HardwareMap",
+      "msStuckDetectStop": "int"
+    }
+  },
+  "DcMotor.RunMode": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1], "migrate": [0], "isPIDMode": [0] },
+    "fields": {
+      "RUN_WITHOUT_ENCODER": "DcMotor.RunMode",
+      "RUN_USING_ENCODER": "DcMotor.RunMode",
+      "RUN_TO_POSITION": "DcMotor.RunMode",
+      "STOP_AND_RESET_ENCODER": "DcMotor.RunMode",
+      "RUN_WITHOUT_ENCODERS": "DcMotor.RunMode",
+      "RUN_USING_ENCODERS": "DcMotor.RunMode",
+      "RESET_ENCODERS": "DcMotor.RunMode"
+    }
+  },
+  "DcMotor.ZeroPowerBehavior": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": {
+      "UNKNOWN": "DcMotor.ZeroPowerBehavior",
+      "BRAKE": "DcMotor.ZeroPowerBehavior",
+      "FLOAT": "DcMotor.ZeroPowerBehavior"
+    }
+  },
+  "HardwareDevice": {
+    "parents": [],
+    "methods": {
+      "getManufacturer": [0],
+      "getDeviceName": [0],
+      "getConnectionInfo": [0],
+      "getVersion": [0],
+      "resetDeviceConfigurationForOpMode": [0],
+      "close": [0]
+    },
+    "fields": {}
+  },
+  "DcMotorSimple.Direction": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1], "inverted": [0] },
+    "fields": { "FORWARD": "DcMotorSimple.Direction", "REVERSE": "DcMotorSimple.Direction" }
+  },
+  "Servo.Direction": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": { "FORWARD": "Servo.Direction", "REVERSE": "Servo.Direction" }
+  },
+  "HardwareMap.DeviceInstanceHolder": { "parents": [], "methods": {}, "fields": {} },
+  "HardwareMap.DeviceInstancesFromSingleConfigEntry": {
+    "parents": [],
+    "methods": { "warnIfOtherDriverHasBeenRetrieved": [2] },
+    "fields": {}
+  },
+  "HardwareMap.DeviceMapping": {
+    "parents": ["Iterable"],
+    "methods": {
+      "getDeviceTypeClass": [0],
+      "cast": [1],
+      "get": [1],
+      "put": [2, 3],
+      "internalPut": [3],
+      "putLocal": [2],
+      "contains": [1],
+      "remove": [1, 2],
+      "iterator": [0],
+      "entrySet": [0],
+      "size": [0]
+    },
+    "fields": {}
+  },
+  "IMU.Parameters": {
+    "parents": [],
+    "methods": { "copy": [0] },
+    "fields": { "imuOrientationOnRobot": "ImuOrientationOnRobot" }
+  },
+  "DigitalChannel.Mode": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": { "INPUT": "DigitalChannel.Mode", "OUTPUT": "DigitalChannel.Mode" }
+  },
+  "RobocolParsableBase": {
+    "parents": ["RobocolParsable"],
+    "methods": {
+      "initializeSequenceNumber": [1],
+      "getSequenceNumber": [0],
+      "setSequenceNumber": [1, 0],
+      "toByteArrayForTransmission": [0],
+      "shouldTransmit": [1],
+      "allocateWholeWriteBuffer": [1],
+      "getWholeReadBuffer": [1],
+      "getWriteBuffer": [1],
+      "getReadBuffer": [1]
+    },
+    "fields": {
+      "sequenceNumber": "int",
+      "nanotimeTransmit": "long",
+      "nanotimeTransmitInterval": "long",
+      "nextSequenceNumber": "AtomicInteger"
+    }
+  },
+  "Gamepad.LedEffect.Builder": {
+    "parents": [],
+    "methods": { "addStep": [4], "setRepeating": [1], "build": [0] },
+    "fields": {}
+  },
+  "Gamepad.LedEffect.Step": {
+    "parents": [],
+    "methods": {},
+    "fields": { "r": "int", "g": "int", "b": "int", "duration": "int" }
+  },
+  "Gamepad.LedEffect": {
+    "parents": [],
+    "methods": { "serialize": [0], "deserialize": [1] },
+    "fields": { "steps": "ArrayList", "repeating": "boolean", "user": "int" }
+  },
+  "Gamepad.LegacyType": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": {
+      "UNKNOWN": "Gamepad.LegacyType",
+      "LOGITECH_F310": "Gamepad.LegacyType",
+      "XBOX_360": "Gamepad.LegacyType",
+      "SONY_PS4": "Gamepad.LegacyType"
+    }
+  },
+  "Gamepad.RumbleEffect.Builder": { "parents": [], "methods": { "addStep": [3], "build": [0] }, "fields": {} },
+  "Gamepad.RumbleEffect.Step": {
+    "parents": [],
+    "methods": {},
+    "fields": { "large": "int", "small": "int", "duration": "int" }
+  },
+  "Gamepad.RumbleEffect": {
+    "parents": [],
+    "methods": { "serialize": [0], "deserialize": [1] },
+    "fields": { "user": "int", "steps": "ArrayList" }
+  },
+  "Gamepad.Type": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": {
+      "UNKNOWN": "Gamepad.Type",
+      "LOGITECH_F310": "Gamepad.Type",
+      "XBOX_360": "Gamepad.Type",
+      "SONY_PS4": "Gamepad.Type",
+      "SONY_PS4_SUPPORTED_BY_KERNEL": "Gamepad.Type"
+    }
+  },
+  "ElapsedTime.Resolution": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": { "SECONDS": "ElapsedTime.Resolution", "MILLISECONDS": "ElapsedTime.Resolution" }
+  },
+  "LynxCommExceptionHandler": {
+    "parents": [],
+    "methods": { "getTag": [0], "handleException": [1], "handleSpecificException": [1] },
+    "fields": { "tag": "String" }
+  },
+  "LynxModuleIntf": {
+    "parents": ["RobotCoreLynxModule", "HardwareDevice", "Engagable"],
+    "methods": {
+      "acquireI2cLockWhile": [1],
+      "acquireNetworkTransmissionLock": [1],
+      "releaseNetworkTransmissionLock": [1],
+      "validateCommand": [1],
+      "isCommandSupported": [1],
+      "isOpen": [0],
+      "sendCommand": [1],
+      "resetPingTimer": [1],
+      "retransmit": [1],
+      "finishedWithMessage": [1],
+      "setAttentionRequired": [1],
+      "noteNotResponding": [0],
+      "isNotResponding": [0],
+      "getInterface": [1]
+    },
+    "fields": {}
+  },
+  "RobotArmingStateNotifier": {
+    "parents": [],
+    "methods": { "getSerialNumber": [0], "getArmingState": [0], "registerCallback": [2], "unregisterCallback": [1] },
+    "fields": {}
+  },
+  "RobotArmingStateNotifier.Callback": { "parents": [], "methods": { "onModuleStateChange": [2] }, "fields": {} },
+  "Blinker": {
+    "parents": [],
+    "methods": {
+      "setPattern": [1],
+      "getPattern": [0],
+      "pushPattern": [1],
+      "patternStackNotEmpty": [0],
+      "popPattern": [0],
+      "setConstant": [1],
+      "stopBlinking": [0],
+      "getBlinkerPatternMaxLength": [0]
+    },
+    "fields": {}
+  },
+  "VisuallyIdentifiableHardwareDevice": { "parents": [], "methods": { "visuallyIdentify": [1] }, "fields": {} },
+  "LynxModule.BlinkerPolicy": {
+    "parents": [],
+    "methods": { "getIdlePattern": [1], "getVisuallyIdentifyPattern": [1] },
+    "fields": {}
+  },
+  "LynxModule.BreathingBlinkerPolicy": {
+    "parents": ["LynxModule.BlinkerPolicy"],
+    "methods": { "getIdlePattern": [1], "getVisuallyIdentifyPattern": [1] },
+    "fields": {}
+  },
+  "LynxModule.BulkCachingMode": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": {
+      "OFF": "LynxModule.BulkCachingMode",
+      "MANUAL": "LynxModule.BulkCachingMode",
+      "AUTO": "LynxModule.BulkCachingMode"
+    }
+  },
+  "LynxModule.BulkData": {
+    "parents": [],
+    "methods": {
+      "getDigitalChannelState": [1],
+      "getMotorCurrentPosition": [1],
+      "getMotorVelocity": [1],
+      "isMotorBusy": [1],
+      "isMotorOverCurrent": [1],
+      "getAnalogInputVoltage": [1, 2],
+      "isFake": [0]
+    },
+    "fields": {}
+  },
+  "LynxModule.CountModuleAddressBlinkerPolicy": {
+    "parents": ["LynxModule.BreathingBlinkerPolicy"],
+    "methods": { "getIdlePattern": [1] },
+    "fields": {}
+  },
+  "LynxModule.DebugGroup": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1], "fromInt": [1] },
+    "fields": {
+      "NONE": "LynxModule.DebugGroup",
+      "MAIN": "LynxModule.DebugGroup",
+      "TOHOST": "LynxModule.DebugGroup",
+      "FROMHOST": "LynxModule.DebugGroup",
+      "ADC": "LynxModule.DebugGroup",
+      "PWMSERVO": "LynxModule.DebugGroup",
+      "MODULELED": "LynxModule.DebugGroup",
+      "DIGITALIO": "LynxModule.DebugGroup",
+      "I2C": "LynxModule.DebugGroup",
+      "MOTOR0": "LynxModule.DebugGroup",
+      "MOTOR1": "LynxModule.DebugGroup",
+      "MOTOR2": "LynxModule.DebugGroup",
+      "MOTOR3": "LynxModule.DebugGroup",
+      "bVal": "byte"
+    }
+  },
+  "LynxModule.DebugVerbosity": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1], "fromInt": [1] },
+    "fields": {
+      "OFF": "LynxModule.DebugVerbosity",
+      "LOW": "LynxModule.DebugVerbosity",
+      "MEDIUM": "LynxModule.DebugVerbosity",
+      "HIGH": "LynxModule.DebugVerbosity",
+      "bVal": "byte"
+    }
+  },
+  "LynxModule.MessageClassAndCtor": {
+    "parents": [],
+    "methods": { "assignCtor": [0] },
+    "fields": { "clazz": "Class", "ctor": "Constructor" }
+  },
+  "RevImuOrientationOnRobot": {
+    "parents": ["ImuOrientationOnRobot"],
+    "methods": {
+      "imuCoordinateSystemOrientationFromPerspectiveOfRobot": [0],
+      "imuRotationOffset": [0],
+      "angularVelocityTransform": [0]
+    },
+    "fields": {}
+  },
+  "RevHubOrientationOnRobot.LogoFacingDirection": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": {
+      "UP": "RevHubOrientationOnRobot.LogoFacingDirection",
+      "DOWN": "RevHubOrientationOnRobot.LogoFacingDirection",
+      "FORWARD": "RevHubOrientationOnRobot.LogoFacingDirection",
+      "BACKWARD": "RevHubOrientationOnRobot.LogoFacingDirection",
+      "LEFT": "RevHubOrientationOnRobot.LogoFacingDirection",
+      "RIGHT": "RevHubOrientationOnRobot.LogoFacingDirection"
+    }
+  },
+  "RevHubOrientationOnRobot.UsbFacingDirection": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": {
+      "UP": "RevHubOrientationOnRobot.UsbFacingDirection",
+      "DOWN": "RevHubOrientationOnRobot.UsbFacingDirection",
+      "FORWARD": "RevHubOrientationOnRobot.UsbFacingDirection",
+      "BACKWARD": "RevHubOrientationOnRobot.UsbFacingDirection",
+      "LEFT": "RevHubOrientationOnRobot.UsbFacingDirection",
+      "RIGHT": "RevHubOrientationOnRobot.UsbFacingDirection"
+    }
+  },
+  "LLResultTypes.BarcodeResult": {
+    "parents": [],
+    "methods": {
+      "getFamily": [0],
+      "getData": [0],
+      "getTargetXPixels": [0],
+      "getTargetYPixels": [0],
+      "getTargetXDegrees": [0],
+      "getTargetYDegrees": [0],
+      "getTargetXDegreesNoCrosshair": [0],
+      "getTargetYDegreesNoCrosshair": [0],
+      "getTargetArea": [0],
+      "getTargetCorners": [0]
+    },
+    "fields": {}
+  },
+  "LLResultTypes.CalibrationResult": {
+    "parents": [],
+    "methods": {
+      "isValid": [0],
+      "getDisplayName": [0],
+      "getResX": [0],
+      "getResY": [0],
+      "getReprojectionError": [0],
+      "getCamMatVector": [0],
+      "getDistortionCoefficients": [0],
+      "toJson": [0]
+    },
+    "fields": {}
+  },
+  "LLResultTypes.ClassifierResult": {
+    "parents": [],
+    "methods": { "getClassName": [0], "getClassId": [0], "getConfidence": [0] },
+    "fields": {}
+  },
+  "LLResultTypes.ColorResult": {
+    "parents": [],
+    "methods": {
+      "getTargetCorners": [0],
+      "getCameraPoseTargetSpace": [0],
+      "getRobotPoseFieldSpace": [0],
+      "getRobotPoseTargetSpace": [0],
+      "getTargetPoseCameraSpace": [0],
+      "getTargetPoseRobotSpace": [0],
+      "getTargetArea": [0],
+      "getTargetXPixels": [0],
+      "getTargetYPixels": [0],
+      "getTargetXDegrees": [0],
+      "getTargetYDegrees": [0],
+      "getTargetXDegreesNoCrosshair": [0],
+      "getTargetYDegreesNoCrosshair": [0]
+    },
+    "fields": {}
+  },
+  "LLResultTypes.DetectorResult": {
+    "parents": [],
+    "methods": {
+      "getClassName": [0],
+      "getClassId": [0],
+      "getConfidence": [0],
+      "getTargetCorners": [0],
+      "getTargetArea": [0],
+      "getTargetXPixels": [0],
+      "getTargetYPixels": [0],
+      "getTargetXDegrees": [0],
+      "getTargetYDegrees": [0],
+      "getTargetXDegreesNoCrosshair": [0],
+      "getTargetYDegreesNoCrosshair": [0]
+    },
+    "fields": {}
+  },
+  "LLResultTypes.FiducialResult": {
+    "parents": [],
+    "methods": {
+      "getFiducialId": [0],
+      "getFamily": [0],
+      "getTargetCorners": [0],
+      "getSkew": [0],
+      "getCameraPoseTargetSpace": [0],
+      "getRobotPoseFieldSpace": [0],
+      "getRobotPoseTargetSpace": [0],
+      "getTargetPoseCameraSpace": [0],
+      "getTargetPoseRobotSpace": [0],
+      "getTargetArea": [0],
+      "getTargetXPixels": [0],
+      "getTargetYPixels": [0],
+      "getTargetXDegrees": [0],
+      "getTargetYDegrees": [0],
+      "getTargetXDegreesNoCrosshair": [0],
+      "getTargetYDegreesNoCrosshair": [0]
+    },
+    "fields": {}
+  },
+  "I2cDeviceSynchDevice": {
+    "parents": ["RobotArmingStateNotifier.Callback", "HardwareDevice"],
+    "methods": {
+      "registerArmingStateCallback": [1],
+      "engage": [0],
+      "disengage": [0],
+      "getDeviceClient": [0],
+      "onModuleStateChange": [2],
+      "initializeIfNecessary": [0],
+      "initialize": [0],
+      "doInitialize": [0],
+      "resetDeviceConfigurationForOpMode": [0],
+      "close": [0],
+      "getVersion": [0],
+      "getConnectionInfo": [0]
+    },
+    "fields": { "deviceClient": "DEVICE_CLIENT", "deviceClientIsOwned": "boolean", "isInitialized": "boolean" }
+  },
+  "GoBildaPinpointDriver.DeviceControl": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": {
+      "RECALIBRATE_IMU": "GoBildaPinpointDriver.DeviceControl",
+      "RESET_POS_AND_IMU": "GoBildaPinpointDriver.DeviceControl",
+      "SET_X_ENCODER_REVERSED": "GoBildaPinpointDriver.DeviceControl",
+      "SET_X_ENCODER_FORWARD": "GoBildaPinpointDriver.DeviceControl",
+      "SET_Y_ENCODER_REVERSED": "GoBildaPinpointDriver.DeviceControl",
+      "SET_Y_ENCODER_FORWARD": "GoBildaPinpointDriver.DeviceControl",
+      "value": "int"
+    }
+  },
+  "GoBildaPinpointDriver.DeviceStatus": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": {
+      "NOT_READY": "GoBildaPinpointDriver.DeviceStatus",
+      "READY": "GoBildaPinpointDriver.DeviceStatus",
+      "CALIBRATING": "GoBildaPinpointDriver.DeviceStatus",
+      "FAULT_X_POD_NOT_DETECTED": "GoBildaPinpointDriver.DeviceStatus",
+      "FAULT_Y_POD_NOT_DETECTED": "GoBildaPinpointDriver.DeviceStatus",
+      "FAULT_NO_PODS_DETECTED": "GoBildaPinpointDriver.DeviceStatus",
+      "FAULT_IMU_RUNAWAY": "GoBildaPinpointDriver.DeviceStatus",
+      "FAULT_BAD_READ": "GoBildaPinpointDriver.DeviceStatus"
+    }
+  },
+  "GoBildaPinpointDriver.EncoderDirection": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": {
+      "FORWARD": "GoBildaPinpointDriver.EncoderDirection",
+      "REVERSED": "GoBildaPinpointDriver.EncoderDirection"
+    }
+  },
+  "GoBildaPinpointDriver.ErrorDetectionType": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": {
+      "NONE": "GoBildaPinpointDriver.ErrorDetectionType",
+      "CRC": "GoBildaPinpointDriver.ErrorDetectionType",
+      "LOCAL_TEST": "GoBildaPinpointDriver.ErrorDetectionType"
+    }
+  },
+  "GoBildaPinpointDriver.GoBildaOdometryPods": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": {
+      "goBILDA_SWINGARM_POD": "GoBildaPinpointDriver.GoBildaOdometryPods",
+      "goBILDA_4_BAR_POD": "GoBildaPinpointDriver.GoBildaOdometryPods"
+    }
+  },
+  "GoBildaPinpointDriver.ReadData": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": { "ONLY_UPDATE_HEADING": "GoBildaPinpointDriver.ReadData" }
+  },
+  "GoBildaPinpointDriver.Register": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": {
+      "DEVICE_ID": "GoBildaPinpointDriver.Register",
+      "DEVICE_VERSION": "GoBildaPinpointDriver.Register",
+      "DEVICE_STATUS": "GoBildaPinpointDriver.Register",
+      "DEVICE_CONTROL": "GoBildaPinpointDriver.Register",
+      "LOOP_TIME": "GoBildaPinpointDriver.Register",
+      "X_ENCODER_VALUE": "GoBildaPinpointDriver.Register",
+      "Y_ENCODER_VALUE": "GoBildaPinpointDriver.Register",
+      "X_POSITION": "GoBildaPinpointDriver.Register",
+      "Y_POSITION": "GoBildaPinpointDriver.Register",
+      "H_ORIENTATION": "GoBildaPinpointDriver.Register",
+      "X_VELOCITY": "GoBildaPinpointDriver.Register",
+      "Y_VELOCITY": "GoBildaPinpointDriver.Register",
+      "H_VELOCITY": "GoBildaPinpointDriver.Register",
+      "MM_PER_TICK": "GoBildaPinpointDriver.Register",
+      "X_POD_OFFSET": "GoBildaPinpointDriver.Register",
+      "Y_POD_OFFSET": "GoBildaPinpointDriver.Register",
+      "YAW_SCALAR": "GoBildaPinpointDriver.Register",
+      "BULK_READ": "GoBildaPinpointDriver.Register",
+      "QUATERNION_W": "GoBildaPinpointDriver.Register",
+      "QUATERNION_X": "GoBildaPinpointDriver.Register",
+      "QUATERNION_Y": "GoBildaPinpointDriver.Register",
+      "QUATERNION_Z": "GoBildaPinpointDriver.Register",
+      "PITCH": "GoBildaPinpointDriver.Register",
+      "ROLL": "GoBildaPinpointDriver.Register",
+      "SET_BULK_READ": "GoBildaPinpointDriver.Register"
+    }
+  },
+  "GoBildaPinpointDriver.RegisterType": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": {
+      "INT32": "GoBildaPinpointDriver.RegisterType",
+      "FLOAT": "GoBildaPinpointDriver.RegisterType",
+      "GENERIC": "GoBildaPinpointDriver.RegisterType",
+      "BULK": "GoBildaPinpointDriver.RegisterType"
+    }
+  },
+  "SparkFunOTOS.Pose2D": {
+    "parents": [],
+    "methods": { "set": [1], "toString": [0] },
+    "fields": { "x": "double", "y": "double", "h": "double" }
+  },
+  "SparkFunOTOS.SelfTestConfig": {
+    "parents": [],
+    "methods": { "set": [1], "get": [0] },
+    "fields": { "start": "boolean", "inProgress": "boolean", "pass": "boolean", "fail": "boolean" }
+  },
+  "SparkFunOTOS.SignalProcessConfig": {
+    "parents": [],
+    "methods": { "set": [1], "get": [0] },
+    "fields": { "enLut": "boolean", "enAcc": "boolean", "enRot": "boolean", "enVar": "boolean" }
+  },
+  "SparkFunOTOS.Status": {
+    "parents": [],
+    "methods": { "set": [1], "get": [0] },
+    "fields": {
+      "warnTiltAngle": "boolean",
+      "warnOpticalTracking": "boolean",
+      "errorPaa": "boolean",
+      "errorLsm": "boolean"
+    }
+  },
+  "SparkFunOTOS.Version": {
+    "parents": [],
+    "methods": { "set": [1], "get": [0] },
+    "fields": { "minor": "byte", "major": "byte" }
+  },
+  "Telemetry.DisplayFormat": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": {
+      "CLASSIC": "Telemetry.DisplayFormat",
+      "MONOSPACE": "Telemetry.DisplayFormat",
+      "HTML": "Telemetry.DisplayFormat"
+    }
+  },
+  "Telemetry.Item": {
+    "parents": [],
+    "methods": {
+      "getCaption": [0],
+      "setCaption": [1],
+      "setValue": [-1, 1, 2],
+      "setRetained": [1],
+      "isRetained": [0],
+      "addData": [-1, 2, 3]
+    },
+    "fields": {}
+  },
+  "Telemetry.Line": { "parents": [], "methods": { "addData": [-1, 2, 3] }, "fields": {} },
+  "Telemetry.Log.DisplayOrder": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": { "NEWEST_FIRST": "Telemetry.Log.DisplayOrder", "OLDEST_FIRST": "Telemetry.Log.DisplayOrder" }
+  },
+  "Telemetry.Log": {
+    "parents": [],
+    "methods": {
+      "getCapacity": [0],
+      "setCapacity": [1],
+      "getDisplayOrder": [0],
+      "setDisplayOrder": [1],
+      "add": [1, -1],
+      "clear": [0]
+    },
+    "fields": {}
+  },
+  "CameraName": {
+    "parents": [],
+    "methods": {
+      "isWebcam": [0],
+      "isCameraDirection": [0],
+      "isSwitchable": [0],
+      "isUnknown": [0],
+      "asyncRequestCameraPermission": [3],
+      "requestCameraPermission": [1],
+      "getCameraCharacteristics": [0]
+    },
+    "fields": {}
+  },
+  "CameraStreamSource": { "parents": [], "methods": { "getFrameBitmap": [1] }, "fields": {} },
+  "VisionPortal.Builder": {
+    "parents": [],
+    "methods": {
+      "setCamera": [1],
+      "setStreamFormat": [1],
+      "enableLiveView": [1],
+      "setAutoStopLiveView": [1],
+      "setLiveViewContainerId": [1],
+      "setCameraResolution": [1],
+      "addProcessor": [1],
+      "addProcessors": [-1],
+      "setAutoStartStreamOnBuild": [1],
+      "setShowStatsOverlay": [1],
+      "build": [0]
+    },
+    "fields": {}
+  },
+  "VisionPortal.CameraState": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": {
+      "OPENING_CAMERA_DEVICE": "VisionPortal.CameraState",
+      "CAMERA_DEVICE_READY": "VisionPortal.CameraState",
+      "STARTING_STREAM": "VisionPortal.CameraState",
+      "STREAMING": "VisionPortal.CameraState",
+      "STOPPING_STREAM": "VisionPortal.CameraState",
+      "CLOSING_CAMERA_DEVICE": "VisionPortal.CameraState",
+      "CAMERA_DEVICE_CLOSED": "VisionPortal.CameraState",
+      "ERROR": "VisionPortal.CameraState"
+    }
+  },
+  "VisionPortal.MultiPortalLayout": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": { "VERTICAL": "VisionPortal.MultiPortalLayout", "HORIZONTAL": "VisionPortal.MultiPortalLayout" }
+  },
+  "VisionPortal.StreamFormat": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": { "YUY2": "VisionPortal.StreamFormat", "MJPEG": "VisionPortal.StreamFormat" }
+  },
+  "VisionProcessor": { "parents": ["VisionProcessorInternal"], "methods": {}, "fields": {} },
+  "AprilTagProcessor.Builder": {
+    "parents": [],
+    "methods": {
+      "setCameraPose": [2],
+      "setLensIntrinsics": [4],
+      "setSuppressCalibrationWarnings": [1],
+      "setTagFamily": [1],
+      "setTagLibrary": [1],
+      "setOutputUnits": [2],
+      "setDrawAxes": [1],
+      "setDrawCubeProjection": [1],
+      "setDrawTagOutline": [1],
+      "setDrawTagID": [1],
+      "setNumThreads": [1],
+      "build": [0]
+    },
+    "fields": {}
+  },
+  "AprilTagProcessor.PoseSolver": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": {
+      "APRILTAG_BUILTIN": "AprilTagProcessor.PoseSolver",
+      "OPENCV_ITERATIVE": "AprilTagProcessor.PoseSolver",
+      "OPENCV_SOLVEPNP_EPNP": "AprilTagProcessor.PoseSolver",
+      "OPENCV_IPPE": "AprilTagProcessor.PoseSolver",
+      "OPENCV_IPPE_SQUARE": "AprilTagProcessor.PoseSolver",
+      "OPENCV_SQPNP": "AprilTagProcessor.PoseSolver"
+    }
+  },
+  "AprilTagProcessor.TagFamily": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": {
+      "TAG_36h11": "AprilTagProcessor.TagFamily",
+      "TAG_25h9": "AprilTagProcessor.TagFamily",
+      "TAG_16h5": "AprilTagProcessor.TagFamily",
+      "TAG_standard41h12": "AprilTagProcessor.TagFamily"
+    }
+  },
+  "HardwareDevice.Manufacturer": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": {
+      "Unknown": "HardwareDevice.Manufacturer",
+      "Other": "HardwareDevice.Manufacturer",
+      "Lego": "HardwareDevice.Manufacturer",
+      "HiTechnic": "HardwareDevice.Manufacturer",
+      "ModernRobotics": "HardwareDevice.Manufacturer",
+      "Adafruit": "HardwareDevice.Manufacturer",
+      "Matrix": "HardwareDevice.Manufacturer",
+      "Lynx": "HardwareDevice.Manufacturer",
+      "AMS": "HardwareDevice.Manufacturer",
+      "STMicroelectronics": "HardwareDevice.Manufacturer",
+      "Broadcom": "HardwareDevice.Manufacturer",
+      "DFRobot": "HardwareDevice.Manufacturer",
+      "DigitalChickenLabs": "HardwareDevice.Manufacturer",
+      "SparkFun": "HardwareDevice.Manufacturer",
+      "MaxBotix": "HardwareDevice.Manufacturer",
+      "LimelightVision": "HardwareDevice.Manufacturer",
+      "GoBilda": "HardwareDevice.Manufacturer"
+    }
+  },
+  "RobocolParsable": {
+    "parents": [],
+    "methods": {
+      "getRobocolMsgType": [0],
+      "getSequenceNumber": [0],
+      "setSequenceNumber": [0],
+      "shouldTransmit": [1],
+      "toByteArrayForTransmission": [0],
+      "toByteArray": [0],
+      "fromByteArray": [1]
+    },
+    "fields": { "HEADER_LENGTH": "int" }
+  },
+  "RobotCoreLynxModule": {
+    "parents": ["HardwareDevice"],
+    "methods": {
+      "getModuleAddress": [0],
+      "getSerialNumber": [0],
+      "getFirmwareVersionString": [0],
+      "getNullableFirmwareVersionString": [0],
+      "isParent": [0],
+      "attemptFailSafeAndIgnoreErrors": [0]
+    },
+    "fields": {}
+  },
+  "Engagable": { "parents": [], "methods": { "disengage": [0], "engage": [0], "isEngaged": [0] }, "fields": {} },
+  "RobotArmingStateNotifier.ARMINGSTATE": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1] },
+    "fields": {
+      "ARMED": "RobotArmingStateNotifier.ARMINGSTATE",
+      "PRETENDING": "RobotArmingStateNotifier.ARMINGSTATE",
+      "DISARMED": "RobotArmingStateNotifier.ARMINGSTATE",
+      "CLOSED": "RobotArmingStateNotifier.ARMINGSTATE",
+      "TO_ARMED": "RobotArmingStateNotifier.ARMINGSTATE",
+      "TO_PRETENDING": "RobotArmingStateNotifier.ARMINGSTATE",
+      "TO_DISARMED": "RobotArmingStateNotifier.ARMINGSTATE"
+    }
+  },
+  "Blinker.Step": {
+    "parents": [],
+    "methods": {
+      "nullStep": [0],
+      "equals": [1],
+      "hashCode": [0],
+      "isLit": [0],
+      "setLit": [1],
+      "getColor": [0],
+      "setColor": [1],
+      "getDurationMs": [0],
+      "setDuration": [2],
+      "toString": [0]
+    },
+    "fields": { "color": "int", "msDuration": "int" }
+  },
+  "ImuOrientationOnRobot": {
+    "parents": [],
+    "methods": {
+      "imuCoordinateSystemOrientationFromPerspectiveOfRobot": [0],
+      "imuRotationOffset": [0],
+      "angularVelocityTransform": [0]
+    },
+    "fields": {}
+  },
+  "VisionProcessorInternal": {
+    "parents": [],
+    "methods": { "init": [3], "processFrame": [2], "onDrawFrame": [6] },
+    "fields": {}
+  },
+  "RobocolParsable.MsgType": {
+    "parents": ["Enum"],
+    "methods": { "values": [0], "valueOf": [1], "fromByte": [1], "asByte": [0] },
+    "fields": {
+      "EMPTY": "RobocolParsable.MsgType",
+      "HEARTBEAT": "RobocolParsable.MsgType",
+      "GAMEPAD": "RobocolParsable.MsgType",
+      "PEER_DISCOVERY": "RobocolParsable.MsgType",
+      "COMMAND": "RobocolParsable.MsgType",
+      "TELEMETRY": "RobocolParsable.MsgType",
+      "KEEPALIVE": "RobocolParsable.MsgType"
+    }
+  }
+}

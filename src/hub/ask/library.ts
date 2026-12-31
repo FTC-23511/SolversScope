@@ -10,6 +10,8 @@
  * official manual can be added on each computer (askManual.ts); its text may not be redistributed, so it never ships.
  */
 
+import { correctSpelling } from "./spelling";
+
 export interface Section {
   /** Key of SOURCES. */
   source: string;
@@ -83,6 +85,12 @@ const SAME: { [word: string]: string[] } = {
   colour: ["color"],
   pages: ["limit"],
   big: ["size", "inch"],
+  preload: ["loaded"],
+  preloaded: ["loaded"],
+  inspected: ["inspection"],
+  tall: ["high", "height"],
+  eye: ["glasses", "safety"],
+  goggles: ["glasses", "safety"],
   dimensions: ["size", "inch"],
   autonomous: ["auto"],
   auto: ["autonomous"],
@@ -143,7 +151,7 @@ export function terms(text: string): string[] {
 }
 
 const FTC_WORDS =
-  /\b([IEAGRTC]\d{3}|ftc|first tech|biobuzz|hives?|nectar|pollen|alliances?|robots?|drivetrain|mecanum|swerve|motors?|servos?|encoders?|odometry|dead ?wheels?|pinpoint|otos|limelight|webcam|imu|gamepad|op ?modes?|teleop|tele-op|auto|autonomous|endgame|hardware ?map|set ?power|set ?position|april ?tags?|(control|expansion) hubs?|balls|rankings?|qualifiers?|driver station|driver hub|portfolio|engineering notebooks?|judges?|judging|(inspire|think|connect|reach|sustain|innovate|control|design|compass) award|ranking points?|swarm|pollinator|referees?|fouls?|penalty|penalties|(yellow|red) cards?|raspberry pi|safety glasses|legal|cameras?|lift|flywheel|bulk reads?|run_to_position|3d print\w*|launch(ing)?|leagues?|(distance|colou?r|touch) sensors?|the field|field size|scoring|pinning|robot inspection|gear ratios?|gearbox(es)?|sprockets?|timing belts?|linear slides?|drawer slides?|lead screws?|rigging|feedforward|kinematics|state machines?|holonomic|x-drive|dead ?wheels?|laser cut\w*|polycarbonate|PETG|XT ?30|integral windup|slew rate|the pits?|our pits?|loading zone|park(ing)?|qualif\w+|playoffs?|advance(ment)?|drive team|human player|coach|time-?outs?|the glass|gobilda|rev robotics|andymark|starting configuration|pneumatics?|sdk|field-centric|preloads?|matches|match)\b/i;
+  /\b([IEAGRTC]\d{3}|ftc|first tech|biobuzz|hives?|nectar|pollen|alliances?|robots?|drivetrain|mecanum|swerve|motors?|servos?|encoders?|odometry|dead ?wheels?|pinpoint|otos|limelight|webcam|imu|gamepad|op ?modes?|teleop|tele-op|auto|autonomous|endgame|hardware ?map|set ?power|set ?position|april ?tags?|(control|expansion) hubs?|balls|rankings?|qualifiers?|driver station|driver hub|portfolio|engineering notebooks?|judges?|judging|(inspire|think|connect|reach|sustain|innovate|control|design|compass) award|ranking points?|swarm|pollinator|referees?|fouls?|penalty|penalties|(yellow|red) cards?|raspberry pi|safety glasses|legal|cameras?|lift|flywheel|bulk reads?|run_to_position|3d print\w*|launch(ing)?|leagues?|(distance|colou?r|touch) sensors?|the field|field size|scoring|pinning|robot inspection|gear ratios?|gearbox(es)?|sprockets?|timing belts?|linear slides?|drawer slides?|lead screws?|rigging|feedforward|kinematics|state machines?|holonomic|x-drive|dead ?wheels?|laser cut\w*|polycarbonate|PETG|XT ?30|integral windup|slew rate|the pits?|our pits?|loading zone|park(ing)?|qualif\w+|playoffs?|advance(ment)?|drive team|human player|coach|time-?outs?|the glass|gobilda|rev robotics|andymark|starting configuration|pneumatics?|solenoids?|(expansion|size|weight) limit|electromagnets?|relays?|suction|sdk|field-centric|preloads?|matches|match)\b/i;
 /** Software that FTC teams use. Checked first: "compare Road Runner and Pedro" isn't about comparing runs. */
 const TOOL_NAMES =
   /\b(pedro ?path\w*|road ?runner|solvers ?lib|ftc ?lib|next ?ftc|meep ?meep|(ftc|acme) dashboard|slothboard|easy ?open ?cv|vision ?portal|advantage ?kit|ftc ?scout|octo ?quad|pure pursuit|bezier|path[- ]?(following|followers?)|command[- ]based|(sloth|dairy)\b.*\b(ftc|library|hot reload|robot))\b/i;
@@ -211,6 +219,8 @@ export class LibraryIndex {
   }[] = [];
   private seenIn = new Map<string, number>();
   private averageLength = 1;
+  /** How often each word is written, as it is written. */
+  private written = new Map<string, number>();
 
   constructor(
     public library: Library,
@@ -218,6 +228,8 @@ export class LibraryIndex {
     public addedManual: string | null = null
   ) {
     for (const section of library.sections) {
+      for (const word of (section.title + " " + section.text).toLowerCase().match(/[a-z]+/g) ?? [])
+        this.written.set(word, (this.written.get(word) ?? 0) + 1);
       const counts = new Map<string, number>();
       const title = terms(section.title);
       // Where it was found isn't what it says: "page" would match every rule
@@ -234,6 +246,17 @@ export class LibraryIndex {
       });
     }
     this.averageLength = this.entries.reduce((sum, e) => sum + e.length, 0) / Math.max(1, this.entries.length);
+  }
+
+  /** The question with its misspelled FTC words put right. */
+  spell(question: string): string {
+    return correctSpelling(question, (word) => this.written.get(word) ?? 0);
+  }
+
+  /** The rules asked about by number that don't exist this season. */
+  unknownRules(question: string): string[] {
+    const asked = [...new Set(question.toUpperCase().match(/\b[IEAGRT]\d{3}\b/g) ?? [])];
+    return asked.filter((id) => !this.entries.some((e) => e.id === id));
   }
 
   private rarity(term: string): number {
@@ -258,6 +281,23 @@ export class LibraryIndex {
 
   /** `only`: the kind of section to look in. Whole programs are only found when asked for. */
   search(query: string, limit: number, only?: string): Section[] {
+    // "How tall can our robot get?" is about the size rules, not about the tallest thing on the field
+    if (
+      /\bhow (tall|high|wide|big|large|long)\b.{0,20}\b(robot|bot|it) (be|get|reach|expand|extend|grow)\b/i.test(query)
+    )
+      query += " expansion limit starting configuration";
+    // The number of teams decides it: that is in a table of its own
+    if (/\bhow many alliances\b/i.test(query) && /\b(playoffs?|eliminations?|bracket|teams)\b/i.test(query))
+      query += " are in the playoffs table 13-2";
+    // "How many tips for the ranking point?": the rules call those POLLINATOR
+    if (/\btips?\b/i.test(query) && /\b(ranking|rp)\b/i.test(query)) query += " pollinator thresholds";
+    if (
+      /\b(start|set ?up|begin|place)\b.*\brobot\b|\brobot\b.*\b(start|set ?up|begin|placed?)\b/i.test(query) &&
+      !/\b(big|large|size|tall|wide|start(ing)? size|program|code|app|op ?mode|java)\b/i.test(query)
+    )
+      query += " must the robot start on the field";
+    if (/\binspect\w*\b.*\b(again|change|changed|twice)\b|\bre-?inspect/i.test(query))
+      query += " request re-inspection for robot changes";
     const asked = new Set(terms(query));
     // Each word of the question counts once: as itself, or a bit less as one of the manual's words for it
     const wanted = [...new Set(splitNames(query.toLowerCase()).split(/[^a-z0-9]+/))]

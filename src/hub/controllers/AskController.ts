@@ -530,7 +530,9 @@ export default class AskController implements TabController {
         this.showText(
           body,
           result.text,
-          result.lookups.some((l) => !/^(search_(ftc|guide|wikipedia|files)|calculate)$/.test(l.name))
+          result.lookups.some(
+            (l) => !/^(search_(ftc|guide|wikipedia|files)|calculate|check_(code|answer))$/.test(l.name)
+          )
         );
       this.showLookups(answer, result);
     } catch (error) {

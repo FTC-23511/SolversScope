@@ -119,6 +119,19 @@ async function main() {
             ">When was the shooter above 1300 ticks per second for the first time?",
             (t) => has(t, flywheelUp) || has(t, simUp)
           ],
+          // The app goes through the whole log for these
+          [
+            "How did the auto go?",
+            (t, n) =>
+              has(t, shots().length) &&
+              (has(t, numbers(log, S + "Hive/blueTips").values.at(-1)!) ||
+                (numbers(log, S + "Hive/blueTips").values.at(-1) === 2 && /\b(two|twice)\b/i.test(t))) &&
+              n > 0
+          ],
+          [
+            "What went wrong in this run?",
+            (t) => (missTimes.length === 0 ? /nothing|normal|no (major |real )?(problem|issue)/i.test(t) : missed(t))
+          ],
           // FTC questions: answered from the offline library
           ["How many points is a HIVE tip worth?", (t, n) => has(t, 20) && n > 0],
           ["How big can our robot be at the start of a match?", (t, n) => has(t, 18) && n > 0],

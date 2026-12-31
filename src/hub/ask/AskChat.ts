@@ -9,8 +9,10 @@
 import { badAnswer, BLOCKED_ANSWER, checkQuestion } from "./askFilter";
 import { AskSource, describeLog, firstLookups, runTool, searchFiles } from "./askTools";
 import { evaluate, findWrongSum, showNumber, workOut } from "./calculator";
+import { checkCode } from "./codeCheck";
+import { dropRules, fixSeason, unsupported } from "./factCheck";
 import { CHECK_PROGRAM, fixFtcCode, PROGRAM_GUIDE, PROGRAM_START, wantsProgram } from "./ftcCode";
-import { difficulty, isAboutLog, isFactQuestion, isOurGame, wikipediaText } from "./general";
+import { difficulty, isAboutLog, isFactQuestion, isFollowUp, isOurGame, wikipediaText } from "./general";
 import { isFtcQuestion, mayBeFtc } from "./library";
 import {
   closeBeforeCall,
@@ -27,6 +29,8 @@ import {
   visibleText,
   withoutThoughts
 } from "./prompt";
+import { robotMath } from "./robotMath";
+import { checkRun, wantsCheckup } from "./runCheck";
 import type { FileIndex } from "./userFiles";
 
 /**
@@ -86,6 +90,10 @@ const SUMS_NOTE = "\n\n(Worked out exactly by the app. Use these numbers.)";
 const MAX_FIXES = 12;
 const WIKIPEDIA_NOTE =
   "\n\n(These may or may not be about the question. Use them for names, dates and numbers if they are; if not, answer from what you know. Don't mention this search.)";
+const FIX_PROGRAM =
+  "(This program doesn't compile yet. Write the whole program again in one code block with these mistakes put right and everything else the same. Don't write about the mistakes.)\n";
+const CHECKUP_NOTE =
+  "\n\n(The app went through the whole log for this. Say the most important things first, with their times. If nothing stands out, say so. Don't add problems that aren't here.)";
 /** Asks back about data that it could look up. */
 const ASKS_BACK =
   /\b(could|can|would) you (please )?(tell|provide|clarify|specify|give)|\bare you (asking|interested|looking)|\bI need to know\b/i;
@@ -93,11 +101,24 @@ const ASKS_BACK =
 const DODGED =
   /find_fields|field_stats|find_times|value_at|list_shots|search_guide|search_ftc|exact name|(can|could) search (the|for)|please clarify|need to know (what|which)|need to look at|(what|which) (specific )?(field|time|data)[^.?]{0,30} (are you|you are|would you)|I can (find|provide|look)[^.]{0,60} for you|(provide|share|see) the log|only tell you (what|which) fields|(do not|don't) have the (specific |exact )?value/i;
 
+/** Under a program: what is still wrong with it, or only that it should be checked. */
+const programNote = (mistakes: string[]) =>
+  (mistakes.length > 0
+    ? "\n\n(This probably doesn't compile yet:\n" + mistakes.map((m) => "- " + m).join("\n") + ")"
+    : "") + CHECK_PROGRAM;
+/** Under an answer about the rules: what it said that it didn't read. */
+const doubtNote = (doubts: string[]) =>
+  doubts.length === 0
+    ? ""
+    : "\n\n(Check this in the Competition Manual: " + doubts.slice(0, 4).join(", ") + " wasn't in what Ask read.)";
+
 export default class AskChat {
   private turns: string[] = [];
   private system: string;
   /** The last FTC question, so that a short follow-up is searched together with it. */
   private ftcTopic = "";
+  /** Where the last question was answered from. */
+  private last: "ftc" | "other" = "other";
   /** The last question looked up in Wikipedia, for the same reason. */
   private topic = "";
 
@@ -126,14 +147,23 @@ export default class AskChat {
       onUpdate(update);
       return { ...update, cancelled: false };
     }
+    // Only for where to look: the model reads it as it was typed
+    const meant = this.source.library.spell(question);
+    // "How long can we do it?" after a question about pinning
+    const followUp = this.last === "ftc" && isFollowUp(meant) && mayBeFtc(meant) && this.workOut(meant, null) === "";
+    this.last = "other";
     let head = userTurn(question);
     let turn = head;
     const asked = new Set<string>();
     let retried = false;
     let nudged = false;
+    let factChecked = false;
+    /** The first answer that had something wrong with it, to fall back on. */
+    let before: { text: string; turn: string; wrong: number } | null = null;
+    let codeChecked = false;
     const logOpen = this.source.log.getFieldCount() > 0;
-    const creative = CREATIVE.test(question) && !isOurGame(question);
-    const level = difficulty(question);
+    const creative = CREATIVE.test(question) && !isOurGame(meant);
+    const level = difficulty(meant);
     // The numbers of a log question are looked up, not worked out
     /** What its answer has to start with. */
     let opening = "";
@@ -144,14 +174,19 @@ export default class AskChat {
     const sums = this.workOut(question, update);
     if (sums !== "") onUpdate(update);
     turn += sums;
-    if (sums !== "" && !isOurGame(question)) {
+    const checkup = logOpen && wantsCheckup(question) ? this.checkUp(update) : "";
+    if (checkup !== "") {
+      turn += checkup;
+      onUpdate(update);
+    } else if (sums !== "" && !isOurGame(meant)) {
       // The answer is worked out already
       thought = 0;
     } else if (inFiles !== "" && this.source.files?.isAbout(question)) {
       // "What does my code do?": the file is the answer, the rest would only distract
-    } else if (!creative && isFtcQuestion(question, this.source.library)) {
-      const programs = wantsProgram(question) ? this.findPrograms(question, update) : "";
-      turn += programs === "" ? this.searchLibrary(question, update) : programs;
+    } else if (!creative && (followUp || isFtcQuestion(meant, this.source.library))) {
+      this.last = "ftc";
+      const programs = wantsProgram(meant) ? this.findPrograms(meant, update) : "";
+      turn += programs === "" ? this.searchLibrary(meant, update) : programs;
       if (programs !== "") {
         opening = PROGRAM_START;
         // Thinking first made it stray from the programs that work
@@ -173,7 +208,7 @@ export default class AskChat {
     if (
       update.lookups.length === 0 &&
       !isAboutLog(question, logOpen) &&
-      !isOurGame(question) &&
+      !isOurGame(meant) &&
       !NEEDS_INTERNET.test(question)
     )
       turn = head = userTurn(question + GENERAL);
@@ -185,6 +220,8 @@ export default class AskChat {
         if (badAnswer(update.text)) update.text = BLOCKED_ANSWER;
         onUpdate(update);
       }).catch((error) => {
+        // No room to put the answer right: the first one stays
+        if (before !== null && error instanceof Error && error.message === TOO_MUCH) return before.turn;
         // Its own lookups filled its memory: go back to what the app looked up
         if (turn === start || !(error instanceof Error) || error.message !== TOO_MUCH) throw error;
         return null;
@@ -192,6 +229,12 @@ export default class AskChat {
       if (result === null) {
         turn = start;
         continue;
+      }
+      if (typeof result === "string") {
+        update.text = before!.text;
+        this.turns.push(before!.turn);
+        onUpdate(update);
+        return { ...update, cancelled: false };
       }
       if (badAnswer(visibleText(result.text))) {
         update.text = BLOCKED_ANSWER;
@@ -226,7 +269,7 @@ export default class AskChat {
         !retried &&
         update.lookups.length > 0 &&
         update.lookups.every((l) => l.name === "search_ftc") &&
-        !isOurGame(question) &&
+        !isOurGame(meant) &&
         NOT_THERE.test(said)
       ) {
         retried = true;
@@ -243,7 +286,7 @@ export default class AskChat {
         update.lookups.length === 0 &&
         NO_KNOWLEDGE.test(said) &&
         !isAboutLog(question, logOpen) &&
-        !isOurGame(question) &&
+        !isOurGame(meant) &&
         !NEEDS_INTERNET.test(question)
       ) {
         retried = true;
@@ -270,16 +313,78 @@ export default class AskChat {
         continue;
       }
       if (call === null || update.lookups.length >= MAX_LOOKUPS) {
-        update.text = fixFtcCode(visibleText(result.text));
-        if (opening === PROGRAM_START) update.text += CHECK_PROGRAM;
+        let text = fixFtcCode(visibleText(result.text));
+        let past = turn + pastAnswer(result.text);
+        const isProgram = opening === PROGRAM_START;
+        // Names that the SDK doesn't have, variables that were never made: the model gets one chance to put them right
+        const mistakes = isProgram ? checkCode(text) : [];
+        if (mistakes.length > 0 && !codeChecked) {
+          codeChecked = true;
+          before = { text: text + programNote(mistakes), turn: past, wrong: mistakes.length };
+          const list = mistakes.map((m) => "- " + m).join("\n");
+          update.lookups.push({ name: "check_code", label: "Found mistakes in the program", result: list, ok: true });
+          update.text = "";
+          onUpdate(update);
+          turn = past + userTurn(FIX_PROGRAM + list);
+          continue;
+        }
+        // Numbers and rules that it didn't read come from its memory
+        const readRules = update.lookups.some(
+          (l) => l.name === "search_ftc" && l.ok && /^\[(rules sheet|official)/m.test(l.result)
+        );
+        // Not "who invented the electric motor?": that is searched too, but its answer isn't in the rules
+        const aboutRules = followUp || isOurGame(meant) || /\brobots?\b/i.test(meant);
+        const checksFacts = readRules && aboutRules && !isProgram && !WANTS_CODE.test(question);
+        // Not what it was told not to say
+        const seen = this.turns.join("") + question + turn.slice(head.length);
+        if (checksFacts) text = fixSeason(text, seen);
+        let doubts = checksFacts ? unsupported(text, seen) : [];
+        if (doubts.length > 0) {
+          text = dropRules(text, doubts);
+          doubts = unsupported(text, seen);
+        }
+        if (doubts.length > 0 && !factChecked && result.reason !== "length") {
+          factChecked = true;
+          before = { text: text + doubtNote(doubts), turn: past, wrong: doubts.length };
+          const found = turn.slice(head.length);
+          const which = doubts.slice(0, 4).join(", ");
+          update.lookups.push({
+            name: "check_answer",
+            label: "Checked the numbers in the answer",
+            result: "Not in what it read: " + which + ". So it answered again.",
+            ok: true
+          });
+          head = userTurn(
+            question +
+              "\n(Use only amounts and rule numbers that are in the results below. These are not: " +
+              which +
+              ")"
+          );
+          turn = head + found;
+          continue;
+        }
+        const wrong = isProgram ? mistakes.length : doubts.length;
+        // The second try is only better if less is wrong with it
+        if (before !== null && wrong >= before.wrong && wrong > 0) [text, past] = [before.text, before.turn];
+        else if (isProgram) text += programNote(mistakes);
+        else text += doubtNote(doubts);
+        update.text = text;
         if (result.reason === "length")
           update.text += "\n\n(Stopped here: the answer got too long. Ask it to continue.)";
         if (update.lookups.some((l) => l.name === "search_ftc") && NO_RULE.test(said)) update.text += CHECK_MANUAL;
         if (update.text === "")
           update.text = "I couldn't find an answer to that. Try asking about one thing at a time.";
-        this.turns.push(turn + pastAnswer(result.text));
+        this.turns.push(past);
         onUpdate(update);
         return { ...update, cancelled: false };
+      }
+      if (call.name === "check_run") {
+        // It copies the check-up made for an earlier question
+        const again = this.checkUp(update);
+        turn += again === "" ? result.text + toolResponse("This log has nothing to check.") : again;
+        if (again === "") update.lookups.push({ name: call.name, label: "Checked the run", result: "", ok: false });
+        onUpdate(update);
+        continue;
       }
       if (call.name === "search_files") {
         const again = this.searchFiles(String(call.args.search ?? question), update);
@@ -332,11 +437,11 @@ export default class AskChat {
   }
 
   /** Sums, conversions and dates in the question, worked out before the model answers. */
-  private workOut(question: string, update: AskUpdate): string {
-    const lines = workOut(question);
+  private workOut(question: string, update: AskUpdate | null): string {
+    const lines = [...workOut(question), ...robotMath(question)];
     if (lines.length === 0) return "";
     const text = lines.join("\n");
-    update.lookups.push({ name: "calculate", label: "Worked out the numbers", result: text, ok: true });
+    update?.lookups.push({ name: "calculate", label: "Worked out the numbers", result: text, ok: true });
     return madeCall("calculate", { sum: question.trim() }) + toolResponse(text + SUMS_NOTE);
   }
 
@@ -403,6 +508,15 @@ export default class AskChat {
     return madeCall("search_files", { search: text }) + toolResponse(found);
   }
 
+  /** Goes through the whole log for "what went wrong?". Nothing when the log has none of what it knows. */
+  private checkUp(update: AskUpdate): string {
+    const lines = checkRun(this.source.log, this.source.shots());
+    if (lines.length === 0) return "";
+    const text = lines.join("\n");
+    update.lookups.push({ name: "check_run", label: "Checked the whole run", result: text, ok: true });
+    return madeCall("check_run", {}) + toolResponse(text + CHECKUP_NOTE);
+  }
+
   /** The programs closest to the one asked for, for the model to start from. */
   private findPrograms(question: string, update: AskUpdate): string {
     const text = question.trim();
@@ -418,10 +532,22 @@ export default class AskChat {
   private searchLibrary(question: string, update: AskUpdate): string {
     const text = question.trim();
     // Only a follow-up like "and in teleop?" needs the question before it
-    const followUp = /^(and|what about|how about|why|ok|so)\b/i.test(text) || text.split(/\s+/).length < 4;
-    const search = ((followUp ? this.ftcTopic + " " : "") + text).trim();
-    this.ftcTopic = text;
+    const search = ((isFollowUp(text) ? this.ftcTopic + " " : "") + text).trim();
+    // What it is about stays known for the follow-up after this one
+    this.ftcTopic = search.slice(-160);
     const found = runTool("search_ftc", { search }, this.source);
+    const unknown = this.source.library.unknownRules(text);
+    if (unknown.length > 0) {
+      const { manualVersion } = this.source.library.library;
+      const none = "There is no rule " + unknown.join(" or ") + " in this season's manual (" + manualVersion + ").";
+      update.lookups.push({
+        name: "search_ftc",
+        label: "Looked for rule " + unknown.join(", "),
+        result: none,
+        ok: true
+      });
+      return madeCall("search_ftc", { search }) + toolResponse(none + " Say that, and don't guess what it could say.");
+    }
     update.lookups.push({ name: "search_ftc", label: found.label, result: found.text, ok: found.ok });
     const note = WANTS_CODE.test(text) && found.text.includes("```") ? SHOW_CODE : "";
     return madeCall("search_ftc", { search }) + toolResponse(found.text + note);

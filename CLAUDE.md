@@ -112,7 +112,7 @@ The robot repo's sim runs the real OpModes on a simulated field and writes RLOGs
 ./gradlew.bat :TeamCode:simAuto -Pauto=AutoMax       # or -Pauto=AutoMaxBlue
 ```
 
-With SolversScope open, the log opens in it automatically (the runner writes `%TEMP%/ascope-log-path.txt`, which
+With SolversScope open, the log opens in it automatically (the runner writes `%TEMP%/solversscope-log-path.txt`, which
 SolversScope watches). Per-computer setup:
 - The team robot CAD (`Robot_BioBuzzCad`, "BioBuzz CAD") is bundled in `bundledAssets/` (committed) and required by the build check. `www/layouts/biobuzz-sim.json` names it. Users can still pick another robot with File → Import Robot CAD…; if it is missing, a sim log asks once per session for a robot CAD (see **Robot CAD** below).
 - The tipping-HIVE field (`Field3d_BioBuzzSim`, `Robot_BioBuzzHiveRed/Blue`) comes from the robot repo's

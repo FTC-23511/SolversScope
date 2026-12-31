@@ -177,7 +177,7 @@ into a **component**. Do this **after** parts 3a to 3c work, because it takes re
 
 Our team robot (`Robot_BioBuzzCad`, included in the installer) is the working example. It has a body plus four components: the **turret** (with
 everything that rotates with it), the **hood**, the **intake arm**, and the **pollinator arm**. Copy its layout from
-the `Robot_BioBuzzCad` folder in the robot repo's sim folder (`TeamCode/src/test/java/org/firstinspires/ftc/teamcode/sim`).
+the `Robot_BioBuzzCad` folder in the robot repo's `TeamCode/src/test/java/org/firstinspires/ftc/teamcode/sim/solversscope` folder.
 
 **Terms:**
 
@@ -286,7 +286,7 @@ found.
 
 **Tipping HIVEs (Seattle Solvers sim only):** the sim field with HIVE bars that tip is also built in, so robot-code
 sim runs show the HIVEs tipping with nothing to set up. (To rebuild that field after the robot repo changes, run
-`python3 make_field_model.py`, which is in the robot repo's sim folder (`TeamCode/src/test/java/org/firstinspires/ftc/teamcode/sim`).
+`python3 make_field_model.py`, which is in the robot repo's `TeamCode/src/test/java/org/firstinspires/ftc/teamcode/sim/solversscope` folder.
 It writes a `userAssets` folder: copy the three `Field3d_` / `Robot_` folders it made into SolversScope's
 `userAssets` folder or `lite/static/bundledAssets/`, then restart.)
 

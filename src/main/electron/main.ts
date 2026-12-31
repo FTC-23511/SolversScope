@@ -49,8 +49,6 @@ import { Units } from "../../shared/units";
 import { createUUID, formatDate } from "../../shared/util";
 import DEFAULT_DS_LAYOUT from "../lite/dsLayout";
 import {
-  AKIT_PATH_INPUT,
-  AKIT_PATH_INPUT_PERIOD,
   AKIT_PATH_OUTPUT,
   APP_VERSION,
   DOWNLOAD_CONNECT_TIMEOUT_MS,
@@ -64,6 +62,8 @@ import {
   HUB_DEFAULT_WIDTH,
   INSTALLED_FILES,
   IS_UPDATED,
+  LOG_PATH_INPUT,
+  LOG_PATH_INPUT_PERIOD,
   PREFS_FILENAME,
   RECENT_UNITS_FILENAME,
   RLOG_CONNECT_TIMEOUT_MS,
@@ -4251,22 +4251,22 @@ app.on("open-file", (_, path) => {
   }
 });
 
-// Monitor for AdvantageKit path input
-if (fs.existsSync(AKIT_PATH_INPUT)) {
-  fs.unlinkSync(AKIT_PATH_INPUT);
+// Open logs the robot code's sim has just written
+if (fs.existsSync(LOG_PATH_INPUT)) {
+  fs.unlinkSync(LOG_PATH_INPUT);
 }
 setInterval(() => {
-  if (fs.existsSync(AKIT_PATH_INPUT)) {
-    fs.readFile(AKIT_PATH_INPUT, "utf8", (error, path) => {
+  if (fs.existsSync(LOG_PATH_INPUT)) {
+    fs.readFile(LOG_PATH_INPUT, "utf8", (error, path) => {
       if (error !== null) return;
-      fs.unlinkSync(AKIT_PATH_INPUT);
+      fs.unlinkSync(LOG_PATH_INPUT);
       if (hubWindows.length > 0) {
         hubWindows[0].focus();
         openFilesSmart([path.trim()], hubWindows[0]);
       }
     });
   }
-}, AKIT_PATH_INPUT_PERIOD);
+}, LOG_PATH_INPUT_PERIOD);
 
 // Clean up files on quit
 app.on("quit", () => {

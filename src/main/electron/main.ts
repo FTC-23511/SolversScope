@@ -77,6 +77,7 @@ import {
 } from "./ElectronConstants";
 import StateTracker, { ApplicationState, SatelliteWindowState, WindowState } from "./StateTracker";
 import { VideoProcessor } from "./VideoProcessor";
+import { handleAsk, stopAsk } from "./ask";
 import { getAssetDownloadStatus, startAssetDownloadLoop } from "./assetDownloader";
 import { createAssetFolders, getUserAssetsPath, loadAssets } from "./assetLoader";
 import {
@@ -92,10 +93,9 @@ import {
 import { CinematicMain } from "./cinematicMain";
 import { CinematicServer } from "./cinematicServer";
 import { countInstallOnce } from "./installCount";
-import { copyBundledOwlet } from "./owletStorage";
 import { checkHootIsPro, convertHoot, CTRE_LICENSE_URL } from "./owletInterface";
+import { copyBundledOwlet } from "./owletStorage";
 import { importRobotCad, promptRobotCad } from "./robotCad";
-import { handleAsk, stopAsk } from "./ask";
 import { handleRobotSim, stopRobotSim } from "./robotSim";
 import { listRuns } from "./runsFolder";
 import {
@@ -165,6 +165,11 @@ let downloadAuthFailedOnce: boolean = false;
  * @param data Arbitrary data to include
  * @returns Whether the operation was successful
  */
+/** Why a REVLOG couldn't be converted. The converter's own advice is about updating other programs. */
+function revlogError(error: Error): string {
+  return error.message.replace(/ ?Update @rev-robotics.*$/s, " Update SolversScope to open it.");
+}
+
 function sendMessage(window: BrowserWindow, name: string, data?: any): boolean {
   try {
     windowPorts[window.id].postMessage({ name: name, data: data });
@@ -360,7 +365,7 @@ async function handleHubMessage(window: BrowserWindow, message: NamedMessage) {
             .catch((err: any) => {
               sendMessage(window, "historical-data", {
                 files: [null],
-                error: err.message,
+                error: revlogError(err),
                 uuid: uuid
               });
             });
@@ -565,7 +570,7 @@ async function handleHubMessage(window: BrowserWindow, message: NamedMessage) {
             completedCount++;
             sendIfReady();
           } catch (err: any) {
-            errorMessage = err.message;
+            errorMessage = revlogError(err);
             completedCount++;
             sendIfReady();
           }

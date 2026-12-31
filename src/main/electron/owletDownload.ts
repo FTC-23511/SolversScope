@@ -5,10 +5,10 @@
 // at the root directory of this project.
 
 import { compareVersions } from "compare-versions";
-import download from "download";
 import fs from "fs";
 import crypto from "node:crypto";
 import path from "path";
+import downloadFile from "./downloadFile";
 
 const INDEX_URL = "https://redist.ctr-electronics.com/index.json";
 
@@ -119,7 +119,7 @@ export async function downloadOwletInternal(target: string, platform: string, st
         );
 
         // Download file to temporary location
-        await download(downloadVersion.Urls[owletPlatform], target, { filename: tempFilename });
+        await downloadFile(downloadVersion.Urls[owletPlatform], target, tempFilename);
 
         // Verify hash
         const hash = crypto.createHash("sha1");

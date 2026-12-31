@@ -1,8 +1,8 @@
 {
-  "base": 2,
+  "base": 3,
   "contents": {
-    "electron": "45.3.3",
-    "node_modules": "89e89d968cdd3e43",
+    "electron": "45.8.3",
+    "node_modules": "0133f637fe1874c8",
     "launcher.js": "7dfe3d78f00a50b3",
     "solversscopeProcess.js": "0133fe8dde7e6621",
     "solversscopeSeal.js": "7ae113785c569311",

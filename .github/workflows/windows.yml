@@ -72,6 +72,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
+      - run: npm run check:security
       - run: node getLicenses.mjs
       - run: npm run compile
       - run: npm run test:ask

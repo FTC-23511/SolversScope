@@ -85,7 +85,6 @@ export default (cliArgs) => {
           format: "cjs"
         },
         context: "this",
-        external: ["download"],
         plugins: [typescript()],
         onwarn() {}
       }
@@ -107,7 +106,6 @@ export default (cliArgs) => {
             "http",
             "path",
             "ssh2",
-            "download",
             "tesseract.js",
             "lzma-native",
             "@rev-robotics/revlog-converter"

@@ -5,7 +5,6 @@
 // at the root directory of this project.
 
 import { ChildProcess, spawn } from "child_process";
-import download from "download";
 import { BrowserWindow, app, dialog } from "electron";
 import fs from "fs";
 import crypto from "node:crypto";
@@ -15,6 +14,7 @@ import MatchInfo from "../../shared/MatchInfo";
 import VideoSource from "../../shared/VideoSource";
 import { createUUID, zfill } from "../../shared/util";
 import { VIDEO_CACHE, VIDEO_CACHE_FALLBACK, WINDOW_ICON } from "./ElectronConstants";
+import downloadFile from "./downloadFile";
 import getElectronPlatform from "./getElectronPlatform";
 
 export class VideoProcessor {
@@ -192,9 +192,7 @@ export class VideoProcessor {
     let filenameTemp = "ffmpeg-download";
     let filename = process.platform === "win32" ? "ffmpeg.exe" : "ffmpeg";
     let downloadInfo = this.FFMPEG_DOWNLOAD_INFO[getElectronPlatform()];
-    await download(downloadInfo.url, folder, {
-      filename: filenameTemp
-    });
+    await downloadFile(downloadInfo.url, folder, filenameTemp);
 
     // Verify hash
     let hash = crypto

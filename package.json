@@ -1,7 +1,7 @@
 {
   "name": "solversscope",
   "productName": "SolversScope",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "description": "Robot telemetry application",
   "author": {
     "name": "FTC Team 23511 Seattle Solvers",
@@ -29,6 +29,7 @@
     "test:ask-exam": "rolldown test/ask/askExam.ts --file bundles/test-ask-exam.mjs --format esm --platform node --log-level warn && node bundles/test-ask-exam.mjs",
     "test:ask-general": "rolldown test/ask/askGeneral.ts --file bundles/test-ask-general.mjs --format esm --platform node --log-level warn && node bundles/test-ask-general.mjs",
     "test:update": "rolldown test/update/updateTests.ts --file bundles/test-update.mjs --format esm --platform node --log-level warn && node bundles/test-update.mjs",
+    "check:security": "npm audit --omit=dev --audit-level=moderate",
     "update:base": "node tools/update/base.cjs",
     "update:pack": "npm run compile && node tools/update/packUpdate.mjs",
     "update:publish": "node tools/update/publishUpdate.mjs",
@@ -60,7 +61,6 @@
     "@types/chart.js": "^2.9.38",
     "@types/color-convert": "^2.0.3",
     "@types/compare-versions": "^3.3.0",
-    "@types/download": "^8.0.2",
     "@types/heatmap.js": "2.0.38",
     "@types/jsonfile": "^6.1.2",
     "@types/lzma-native": "^4.0.4",
@@ -74,7 +74,7 @@
     "chart.js": "^4.4.0",
     "color-convert": "^2.0.1",
     "compare-versions": "^6.1.1",
-    "electron": "^45.3.3",
+    "electron": "^45.8.3",
     "electron-builder": "^26.15.3",
     "fuse.js": "^7.0.0",
     "gunzip-file": "^0.1.1",
@@ -101,13 +101,12 @@
     "@types/emscripten": "^1.39.13",
     "@types/ws": "^8.5.13",
     "check-disk-space": "^3.4.0",
-    "download": "^8.0.0",
     "jsonfile": "^6.1.0",
     "lzma-native": "^8.0.6",
     "pngjs": "^7.0.0",
-    "ssh2": "^1.14.0",
+    "ssh2": "^1.17.0",
     "tesseract.js": "^6.0.0",
-    "ws": "^8.18.0"
+    "ws": "^8.23.4"
   },
   "prettier": {
     "printWidth": 120,
@@ -123,6 +122,8 @@
     "publish": [],
     "electronFuses": {
       "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
       "enableEmbeddedAsarIntegrityValidation": true,
       "onlyLoadAppFromAsar": true
     },

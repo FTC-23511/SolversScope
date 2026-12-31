@@ -108,6 +108,7 @@ import {
   SimAutosList
 } from "./simAutos";
 import Updater from "./update/Updater";
+import { openWebLink, secureWindows } from "./windowSecurity";
 
 // Dynamically load lzma-native to handle platforms without prebuilt binaries
 let lzma: typeof import("lzma-native") | null = null;
@@ -514,7 +515,7 @@ async function handleHubMessage(window: BrowserWindow, message: NamedMessage) {
                     resolve();
                     break;
                   } else {
-                    shell.openExternal(CTRE_LICENSE_URL);
+                    openWebLink(CTRE_LICENSE_URL);
                   }
                 }
               });
@@ -740,7 +741,7 @@ async function handleHubMessage(window: BrowserWindow, message: NamedMessage) {
       break;
 
     case "open-link":
-      shell.openExternal(message.data);
+      openWebLink(message.data);
       break;
 
     case "ask-open-sidebar-context-menu":
@@ -2187,7 +2188,7 @@ function downloadSave(files: string[]) {
                     });
                   });
                   if (subFiles) {
-                    const localFolderPath = path.join(savePath, file);
+                    const localFolderPath = path.join(savePath, path.basename(file));
                     if (!fs.existsSync(localFolderPath)) {
                       fs.mkdirSync(localFolderPath, { recursive: true });
                     }
@@ -2195,7 +2196,7 @@ function downloadSave(files: string[]) {
                       if (!(subFile.attrs as Stats).isDirectory() && !subFile.filename.startsWith(".")) {
                         downloadTasks.push({
                           remote: downloadPath + file + "/" + subFile.filename,
-                          local: path.join(localFolderPath, subFile.filename),
+                          local: path.join(localFolderPath, path.basename(subFile.filename)),
                           size: subFile.attrs.size
                         });
                       }
@@ -2209,7 +2210,7 @@ function downloadSave(files: string[]) {
                 let remoteSize = file in downloadFileSizeCache ? downloadFileSizeCache[file] : 0;
                 downloadTasks.push({
                   remote: downloadPath + file,
-                  local: path.join(savePath, file),
+                  local: path.join(savePath, path.basename(file)),
                   size: remoteSize
                 });
               }
@@ -2979,7 +2980,7 @@ function setupMenu() {
         {
           label: "WPILib Documentation",
           click() {
-            shell.openExternal("https://docs.wpilib.org");
+            openWebLink("https://docs.wpilib.org");
           }
         }
       ]
@@ -3017,7 +3018,7 @@ function openGuide(section?: string) {
   guideWindow.setMenu(null);
   guideWindow.once("ready-to-show", () => guideWindow?.show());
   guideWindow.webContents.setWindowOpenHandler((details) => {
-    shell.openExternal(details.url);
+    openWebLink(details.url);
     return { action: "deny" };
   });
   guideWindow.on("closed", () => (guideWindow = null));
@@ -3061,8 +3062,7 @@ function createHubWindow(state?: WindowState, layoutOverride?: any) {
     show: false,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
-      backgroundThrottling: false,
-      webviewTag: true
+      backgroundThrottling: false
     }
   };
 
@@ -3166,7 +3166,7 @@ function createHubWindow(state?: WindowState, layoutOverride?: any) {
 
   // Open docs URLs in browser
   window.webContents.setWindowOpenHandler((details) => {
-    shell.openExternal(details.url);
+    openWebLink(details.url);
     return { action: "deny" };
   });
 
@@ -3525,7 +3525,7 @@ function createExportWindow(
         sendMessage(parentWindow, "cancel-export");
       } else if (typeof event.data === "string") {
         // Help button
-        shell.openExternal(event.data);
+        openWebLink(event.data);
       } else if (typeof event.data === "object") {
         // Confirm
         let exportOptions: ExportOptions = event.data;
@@ -3707,7 +3707,7 @@ function createSatellite(
           break;
 
         case "open-link":
-          shell.openExternal(message.data);
+          openWebLink(message.data);
           break;
 
         default:
@@ -3735,7 +3735,7 @@ function createSatellite(
   });
   satellite.webContents.setWindowOpenHandler((details) => {
     // Open docs URLs in browser
-    shell.openExternal(details.url);
+    openWebLink(details.url);
     return { action: "deny" };
   });
   powerMonitor.on("on-ac", () => sendMessage(satellite, "set-battery", false));
@@ -4104,6 +4104,7 @@ if (process.platform === "linux") {
   }
 }
 
+secureWindows();
 app.whenReady().then(async () => {
   if (IS_UPDATED) {
     // Updates don't carry the documentation pages: show the installer's

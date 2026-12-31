@@ -1,5 +1,6 @@
 // electron-builder beforePack hook: refuse to build an installer that would be missing fields/robots.
 // The official FIRST CAD lives only in lite/static/bundledAssets (gitignored), so a fresh clone can't ship it.
+const { execSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 
@@ -39,6 +40,8 @@ function checkUpdates(root) {
 exports.default = async function (context) {
   const root = path.join(__dirname, "..");
   checkUpdates(root);
+  // Nothing that ships may have a known vulnerability (needs internet)
+  execSync("npm run check:security", { cwd: root, stdio: "inherit" });
   // The Ask tab's engine: only where its process can be sealed off (Apple chip Macs and Windows)
   const engine = {
     "darwin-3": ["mac-arm64/koffi.node"],

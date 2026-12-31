@@ -3806,15 +3806,6 @@
   "What does the Pinpoint use to figure out its position?",
   "What can the OctoQuad read at the same time?"
  ],
- "d50f9be519e6649c": [
-  "What is AdvantageScope?",
-  "What is SolversScope?",
-  "How are AdvantageScope and SolversScope connected?",
-  "What does AdvantageKit do?",
-  "What is AdvantageKit used for?",
-  "What does AdvantageKit record?",
-  "What are the different tools mentioned?"
- ],
  "97a715a102098175": [
   "What is OPR?",
   "What is FTCScout?",
@@ -4120,5 +4111,13 @@
   "What is the best tool when we have a lot of code?",
   "What tool do we need for using special code packs?",
   "When should we switch to the big coding program?"
+ ],
+ "d1fb3e523be879dd": [
+  "What is SolversScope?",
+  "Who made SolversScope?",
+  "What is SolversScope based on?",
+  "What does AdvantageKit do?",
+  "What is AdvantageKit used for?",
+  "What does AdvantageKit record?"
  ]
 }

@@ -248,8 +248,8 @@ All three help the robot know where it is, and Pedro Pathing supports all three.
 - OctoQuad: reads up to 8 encoders at once, and can also work out the position from pods.
 Two dead wheels plugged into motor encoder ports with the hub's IMU also work, and cost less.
 
-## AdvantageScope, AdvantageKit and SolversScope: how are they related?
-AdvantageScope is a free program by FRC team 6328 for looking at robot logs and live data, with graphs and 2D and 3D fields. SolversScope, this app, is built from AdvantageScope by Seattle Solvers for FTC, with the shooter, driving and robot-code simulators added. AdvantageKit is team 6328's logging library for FRC robot code: it records every input so that a match can be replayed.
+## What is SolversScope built from, and what is AdvantageKit?
+SolversScope, this app, is made by Seattle Solvers, FTC team 23511. It is built on an open-source log viewer by Littleton Robotics (FRC team 6328), with FTC features and the shooter, driving and robot-code simulators added. AdvantageKit is team 6328's logging library for FRC robot code: it records every input so that a match can be replayed.
 
 ## What are OPR and FTCScout?
 OPR (Offensive Power Rating) estimates how many points one team adds to its alliance. Match scores are for two teams together, so it is worked out from all matches with least squares. It is a rough guide for scouting: it is unreliable after only a few matches, and it doesn't count for rankings.

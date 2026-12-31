@@ -10,9 +10,9 @@ import fs from "fs";
 import { replacePlugin } from "rolldown/plugins";
 import cleanup from "rollup-plugin-cleanup";
 
-const isWpilib = process.env.ASCOPE_DISTRIBUTION === "WPILIB";
-const isDS = process.env.ASCOPE_DISTRIBUTION === "LITEDS";
-const isLite = process.env.ASCOPE_DISTRIBUTION === "LITE" || isDS;
+const isWpilib = process.env.SOLVERSSCOPE_DISTRIBUTION === "WPILIB";
+const isDS = process.env.SOLVERSSCOPE_DISTRIBUTION === "LITEDS";
+const isLite = process.env.SOLVERSSCOPE_DISTRIBUTION === "LITE" || isDS;
 const licenseHeader =
   "// Copyright (c) 2021-2026 Littleton Robotics\n//\n// Use of this source code is governed by a BSD\n// license that can be found in the LICENSE file\n// at the resources directory of this application.\n";
 

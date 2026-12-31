@@ -185,6 +185,10 @@ else {
   sections.push(...last.sections.filter((s) => ["docs", "gm0", "frc", "sample"].includes(s.source)));
 }
 
+// WPILib's page on drawing swerve modules is about another log viewer
+const otherViewer = sections.findIndex((s) => s.source === "frc" && /Module state visualization/.test(s.title));
+if (otherViewer >= 0) sections.splice(otherViewer, 1);
+
 // ---- Our own pages and numbers
 walk(path.join(here, "rules"), ".md").forEach((file) => markdown("rules", file));
 markdown("basics", path.join(here, "basics.md"));

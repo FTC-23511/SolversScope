@@ -30,7 +30,7 @@ npm start
 npx electron-builder build --mac dmg --arm64
 npx electron-builder build --win nsis --x64
 
-# Publish: GitHub Releases page of FTC-23511/SolversScope (public repo in the team org; the old theBestJavaDev/AdvantageScope URL redirects).
+# Publish: GitHub Releases page of FTC-23511/SolversScope (public repo in the team org).
 # The release asset swap can be done with the REST API and a token kept OUTSIDE the repo at ~/.config/solversscope/github-token (never commit it;
 # there is no gh CLI on the dev Mac): delete the old asset, then POST the new file to uploads.github.com/repos/FTC-23511/SolversScope/releases/<id>/assets?name=<name>.
 # Attach five files: SolversScope-Mac.dmg, SolversScope-Mac.002.dmgpart, SolversScope-Windows.exe, SolversScope-Windows-model.part1 and

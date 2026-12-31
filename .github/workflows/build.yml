@@ -110,7 +110,7 @@ jobs:
       - name: Compile bundles
         run: npm run compile
         env:
-          ASCOPE_DISTRIBUTION: WPILIB
+          SOLVERSSCOPE_DISTRIBUTION: WPILIB
       - name: Upload bundles
         uses: actions/upload-artifact@v7
         with:
@@ -143,11 +143,11 @@ jobs:
       - name: Compile bundles
         run: npm run compile
         env:
-          ASCOPE_DISTRIBUTION: LITE
+          SOLVERSSCOPE_DISTRIBUTION: LITE
       - name: Build documentation
         run: npm run docs:build-embed
         env:
-          ASCOPE_DISTRIBUTION: LITE
+          SOLVERSSCOPE_DISTRIBUTION: LITE
       - name: Prepare artifact (desktop)
         run: |
           mkdir solversscopelite-desktop
@@ -206,13 +206,13 @@ jobs:
       - name: Install Node.js dependencies
         run: npm ci
         env:
-          ASCOPE_DISTRIBUTION: LITEDS
+          SOLVERSSCOPE_DISTRIBUTION: LITEDS
       - name: Compile WebAssembly
         run: npm run wasm:compile
       - name: Compile bundles
         run: npm run compile
         env:
-          ASCOPE_DISTRIBUTION: LITEDS
+          SOLVERSSCOPE_DISTRIBUTION: LITEDS
       - name: Prepare artifact
         run: |
           mkdir docs/build
@@ -477,7 +477,7 @@ jobs:
         shell: bash
         run: npx electron-builder build --publish never --${{ matrix.arch }} -w dir ${{ env.WIN_SIGN_ARGS }}
         env:
-          ASCOPE_DISTRIBUTION: WPILIB
+          SOLVERSSCOPE_DISTRIBUTION: WPILIB
           NODE_OPTIONS: --max-old-space-size=4096
       - name: Prepare artifact
         run: |
@@ -545,7 +545,7 @@ jobs:
       - name: Build app
         run: npx electron-builder build --publish never --${{ matrix.arch }} -m dir
         env:
-          ASCOPE_DISTRIBUTION: WPILIB
+          SOLVERSSCOPE_DISTRIBUTION: WPILIB
           NODE_OPTIONS: --max-old-space-size=4096
       - name: Prepare artifact
         run: |
@@ -599,7 +599,7 @@ jobs:
       - name: Build app
         run: npx electron-builder build -c.electronVersion=37.10.3 --publish never --${{ matrix.arch }} -l dir
         env:
-          ASCOPE_DISTRIBUTION: WPILIB
+          SOLVERSSCOPE_DISTRIBUTION: WPILIB
           NODE_OPTIONS: --max-old-space-size=4096
       - name: Prepare artifact
         run: |

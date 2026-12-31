@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 
 // Constants
-const isDS = process.env.ASCOPE_DISTRIBUTION === "LITEDS";
+const isDS = process.env.SOLVERSSCOPE_DISTRIBUTION === "LITEDS";
 const bundledAssetsPath = "bundledAssets";
 const liteAssetsPath = path.join("lite", "static", "bundledAssets");
 

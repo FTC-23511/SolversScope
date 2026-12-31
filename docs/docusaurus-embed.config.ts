@@ -8,7 +8,7 @@ import type * as Preset from "@docusaurus/preset-classic";
 import type { Config } from "@docusaurus/types";
 import config from "./docusaurus.config";
 
-const isLite = process.env.ASCOPE_DISTRIBUTION === "LITE" || process.env.ASCOPE_DISTRIBUTION === "LITEDS";
+const isLite = process.env.SOLVERSSCOPE_DISTRIBUTION === "LITE" || process.env.SOLVERSSCOPE_DISTRIBUTION === "LITEDS";
 const configEmbed: Config = Object.assign(config, {
   future: Object.assign({}, config.future, {
     experimental_router: "hash"
@@ -44,7 +44,7 @@ const configEmbed: Config = Object.assign(config, {
     },
     announcementBar: isLite
       ? {
-          id: "ascope_lite_warning",
+          id: "solversscope_lite_warning",
           content:
             "This documentation describes the desktop version of SolversScope, which includes some features not available in SolversScope Lite.",
           backgroundColor: "#446ce3",

@@ -20,7 +20,7 @@ from multipart import parse_options_header, MultipartParser
 PORT = 5808
 ROOT = os.path.abspath("static")
 IS_SYSTEMCORE = hasattr(os, "uname") and os.uname().nodename == "robot"
-EXTRA_ASSETS_PATH = "/home/systemcore/ascope_assets" if IS_SYSTEMCORE else os.path.abspath("ascope_assets")
+EXTRA_ASSETS_PATH = "/home/systemcore/solversscope_assets" if IS_SYSTEMCORE else os.path.abspath("solversscope_assets")
 BUNDLED_ASSETS_PATH = os.path.join(ROOT, "bundledAssets")
 ALLOWED_LOG_SUFFIXES = [".wpilog", ".wpilogxz", ".rlog", ".log"]
 ENABLE_FILESYSTEM_ACCESS = IS_SYSTEMCORE or "--enable-file-access" in sys.argv
@@ -215,7 +215,7 @@ if __name__ == "__main__":
 
     # Warn if filesystem access disabled
     if not ENABLE_FILESYSTEM_ACCESS:
-        print("Log downloads and custom asset uploads are currently disabled. Pass \"--enable-file-access\" to override.\nWARNING: When enabled, SolversScope Lite provides unrestricted access to all log files on the host filesystem and upload access to the ascope_assets folder.\n")
+        print("Log downloads and custom asset uploads are currently disabled. Pass \"--enable-file-access\" to override.\nWARNING: When enabled, SolversScope Lite provides unrestricted access to all log files on the host filesystem and upload access to the solversscope_assets folder.\n")
 
     # Start server
     os.chdir(ROOT)

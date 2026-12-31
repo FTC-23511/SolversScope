@@ -50,6 +50,22 @@ if (process.env.MP_BAD_SERVER !== undefined) {
   };
 }
 
+// A private lobby per test run (the players share a parent process): real players never see the test, or change its result
+{
+  const service = OnlineService.get() as any;
+  const original = service.getClient.bind(service);
+  const moved = new WeakSet<object>();
+  service.getClient = async (server = 0) => {
+    const client = await original(server);
+    if (client && !moved.has(client)) {
+      moved.add(client);
+      const channel = client.channel.bind(client);
+      client.channel = (topic: string, options?: unknown) => channel(`test-${process.ppid}-${topic}`, options);
+    }
+    return client;
+  };
+}
+
 // Count every lobby message this player sends and receives (what the Supabase limit counts)
 const counts = { sent: 0, received: 0, byEvent: {} as Record<string, number> };
 for (const name of ["send", "sendToHost"] as const) {

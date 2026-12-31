@@ -5,13 +5,15 @@
 // at the root directory of this project.
 
 /**
- * The Ask tab's model process: prompts in, text out, one at a time. On a Mac it is an Electron utilityProcess; on Windows a
- * sealed Node that sealedModel.ts talks to through its input and output. Keep its imports to fs and path:
+ * The Ask tab's model process: prompts in, text out, one at a time. On a Mac it is an Electron utilityProcess; on Windows
+ * and Linux a sealed Node that sealedModel.ts talks to through its input and output. Keep its imports to fs and path:
  * test/ask/askTests.ts checks that the built file can't reach the network or start programs.
  */
 
+import path from "path";
 import { ASK_CONTEXT } from "../../shared/ask";
 import AskEngine from "./AskEngine";
+import { confine, isRestarted } from "./linuxSeal";
 
 export type ToModel =
   | { t: "generate"; key: string; prompt: string; maxTokens: number }
@@ -28,6 +30,18 @@ const send = (message: FromModel) => {
   if (parent !== undefined) parent.postMessage(message);
   else process.stdout.write("\u0001" + JSON.stringify(message) + "\n");
 };
+
+/** Why the process couldn't be sealed (Linux): every question then gets this instead of an answer. */
+let notSealed: string | null = null;
+if (process.platform === "linux" && !isRestarted()) {
+  try {
+    const holder = { exports: {} as any };
+    process.dlopen(holder, path.join(engineFolder, "koffi.node"));
+    confine(holder.exports, [engineFolder, path.resolve(process.argv[1]), modelPath]);
+  } catch (error) {
+    notSealed = error instanceof Error ? error.message : String(error);
+  }
+}
 
 let engine: AskEngine | null = null;
 let queue: Promise<void> = Promise.resolve();
@@ -46,6 +60,7 @@ function receive(message: ToModel) {
   const { key, prompt, maxTokens } = message;
   queue = queue.then(async () => {
     try {
+      if (notSealed !== null) throw new Error(notSealed);
       if (engine === null) engine = new AskEngine(engineFolder, modelPath, ASK_CONTEXT, option === "--cpu");
       const result = await engine.generate(
         prompt,
@@ -65,6 +80,8 @@ if (parent !== undefined) {
   parent.on("message", (event) => receive(event.data as ToModel));
 } else {
   let pending = "";
+  // Node sets its output up at the first use, which the seal wouldn't allow any more by then
+  void process.stdout;
   process.stdin.setEncoding("utf-8");
   process.stdin.on("data", (data) => {
     const lines = (pending + data).split("\n");

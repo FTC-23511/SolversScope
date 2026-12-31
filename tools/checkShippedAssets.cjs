@@ -42,9 +42,10 @@ exports.default = async function (context) {
   checkUpdates(root);
   // Nothing that ships may have a known vulnerability (needs internet)
   execSync("npm run check:security", { cwd: root, stdio: "inherit" });
-  // The Ask tab's engine: only where its process can be sealed off (Apple chip Macs and Windows)
+  // The Ask tab's engine: only where its process can be sealed off (Apple chip Macs, Windows and 64-bit Linux PCs)
   const engine = {
     "darwin-3": ["mac-arm64/koffi.node"],
+    "linux-1": ["linux-x64/koffi.node", "linux-x64/node"],
     "win32-1": [
       "win-x64/koffi.node",
       "win-x64/node.exe",

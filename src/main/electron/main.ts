@@ -4095,8 +4095,12 @@ process.env["ELECTRON_DISABLE_SECURITY_WARNINGS"] = "true";
 // Silence unhandled promise rejections
 process.on("unhandledRejection", () => {});
 
-// Set WM_CLASS for Linux
 if (process.platform === "linux") {
+  // Chromium turns WebGL off for many Linux graphics drivers (Mesa's software one too, used in virtual machines and WSL),
+  // which left every 3D view blank
+  app.commandLine.appendSwitch("ignore-gpu-blocklist");
+
+  // Set WM_CLASS
   if (DISTRIBUTION === Distribution.WPILib) {
     app.setName("SolversScope (WPILib)");
   } else {
@@ -4138,9 +4142,6 @@ app.whenReady().then(async () => {
   }
   // Check preferences and set theme
   let prefs = DEFAULT_PREFS;
-  if (process.platform === "linux") {
-    prefs.theme = "light";
-  }
   if (!fs.existsSync(PREFS_FILENAME)) {
     jsonfile.writeFileSync(PREFS_FILENAME, prefs);
     nativeTheme.themeSource = solversThemeSource(prefs.theme);

@@ -28,7 +28,7 @@ Apart from the user count and automatic updates, SolversScope runs offline by de
 
 ## Ask
 
-The optional Ask tab answers questions with an AI model that runs on your computer. Ask never contacts any other computer: the model comes with SolversScope's installers, and Ask itself never downloads anything. The model runs in a process that macOS or Windows blocks from the network, your files and other apps, so your questions, the answers and your logs are never sent anywhere, and chats are not saved. If you add your own copy of the Competition Manual, its text is kept only on your computer. The same goes for files you drop into Ask: SolversScope keeps their text on your computer until you remove them there. General facts are looked up in a copy of Wikipedia that comes with SolversScope: the search happens on your computer, and Wikipedia never hears about it.
+The optional Ask tab answers questions with an AI model that runs on your computer. Ask never contacts any other computer: the model comes with SolversScope's installers, and Ask itself never downloads anything. The model runs in a process that macOS, Windows or Linux blocks from the network, your files and other apps, so your questions, the answers and your logs are never sent anywhere, and chats are not saved. If you add your own copy of the Competition Manual, its text is kept only on your computer. The same goes for files you drop into Ask: SolversScope keeps their text on your computer until you remove them there. General facts are looked up in a copy of Wikipedia that comes with SolversScope: the search happens on your computer, and Wikipedia never hears about it.
 
 ## Third-Party Data Collection
 

@@ -416,7 +416,7 @@ help with code, FTC rules ("How many points is a HIVE tip worth?"), the open log
 
 - **Clear chat** erases the chat. Chats are never saved: closing the window or quitting SolversScope erases them too.
 - **The model** comes with SolversScope: it is already inside the Mac app, and the Windows installer adds it when both
-  `SolversScope-Windows-model` files are in the same folder as the installer. If Ask says it is missing on Windows, press
+  `SolversScope-Windows-model` files are in the same folder as the installer. If Ask says it is missing on Windows or Linux, press
   **Choose the model file…** and choose either of those two files (keep them in one folder); SolversScope joins them. Ask never downloads anything.
 - **FTC questions:** Ask searches a library that comes with SolversScope: this season's rules in our own words (from manual
   version TU15, December 24, 2026), FTC Docs, the SDK's sample code, motor and sensor numbers,
@@ -449,10 +449,10 @@ help with code, FTC rules ("How many points is a HIVE tip worth?"), the open log
   and facts can still be wrong.
 - It runs on your computer and can only read the open log, this guide, the FTC library, the offline Wikipedia and the files you gave it. It can't open other files, change anything or use the
   internet.
-- **It is sealed off.** macOS or Windows blocks the model from the internet, your files, other apps and the clipboard before
+- **It is sealed off.** macOS, Windows or Linux blocks the model from the internet, your files, other apps and the clipboard before
   it reads anything. It sees only your question and what SolversScope looks up for it.
-- It needs a Mac with an Apple chip or a 64-bit Windows PC, with 8 GB of memory or more (16 GB is better). On Windows it
-  uses the graphics card when it can, and the processor (slower) when it can't.
+- It needs a Mac with an Apple chip or a 64-bit Windows or Linux PC, with 8 GB of memory or more (16 GB is better). On Windows it
+  uses the graphics card when it can, and the processor (slower) when it can't. On Linux it always uses the processor.
 
 <a id="report"></a>
 

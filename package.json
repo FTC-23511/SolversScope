@@ -8,6 +8,8 @@
     "email": "software@seattlesolvers.com",
     "url": "https://seattlesolvers.com"
   },
+  "homepage": "https://github.com/FTC-23511/SolversScope",
+  "desktopName": "solversscope.desktop",
   "license": "BSD-3-Clause",
   "main": "bundles/launcher.js",
   "scripts": {
@@ -35,7 +37,7 @@
     "update:publish": "node tools/update/publishUpdate.mjs",
     "test:cad": "rolldown test/robotsim/cadParts.test.ts --file bundles/test-cad.mjs --format esm --platform node --log-level warn && node bundles/test-cad.mjs",
     "build": "npm run compile && npm run wasm:compile && npm run docs:build-embed && electron-builder build",
-    "build-linux": "npm run compile && npm run wasm:compile && npm run docs:build-embed && electron-builder build -c.electronVersion=37.10.3",
+    "build-linux": "npm run compile && npm run wasm:compile && npm run docs:build-embed && electron-builder build --linux AppImage deb --x64",
     "fast-build": "npm run compile && npm run wasm:compile && npm run docs:build-embed && electron-builder build --dir",
     "watch": "rolldown -c -w",
     "download-owlet": "rolldown -c --configRunOwletDownload && node runOwletDownload.js",
@@ -48,7 +50,8 @@
     "docs:clear": "cd docs && npm run clear && cd ..",
     "docs:serve": "cd docs && npm run serve && cd ..",
     "postinstall": "cd docs && npm install && cd .. && node getLicenses.mjs && node tesseractLangDownload.mjs && node bundleLiteAssets.mjs && npm run download-owlet",
-    "test:ask-sandbox-windows": "rolldown test/ask/askSandboxWindows.ts --file bundles/test-ask-sandbox-windows.mjs --format esm --platform node --log-level warn && node bundles/test-ask-sandbox-windows.mjs"
+    "test:ask-sandbox-windows": "rolldown test/ask/askSandboxWindows.ts --file bundles/test-ask-sandbox-windows.mjs --format esm --platform node --log-level warn && node bundles/test-ask-sandbox-windows.mjs",
+    "test:ask-sandbox-linux": "rolldown test/ask/askSandboxLinux.ts --file bundles/test-ask-sandbox-linux.mjs --format esm --platform node --log-level warn && node bundles/test-ask-sandbox-linux.mjs"
   },
   "devDependencies": {
     "@babel/preset-env": "^7.26.0",
@@ -262,7 +265,11 @@
         }
       }
     },
+    "toolsets": {
+      "appimage": "1.0.3"
+    },
     "linux": {
+      "syncDesktopName": true,
       "target": [
         "AppImage",
         "snap",
@@ -272,7 +279,24 @@
         "pacman"
       ],
       "icon": "icons/app/app-icons-linux",
-      "category": "Utility"
+      "category": "Utility",
+      "extraResources": [
+        {
+          "from": "SolversScope/linux-${arch}",
+          "to": "SolversScope"
+        },
+        {
+          "from": "bundles/solversscopeProcess.js",
+          "to": "SolversScope/solversscopeProcess.js"
+        },
+        {
+          "from": "data",
+          "to": "SolversScope",
+          "filter": [
+            "data.db"
+          ]
+        }
+      ]
     },
     "flatpak": {
       "runtimeVersion": "22.08",

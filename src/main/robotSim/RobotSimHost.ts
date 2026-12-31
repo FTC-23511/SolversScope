@@ -41,6 +41,7 @@ export function findJava(): string | null {
     }
   } else {
     for (const base of ["/opt", "/usr/local", home]) candidates.push(path.join(base, "android-studio", "jbr"));
+    candidates.push(path.join(home, ".local/share/JetBrains/Toolbox/apps/android-studio/jbr"));
     candidates.push("/snap/android-studio/current/jbr", ...children("/usr/lib/jvm"));
   }
   if (process.env.JAVA_HOME) candidates.splice(2, 0, process.env.JAVA_HOME);

@@ -29,6 +29,9 @@ npm start
 # On Apple Silicon the Windows installer needs Rosetta.
 npx electron-builder build --mac dmg --arm64
 npx electron-builder build --win nsis --x64
+npx electron-builder build --linux AppImage deb --x64   # on Linux (WSL works)
+# Linux needs: the same Electron as the other systems (updates are made for the version in base.json, don't pin another), icons named
+# "<size>x<size>.png", and toolsets.appimage 1.x (the default runtime needs libfuse2, which new Ubuntus don't have).
 
 # Publish: GitHub Releases page of FTC-23511/SolversScope (public repo in the team org).
 # The release asset swap can be done with the REST API and a token kept OUTSIDE the repo at ~/.config/solversscope/github-token (never commit it;
@@ -274,7 +277,7 @@ SolversScope watches). Per-computer setup:
     The model isn't fine-tuned either: that would need outside tools and downloads, which the user turned down.
   - `src/main/ask/solversscopeProcess.ts` (utilityProcess) + `AskEngine.ts`: calls llama.cpp's C API through koffi. Before the model is read, `lockDown` (macOS `sandbox_init`) refuses the
     whole process everything except: reading the engine, the model and macOS's own libraries, and the graphics chip. No network (localhost too), programs, other apps, clipboard, keychain,
-    file writes or user files, and it can't be undone. **No lock, no model:** the engine refuses to run where it can't be locked (Linux says why). Never add an
+    file writes or user files, and it can't be undone. **No lock, no model:** the engine refuses to run where it can't be locked. Never add an
     exception.
   - **Windows seal** (`src/main/ask/windowsSeal.ts`): a running process can't lock itself, so `solversscopeSeal.ts` (utilityProcess) starts the same `solversscopeProcess.js`
     in a shipped `node.exe` born inside an AppContainer with no capabilities (no network, no user files), with child processes refused and a one-process
@@ -282,7 +285,13 @@ SolversScope watches). Per-computer setup:
     container. `sealedModel.ts` grants the container read access to the engine folder and the model, and restarts on the processor alone if the graphics
     driver ends the process before any answer. `solversscopeSeal.ts` runs in Electron, which refuses `koffi.view` (plain Node allows it, so the sandbox test can't notice): only the **Installer check** action tests Ask in the installed app. `npm run test:ask-sandbox-windows -- <engine folder> <model.gguf>` tries the ways out; run it (GitHub
     Actions → **Windows checks**, or push to `windows-test`) after touching the seal, Electron's version, Node's version or the engine.
-    `npm run test:ask-sandbox -- <engine folder> <model.gguf>` tries about 27 ways out, each also run unlocked to prove the attempt itself works. Run it after touching the lock,
+  - **Linux seal** (`src/main/ask/linuxSeal.ts`): `solversscopeSeal.ts` starts the shipped `node` (pinned, x64 only), and `solversscopeProcess.js` seals itself in two steps. `confine`
+    (Landlock) leaves only the engine, the model and the system's libraries readable, then restarts in place (`process.execve`), because Landlock only covers the calling thread and what it
+    starts; the restart also forbids io_uring, which would get around seccomp. `shutForGood` (seccomp, all threads) leaves a short list of system calls after the engine's libraries are loaded and
+    before the model is read. Needs Linux 5.13+. The processor only: graphics drivers need too much of the system. Not hidden: whether a path exists. If a new Node or engine
+    version hangs or stops, find the refused call (`SECCOMP_RET_LOG` in a scratch copy, then `dmesg`) and only allow it if it can't reach anything outside the process.
+    Run `npm run test:ask-sandbox-linux -- <engine folder> <model.gguf>` (4 s) after touching the seal, Node's version or the engine.
+  - macOS: `npm run test:ask-sandbox -- <engine folder> <model.gguf>` tries about 27 ways out, each also run unlocked to prove the attempt itself works. Run it after touching the lock,
     Electron or the engine. A locked process can't open its output file, so test scripts print once before creating the engine.
   - FTC library (`src/hub/ask/library.ts`, lookup `search_ftc`): `www/ask/library.json` (committed) is built by `npm run ask:library -- <ftcdocs clone> <FtcRobotController clone> <gamemanual0/gm0 clone> <frc-docs clone>`
     from `tools/ask/library/` (`rules/*.md` = every manual rule in our own words, `basics.md`, `tools.md` = software teams use such as Pedro Pathing 3, Road Runner, SolversLib, `java.md` = Java for FTC (every code block compiled against the SDK: do that again after editing one), `version.json`), FTC Docs, SDK samples, `MotorCatalog` and `RobotConstants`.

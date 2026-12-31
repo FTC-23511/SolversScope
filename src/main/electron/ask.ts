@@ -82,20 +82,29 @@ function sizeOf(file: string): number {
   }
 }
 
+const WHERE = "Ask only runs on Macs with Apple chips and on 64-bit Windows and Linux PCs.";
+
+/** Linux can seal the model off (ask/linuxSeal.ts) from version 5.13 on. */
+function canSeal(): boolean {
+  if (process.platform !== "linux") return process.platform === "darwin" || process.platform === "win32";
+  const [major, minor] = os.release().split(".").map(Number);
+  return major > 5 || (major === 5 && minor >= 13);
+}
+
 function currentState(error?: string): AskState {
-  // The model only runs where it can be sealed in: macOS (AskEngine.lockDown) and Windows (ask/windowsSeal.ts)
-  if (process.platform !== "darwin" && process.platform !== "win32") {
+  // The model only runs where it can be sealed in: AskEngine.lockDown (macOS), windowsSeal.ts and linuxSeal.ts
+  if (!canSeal()) {
     return {
       s: "unsupported",
-      why: "Ask only runs on Macs with Apple chips and on Windows. SolversScope can't seal the AI model off from the rest of this computer, so it doesn't start it."
+      why:
+        (process.platform === "linux" ? "Ask needs Linux 5.13 or newer. " : WHERE + " ") +
+        "SolversScope can't seal the AI model off from the rest of this computer, so it doesn't start it."
     };
   }
   if (!fs.existsSync(path.join(engineFolder(), "koffi.node"))) {
     return {
       s: "unsupported",
-      why: app.isPackaged
-        ? "Ask only runs on Macs with Apple chips and on Windows."
-        : "The engine isn't here yet. Run: npm run ask:engine"
+      why: app.isPackaged ? WHERE : "The engine isn't here yet. Run: npm run ask:engine"
     };
   }
   if (busy !== null) return busy;
@@ -168,7 +177,7 @@ function ensureProcess(): UtilityProcess {
   // Always the installer's copy: updates never carry the code that seals the model in
   let script = path.join(INSTALLED_FILES, "bundles/solversscopeProcess.js");
   let args = [engineFolder(), modelPath()];
-  if (process.platform === "win32") {
+  if (process.platform === "win32" || process.platform === "linux") {
     // The model runs in a sealed Node outside the app, which this process starts. It can't read inside the app's archive,
     // so the installer keeps a copy of solversscopeProcess.js next to the engine
     // (from source, copy it there now: the installer already has it).

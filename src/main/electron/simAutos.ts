@@ -219,7 +219,8 @@ function runOne(repo: string, auto: SimAuto, onLine: (line: string) => void): Pr
     const child =
       process.platform === "win32"
         ? spawn('"' + script + '"', args, { cwd: repo, env, windowsHide: true, shell: true })
-        : spawn(script, args, { cwd: repo, env });
+        : // Through sh, so it also works when gradlew isn't marked executable (repos committed from Windows)
+          spawn("/bin/sh", [script, ...args], { cwd: repo, env });
     running = child;
     let buffer = "";
     const handle = (chunk: Buffer) => {

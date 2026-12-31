@@ -13,6 +13,7 @@
 
 import fs from "fs";
 import path from "path";
+import { isConfined, shutForGood } from "./linuxSeal";
 import { isSealed } from "./windowsSeal";
 
 /** Matches llama.h of the llama.cpp release named in tools/ask/fetchEngine.mjs (v1.0.0). Check both when updating it. */
@@ -110,6 +111,8 @@ export interface GenerateResult {
 function lockDown(koffi: Native, readable: string[]): boolean {
   // Windows can't lock a running process: it was started inside the seal (windowsSeal.ts), which this checks
   if (process.platform === "win32") return isSealed(koffi);
+  // Linux: it was restarted confined (linuxSeal.ts), and the rest is taken away just before the model is read
+  if (process.platform === "linux") return isConfined();
   if (process.platform !== "darwin") return false;
   const quote = (p: string) => JSON.stringify(fs.realpathSync(p).replace(/^\/System\/Volumes\/Data(?=\/)/, ""));
   const profile = [
@@ -173,8 +176,8 @@ export default class AskEngine {
     };
     // In dependency order, so Windows finds each one already loaded
     koffi.load(find(/^(lib)?ggml-base\.(dll|dylib|so)$/));
-    const ggml = koffi.load(find(/^(lib)?ggml\.[a-z]+\.v.*(dll|dylib|so)$/));
-    const llama = koffi.load(find(/^(lib)?llama\.[a-z]+\.v.*(dll|dylib|so)$/));
+    const ggml = koffi.load(find(/^(lib)?ggml\.([a-z]+\.)?v.*(dll|dylib|so)$/));
+    const llama = koffi.load(find(/^(lib)?llama\.([a-z]+\.)?v.*(dll|dylib|so)$/));
 
     const modelParams = koffi.struct("llama_model_params", MODEL_PARAMS);
     const contextParams = koffi.struct("llama_context_params", CONTEXT_PARAMS);
@@ -210,14 +213,20 @@ export default class AskEngine {
     const f = this.fn;
     f.llama_backend_init();
 
+    if (process.platform === "linux" && !shutForGood(koffi))
+      throw new Error("Ask can't be locked down on this computer, so it doesn't run here.");
     const model = f.llama_model_load_from_file(modelPath, {
       ...f.llama_model_default_params(),
       n_gpu_layers: onlyProcessor ? 0 : -1
     });
     if (model === null) throw new Error("The model file couldn't be read. Remove it and set up Ask again.");
     this.vocab = f.llama_model_get_vocab(model);
+    // Linux only has the processor: one thread per core is quickest (two per core is slower than llama.cpp's usual 4)
+    const available = navigator.hardwareConcurrency;
+    const threads = Math.max(Math.min(4, available), Math.min(10, Math.floor(available / 2)));
     this.context = f.llama_init_from_model(model, {
       ...f.llama_context_default_params(),
+      ...(process.platform === "linux" ? { n_threads: threads, n_threads_batch: threads } : {}),
       n_ctx: contextTokens,
       n_batch: BATCH_TOKENS,
       n_ubatch: BATCH_TOKENS,

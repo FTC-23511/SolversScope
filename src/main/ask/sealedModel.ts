@@ -5,11 +5,12 @@
 // at the root directory of this project.
 
 /**
- * Windows: runs solversscopeProcess.js in a sealed Node (windowsSeal.ts) and passes messages between it and the app. This side is
- * not sealed and never reads the model: it only gives the container permission to read the engine and the model file.
+ * Windows and Linux: runs solversscopeProcess.js in a sealed Node (windowsSeal.ts, linuxSeal.ts) and passes messages between it and
+ * the app. This side is not sealed and never reads the model: on Windows it gives the container permission to read the engine
+ * and the model file, on Linux the new process seals itself before it does anything else.
  */
 
-import { execFileSync } from "child_process";
+import { execFileSync, spawn } from "child_process";
 import path from "path";
 import type { FromModel, ToModel } from "./solversscopeProcess";
 import { Sealed, containerFolder, containerSid, registerContainer, startSealed } from "./windowsSeal";
@@ -47,8 +48,37 @@ export function prepareContainer(koffi: any, readable: [string, string][]): void
   icacls(containerFolder(), "/remove", who, "/t");
 }
 
+type StartArguments = [
+  program: string,
+  args: string[],
+  folder: string,
+  env: { [name: string]: string },
+  onOutput: (data: Buffer) => void,
+  onExit: (code: number, errors: string) => void
+];
+
+/** Linux: an ordinary start with none of the user's settings. The process confines itself first (linuxSeal.ts). */
+function startLinux(...[program, args, folder, , onOutput, onExit]: StartArguments): Pick<Sealed, "write" | "kill"> {
+  const child = spawn(program, args, { cwd: folder, env: {}, stdio: "pipe" });
+  let errors = "";
+  let ended = false;
+  const end = (code: number) => {
+    if (!ended) onExit(code, errors);
+    ended = true;
+  };
+  child.stdout.on("data", onOutput);
+  child.stderr.on("data", (data) => (errors = (errors + data).slice(-4000)));
+  child.stdin.on("error", () => {}); // It ended: "close" says so
+  child.on("error", (error) => {
+    errors += error.message;
+    end(1);
+  });
+  child.on("close", (code) => end(code ?? 1));
+  return { write: (text) => void child.stdin.write(text), kill: () => void child.kill("SIGKILL") };
+}
+
 /**
- * `engineFolder` holds node.exe, koffi and the engine; `script` is solversscopeProcess.js. If the graphics card's driver brings the
+ * `engineFolder` holds node (node.exe), koffi and the engine; `script` is solversscopeProcess.js. If the graphics card's driver brings the
  * model down before it has answered anything, it is started once more on the processor alone.
  */
 export function startModel(
@@ -58,12 +88,15 @@ export function startModel(
   onMessage: (message: FromModel) => void,
   onExit: (code: number, errors: string) => void
 ): SealedModel {
-  const koffi = loadKoffi(engineFolder);
-  prepareContainer(koffi, [
-    [engineFolder, "(OI)(CI)(RX)"],
-    ...(path.dirname(script) === engineFolder ? [] : ([[script, "(RX)"]] as [string, string][])),
-    [modelPath, "(R)"]
-  ]);
+  const linux = process.platform === "linux";
+  const koffi = linux ? null : loadKoffi(engineFolder);
+  if (!linux) {
+    prepareContainer(koffi, [
+      [engineFolder, "(OI)(CI)(RX)"],
+      ...(path.dirname(script) === engineFolder ? [] : ([[script, "(RX)"]] as [string, string][])),
+      [modelPath, "(R)"]
+    ]);
+  }
 
   const env: { [name: string]: string } = {};
   for (const name of ["SystemRoot", "windir", "SystemDrive", "TEMP", "TMP", "LOCALAPPDATA"]) {
@@ -72,17 +105,17 @@ export function startModel(
   }
   const unanswered = new Map<string, ToModel>();
   let answered = false;
-  let onlyProcessor = false;
+  let onlyProcessor = linux;
   let killed = false;
-  let child: Sealed;
+  let child: Pick<Sealed, "write" | "kill">;
 
   const start = () => {
     let pending = "";
     const decoder = new TextDecoder();
     const extra: { [name: string]: string } = onlyProcessor ? { GGML_VK_VISIBLE_DEVICES: "" } : {};
-    child = startSealed(
-      koffi,
-      path.join(engineFolder, "node.exe"),
+    const begin = linux ? startLinux : (...how: StartArguments) => startSealed(koffi, ...how);
+    child = begin(
+      path.join(engineFolder, linux ? "node" : "node.exe"),
       [
         // Node would otherwise look up every folder above the script, which the container may not
         "--preserve-symlinks",

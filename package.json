@@ -32,7 +32,7 @@
     "test:ask-programs": "rolldown test/ask/askPrograms.ts --file bundles/test-ask-programs.mjs --format esm --platform node --log-level warn && node test/ask/compilePrograms.mjs",
     "ask:sdk": "node tools/ask/buildSdkNames.mjs",
     "test:update": "rolldown test/update/updateTests.ts --file bundles/test-update.mjs --format esm --platform node --log-level warn && node bundles/test-update.mjs",
-    "check:security": "npm audit --omit=dev --audit-level=moderate",
+    "check:security": "node tools/checkSecurity.mjs",
     "update:base": "node tools/update/base.cjs",
     "update:pack": "npm run compile && node tools/update/packUpdate.mjs",
     "update:publish": "node tools/update/publishUpdate.mjs",

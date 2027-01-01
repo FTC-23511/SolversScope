@@ -33,8 +33,9 @@ import { BotBrain } from "../../shared/physics/BotBrain";
 import { DEFAULT_TURRET, TurretCalibration } from "../../shared/physics/DriveShooting";
 import { DEFAULT_DRIVETRAIN, DriveState, DrivetrainConfig, stepDrive } from "../../shared/physics/DriveSim";
 import { BIOBUZZ } from "../../shared/physics/GamePresets";
+import { MAX_SHOTS, cleanShot, cleanSnapshot, isCleanId } from "../../shared/physics/MatchMessages";
+import { MatchResult, computeMatchResult } from "../../shared/physics/MatchStats";
 import {
-  FlyingShot,
   IDLE_INPUT,
   MatchInput,
   MatchPhase,
@@ -48,7 +49,6 @@ import {
   encodeInput,
   sameMatchStart
 } from "../../shared/physics/MatchWorld";
-import { MatchResult, computeMatchResult } from "../../shared/physics/MatchStats";
 import { FTC_FIELD } from "../../shared/physics/PhysicsEngine";
 import { ShotLabConfig } from "../../shared/physics/ShotLab";
 import { LobbyChannel, MAX_PLAYERS, OnlineService, getPlayerId } from "./Online";
@@ -129,7 +129,12 @@ const STICK_RATE_SMOOTHING = 0.1;
 function carrySticks(input: MatchInput, rate: number[], age: number): MatchInput {
   const h = Math.min(Math.max(age, 0), STICK_LOOKAHEAD);
   const clamp = (v: number) => Math.max(-1, Math.min(1, v));
-  return { ...input, x: clamp(input.x + rate[0] * h), y: clamp(input.y + rate[1] * h), turn: clamp(input.turn + rate[2] * h) };
+  return {
+    ...input,
+    x: clamp(input.x + rate[0] * h),
+    y: clamp(input.y + rate[1] * h),
+    turn: clamp(input.turn + rate[2] * h)
+  };
 }
 
 export class MultiplayerSession {
@@ -255,12 +260,13 @@ export class MultiplayerSession {
     this.waitEnds = null;
     this.knownMembers.clear();
     lobby.on("snap", (payload: SnapMessage) => this.onSnapshot(payload));
-    lobby.on("shot", (payload: FlyingShot) => {
-      if (!this.isHost) this.match.addShot(payload);
+    lobby.on("shot", (payload: unknown) => {
+      const shot = cleanShot(payload);
+      if (!this.isHost && shot !== null && this.match.shots.length < MAX_SHOTS) this.match.addShot(shot);
     });
     lobby.on("in", (payload: InputMessage) => this.onRemoteInput(payload));
     lobby.on("again", (payload: { id: string }) => {
-      if (this.isHost && typeof payload?.id === "string") this.again.add(payload.id);
+      if (this.isHost && this.match.robots.some((r) => !r.bot && r.id === payload?.id)) this.again.add(payload.id);
     });
     lobby.on("full", (payload: { id: string }) => {
       if (payload?.id === this.myId) {
@@ -487,8 +493,7 @@ export class MultiplayerSession {
   // -------------------------------------------------------------------------------------------
 
   private onSnapshot(message: SnapMessage) {
-    if (typeof message !== "object" || message === null || message.m === undefined || typeof message.host !== "string")
-      return;
+    if (typeof message !== "object" || message === null || message.m === undefined || !isCleanId(message.host)) return;
     if (typeof message.hj === "number" && isFinite(message.hj)) {
       this.claimedHost = { id: message.host, joined: message.hj, at: Date.now() };
       if (message.host !== this.hostId) this.electHost();
@@ -496,16 +501,18 @@ export class MultiplayerSession {
     if (Number.isInteger(message.field) && message.field > 0) this.fieldNo = message.field;
     // Only the host's (during a hand-over another player may still be sending for a moment)
     if (this.isHost || message.host !== this.hostId) return;
+    const snapshot = cleanSnapshot(message.m);
+    if (snapshot === null) return;
     try {
-      this.match.applySnapshot(message.m);
+      this.match.applySnapshot(snapshot);
     } catch (error) {
       console.warn("SolversScope multiplayer: bad snapshot", error);
       return;
     }
-    this.waitLeft = typeof message.wait === "number" ? message.wait : null;
+    this.waitLeft = typeof message.wait === "number" && isFinite(message.wait) ? message.wait : null;
     // Keep our own press until the host has it (it may not have arrived yet)
     const pressed = this.again.has(this.myId);
-    this.again = new Set(Array.isArray(message.again) ? message.again.filter((id) => typeof id === "string") : []);
+    this.again = new Set(Array.isArray(message.again) ? message.again.slice(0, MAX_PLAYERS).filter(isCleanId) : []);
     if (pressed && this.match.phase === "post") this.again.add(this.myId);
     const mine = this.match.robots.find((r) => r.id === this.myId);
     this.match.controlled.clear();
@@ -538,7 +545,9 @@ export class MultiplayerSession {
     }
     robot.input = decodeInput(message.in);
     const rate =
-      Array.isArray(message.sr) && message.sr.length === 3 && message.sr.every((v) => typeof v === "number" && isFinite(v))
+      Array.isArray(message.sr) &&
+      message.sr.length === 3 &&
+      message.sr.every((v) => typeof v === "number" && isFinite(v))
         ? message.sr.map((v) => Math.max(-20, Math.min(20, v)))
         : [0, 0, 0];
     this.remoteSticks.set(robot.slot, { input: robot.input, rate, at: performance.now() / 1000 });
@@ -621,7 +630,10 @@ export class MultiplayerSession {
         }
         // Count the lobby's members, not robots: someone who just joined has no robot until the next tick
         this.fieldNo ??= this.online.freeFieldNumber();
-        const humans = Math.min(MAX_PLAYERS, Math.max(this.lobby.members.length, m.robots.filter((r) => !r.bot).length));
+        const humans = Math.min(
+          MAX_PLAYERS,
+          Math.max(this.lobby.members.length, m.robots.filter((r) => !r.bot).length)
+        );
         this.online.advertise({
           id: this.lobby.lobbyId,
           humans,
@@ -707,7 +719,9 @@ export class MultiplayerSession {
     const ghost = this.advanceGhost(mine.drivetrain, now);
     if (!needed && last !== null && ghost !== null) {
       // Where the host thinks we are: the ghost
-      const headingError = Math.abs(Math.atan2(Math.sin(s.heading - ghost.heading), Math.cos(s.heading - ghost.heading)));
+      const headingError = Math.abs(
+        Math.atan2(Math.sin(s.heading - ghost.heading), Math.cos(s.heading - ghost.heading))
+      );
       needed = Math.hypot(s.x - ghost.x, s.y - ghost.y) > INPUT_POS_ERROR || headingError > INPUT_HEADING_ERROR;
     }
     if (!needed) return;
@@ -716,7 +730,9 @@ export class MultiplayerSession {
     const sr = this.stickRate.map((r) => Math.round(r * 100) / 100);
     // The ghost starts from exactly what the host gets (rounded sticks and rates)
     const sent = { ...mine.input, ...decodeInput(input) };
-    this.ghost = this.match.canMove() ? { state: { ...mine.state }, input: sent, rate: sr, start: now, time: now } : null;
+    this.ghost = this.match.canMove()
+      ? { state: { ...mine.state }, input: sent, rate: sr, start: now, time: now }
+      : null;
     // A button change must arrive even if the uplink is still joining (it then goes over REST); the rest can wait
     this.lobby.sendToHost(
       "in",

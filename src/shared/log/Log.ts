@@ -36,14 +36,15 @@ export default class Log {
   private protoDecoder = new ProtoDecoder();
   private photonDecoder = new PhotonStructDecoder();
 
-  private fields: { [id: string]: LogField } = {};
+  // No prototype: a log or robot can name a field anything, "constructor" and "__proto__" included
+  private fields: { [id: string]: LogField } = Object.create(null);
   private generatedParents: Set<string> = new Set(); // Children of these fields are generated
   private timestampRange: [number, number] | null = null;
   private timestampZero: number | null = null;
   private enableTimestampSetCache: boolean;
   private timestampSetCache: { [id: string]: { keys: string[]; timestamps: number[]; sourceCounts: number[] } } = {};
   private changedFields: Set<string> = new Set();
-  private fieldUnitCache: { [id: string]: string | null } = {};
+  private fieldUnitCache: { [id: string]: string | null } = Object.create(null);
 
   private queuedStructs: QueuedStructure[] = [];
   private queuedStructArrays: QueuedStructure[] = [];
@@ -448,7 +449,7 @@ export default class Log {
 
   /** Organizes the fields into a tree structure. */
   getFieldTree(includeGenerated: boolean = true, prefix: string = ""): { [id: string]: LogFieldTree } {
-    let root: { [id: string]: LogFieldTree } = {};
+    let root: { [id: string]: LogFieldTree } = Object.create(null);
     Object.keys(this.fields).forEach((key) => {
       if (!key.startsWith(prefix)) return;
       if (!includeGenerated && this.isGenerated(key)) return;
@@ -457,7 +458,7 @@ export default class Log {
       splitLogKey(key.slice(key.startsWith("/") ? 1 : 0)).forEach((table) => {
         if (table === "") return;
         if (!(table in position.children)) {
-          position.children[table] = { fullKey: null, children: {} };
+          position.children[table] = { fullKey: null, children: Object.create(null) };
         }
         position = position.children[table];
       });
@@ -1118,7 +1119,7 @@ export default class Log {
   /** Returns a serialized version of the data from this log. */
   toSerialized(): any {
     let result: any = {
-      fields: {},
+      fields: Object.create(null),
       generatedParents: Array.from(this.generatedParents),
       timestampRange: this.timestampRange,
       timestampZero: this.timestampZero,

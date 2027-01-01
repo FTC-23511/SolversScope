@@ -33,6 +33,8 @@ create table if not exists public.lb_players (
   parks integer not null default 0
 );
 
+create index if not exists lb_players_created on public.lb_players (created_at);
+
 create table if not exists public.lb_stats (
   player_id uuid not null references public.lb_players (id) on delete cascade,
   mode text not null check (mode in ('solo', 'multi')),
@@ -110,7 +112,13 @@ begin
   if p_id is null or length(coalesce(p_secret, '')) < 16 or length(p_secret) > 128 then
     raise exception 'bad player';
   end if;
-  insert into public.lb_players (id, secret_hash) values (p_id, h) on conflict (id) do nothing;
+  if not exists (select 1 from public.lb_players where id = p_id) then
+    -- The key is public: cap new players at 300 an hour so a script can't fill the database with fake ones
+    if (select count(*) from public.lb_players where created_at > now() - interval '1 hour') >= 300 then
+      raise exception 'too many new players right now';
+    end if;
+    insert into public.lb_players (id, secret_hash) values (p_id, h) on conflict (id) do nothing;
+  end if;
   select * into p from public.lb_players where id = p_id;
   if p.secret_hash <> h then raise exception 'bad player'; end if;
   return p;

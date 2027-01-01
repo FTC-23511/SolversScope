@@ -9,8 +9,8 @@
  * Specification: https://github.com/wpilibsuite/allwpilib/blob/main/wpiutil/doc/struct.adoc
  */
 export default class StructDecoder {
-  private schemaStrings: { [key: string]: string } = {};
-  private schemas: { [key: string]: Schema } = {};
+  private schemaStrings: { [key: string]: string } = Object.create(null);
+  private schemas: { [key: string]: Schema } = Object.create(null);
   private static textDecoder = new TextDecoder();
 
   addSchema(name: string, schema: Uint8Array): void {

@@ -12,7 +12,7 @@ import { Rotation3d, rotationSequenceToQuaternion } from "../geometry";
 import { BuiltIn3dFields, Config3dField, CoordinateSystem, SolversScopeAssets } from "../SolversScopeAssets";
 import { themeColor } from "../themeColors";
 import { Units } from "../units";
-import { checkArrayType, clampValue } from "../util";
+import { checkArrayType, clampValue, htmlEncode } from "../util";
 import AllianceTags from "./field3d/AllianceTags";
 import makeAxesField from "./field3d/AxesField";
 import makeEvergreenField from "./field3d/EvergreenField";
@@ -1086,7 +1086,7 @@ export default class Field3dRendererImpl implements TabRenderer {
         this.alert.hidden = this.primaryRobotGroup.visible || this.fixedCameraOverrideObj.visible;
         this.alert.innerHTML =
           'Robot pose not available</br>for camera "' +
-          (pov !== null ? "Camera POV" : robotConfig ? robotConfig.cameras[this.cameraIndex].name : "???") +
+          (pov !== null ? "Camera POV" : robotConfig ? htmlEncode(robotConfig.cameras[this.cameraIndex].name) : "???") +
           '".';
       }
 

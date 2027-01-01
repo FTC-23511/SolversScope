@@ -11,7 +11,7 @@ import socketserver
 import os
 import sys
 import json
-import urllib
+import urllib.parse
 import gzip
 import zipfile
 
@@ -25,9 +25,31 @@ BUNDLED_ASSETS_PATH = os.path.join(ROOT, "bundledAssets")
 ALLOWED_LOG_SUFFIXES = [".wpilog", ".wpilogxz", ".rlog", ".log"]
 ENABLE_FILESYSTEM_ACCESS = IS_SYSTEMCORE or "--enable-file-access" in sys.argv
 WEBROOT = ""
+MAX_UPLOAD_BYTES = 1024 * 1024 * 1024  # Far bigger than any robot or field model
+
+
+def resolve_inside(root, relative):
+    """Returns the path of a file inside a folder, or None if the request points anywhere else ("..", an absolute path)."""
+    root = os.path.abspath(root)
+    try:
+        path = os.path.abspath(os.path.join(root, relative))
+        inside = os.path.commonpath([root, path]) == root
+    except ValueError:  # another drive on Windows, or a null character
+        return None
+    return path if inside and "\0" not in path else None
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
+    def _is_cross_site(self):
+        """Whether another website sent this request (browsers always say which site a POST comes from)."""
+        origin = self.headers.get("Origin")
+        return origin is not None and urllib.parse.urlparse(origin).netloc != self.headers.get("Host", "")
+
+    def _content_length(self):
+        """Size of the request's body, or -1 if it isn't given."""
+        length = self.headers.get("Content-Length", "")
+        return int(length) if length.isascii() and length.isdigit() else -1
+
     def _send_response_with_compression(self, status_code, content_type, source_data):
         """Sends a response, compressing it with gzip if the client supports it."""
         use_gzip = "gzip" in self.headers.get("Accept-Encoding", "")
@@ -77,11 +99,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
         # Serve asset files (bundled or extra)
         elif request.path.startswith(WEBROOT + "/assets"):
-            asset_path = urllib.parse.unquote(self.path[len(WEBROOT + "/assets/"):])
-            extra_asset_path = os.path.join(EXTRA_ASSETS_PATH, asset_path)
-            bundled_asset_path = os.path.join(BUNDLED_ASSETS_PATH, asset_path)
-            for path in [extra_asset_path, bundled_asset_path]:
-                if os.path.exists(path) and os.path.isfile(path):
+            asset_path = urllib.parse.unquote(request.path[len(WEBROOT + "/assets/"):])
+            for root in [EXTRA_ASSETS_PATH, BUNDLED_ASSETS_PATH]:
+                path = resolve_inside(root, asset_path)
+                if path is not None and os.path.isfile(path):
                     try:
                         with open(path, 'rb') as f:
                             file_content = f.read()
@@ -119,8 +140,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if ENABLE_FILESYSTEM_ACCESS and "folder" in query and len(query["folder"]) > 0:
                 filename = urllib.parse.unquote(request.path[len(WEBROOT + "/logs/"):])
                 if any(filename.endswith(suffix) for suffix in ALLOWED_LOG_SUFFIXES):
-                    full_path = os.path.join(query["folder"][0], filename)
-                    if os.path.exists(full_path):
+                    full_path = resolve_inside(query["folder"][0], filename)
+                    if full_path is not None and os.path.isfile(full_path):
                         try:
                             with open(full_path, 'rb') as f:
                                 file_content = f.read()
@@ -156,21 +177,27 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):
         request = urllib.parse.urlparse(self.path)
-        if request.path.startswith(WEBROOT + "/uploadAsset") & ENABLE_FILESYSTEM_ACCESS:
+        if self._is_cross_site():
+            self.send_error(403, "Requests from other websites are not allowed")
+        elif not 0 <= self._content_length() <= MAX_UPLOAD_BYTES:
+            self.send_error(413, "Upload is too big, or its size is missing")
+        elif request.path.startswith(WEBROOT + "/uploadAsset") and ENABLE_FILESYSTEM_ACCESS:
             content_type, options = parse_options_header(self.headers.get("Content-Type", ""))
 
             if content_type == "multipart/form-data" and 'boundary' in options:
                 stream = self.rfile
                 boundary = options["boundary"]
-                parser = MultipartParser(stream, boundary, content_length=int(self.headers.get("Content-Length", -1)))
+                parser = MultipartParser(stream, boundary, content_length=self._content_length())
 
                 for part in parser:
                     if part.filename:
-                        if part.filename.lower().endswith(".zip"):
-                            asset_zip = f"{EXTRA_ASSETS_PATH}/{part.filename}"
+                        # The name only: a path could write outside the assets folder
+                        upload_name = os.path.basename(part.filename.replace("\\", "/"))
+                        if upload_name.lower().endswith(".zip") and not upload_name.startswith("."):
+                            asset_zip = f"{EXTRA_ASSETS_PATH}/{upload_name}"
                             part.save_as(asset_zip)
                             temp_path = EXTRA_ASSETS_PATH + "/AS_TEMP/"
-                            asset_path = temp_path + part.filename[:-len(".zip")]  # remove .zip ending
+                            asset_path = temp_path + upload_name[:-len(".zip")]  # remove .zip ending
 
                             with zipfile.ZipFile(asset_zip, "r") as zip_ref:
                                 zip_ref.extractall(asset_path)

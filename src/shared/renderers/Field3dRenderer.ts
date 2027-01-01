@@ -244,11 +244,11 @@ export default class Field3dRenderer implements TabRenderer {
     const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     const winner = final ? (red.total > blue.total ? "red" : blue.total > red.total ? "blue" : null) : null;
     const row = (label: string, key: keyof typeof ours, i: number) =>
-      `<div class="row r${i % 2}"><span class="b">${blue[key]}</span><span class="lbl">${label}</span><span class="r">${
-        red[key]
-      }</span></div>`;
+      `<div class="row r${i % 2}"><span class="b">${Number(
+        blue[key]
+      )}</span><span class="lbl">${label}</span><span class="r">${Number(red[key])}</span></div>`;
     const team = (side: "blue" | "red") => {
-      const total = side === "red" ? red.total : blue.total;
+      const total = Number(side === "red" ? red.total : blue.total);
       const mark = winner === side ? "↑" : "-";
       if (board !== undefined) {
         return `<div class="teams ${side}">${board.teams[side]
@@ -267,8 +267,8 @@ export default class Field3dRenderer implements TabRenderer {
       `<div class="half blue"></div><div class="half red"></div>` +
       `<div class="top"><div class="logo l"><span class="fallback">FIRST<sup>®</sup> TECH CHALLENGE</span><span class="art ftc"></span></div><div class="title">${title} · SolversScope Sim</div>` +
       `<div class="logo r"><span class="fallback"><span class="biobuzz">BIOBUZZ</span><span class="presented">PRESENTED BY <b>RTX</b></span></span><span class="art bb"></span></div></div>` +
-      `<div class="blue big"><div class="name">Blue</div><div class="total">${blue.total}</div></div>` +
-      `<div class="red big"><div class="name">Red</div><div class="total">${red.total}</div></div>` +
+      `<div class="blue big"><div class="name">Blue</div><div class="total">${Number(blue.total)}</div></div>` +
+      `<div class="red big"><div class="name">Red</div><div class="total">${Number(red.total)}</div></div>` +
       (winner !== null
         ? `<div class="winner ${winner}${winner === "blue" ? " left" : ""}">WINNER 🏆</div>`
         : `<div class="winner empty"></div>`) +

@@ -9,8 +9,8 @@
  * Specification: https://github.com/mcm001/photonvision/blob/serde-hashes/photon-serde/README.md#dynamic-decoding
  */
 export default class PhotonStructDecoder {
-  private schemaStrings: { [key: string]: string } = {};
-  private schemas: { [key: string]: Schema } = {};
+  private schemaStrings: { [key: string]: string } = Object.create(null);
+  private schemas: { [key: string]: Schema } = Object.create(null);
   private static textDecoder = new TextDecoder();
 
   getSchemas() {

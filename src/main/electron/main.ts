@@ -46,7 +46,7 @@ import { SourceListConfig, SourceListItemState, SourceListTypeMemory } from "../
 import TabType, { getDefaultTabTitle, getNewTabTypes, getTabAccelerator, getTabIcon } from "../../shared/TabType";
 import { BUILD_DATE, COPYRIGHT, DISTRIBUTION, Distribution } from "../../shared/buildConstants";
 import { Units } from "../../shared/units";
-import { createUUID, formatDate } from "../../shared/util";
+import { createUUID, formatDate, htmlEncode } from "../../shared/util";
 import DEFAULT_DS_LAYOUT from "../lite/dsLayout";
 import {
   AKIT_PATH_OUTPUT,
@@ -70,6 +70,7 @@ import {
   RLOG_DATA_TIMEOUT_MS,
   RLOG_HEARTBEAT_DATA,
   RLOG_HEARTBEAT_DELAY_MS,
+  RLOG_MAX_MESSAGE_BYTES,
   SATELLITE_DEFAULT_HEIGHT,
   SATELLITE_DEFAULT_WIDTH,
   TYPE_MEMORY_FILENAME,
@@ -593,6 +594,7 @@ async function handleHubMessage(window: BrowserWindow, message: NamedMessage) {
                 if (error) {
                   completedCount++;
                   sendIfReady();
+                  return;
                 }
                 const inputStream = Readable.from(compressedBuffer);
                 const decompressor = lzma.createDecompressor();
@@ -706,6 +708,12 @@ async function handleHubMessage(window: BrowserWindow, message: NamedMessage) {
             break;
           } else {
             expectedLength = new DataView(rlogDataArrays[windowId].buffer).getInt32(0) + 4;
+            if (expectedLength < 4 || expectedLength > RLOG_MAX_MESSAGE_BYTES) {
+              // Not an RLOG server (a negative length would also never let this loop end)
+              rlogDataArrays[windowId] = new Uint8Array();
+              rlogSockets[windowId]?.destroy();
+              break;
+            }
             if (rlogDataArrays[windowId].length < expectedLength) {
               break;
             }
@@ -2280,7 +2288,7 @@ function downloadSave(files: string[]) {
                           " (" +
                           skipCount.toString() +
                           " skipped) to <u>" +
-                          savePath +
+                          htmlEncode(savePath) +
                           "</u>";
                       } else {
                         message =
@@ -2289,7 +2297,7 @@ function downloadSave(files: string[]) {
                           " log" +
                           (completeCount === 1 ? "" : "s") +
                           " to <u>" +
-                          savePath +
+                          htmlEncode(savePath) +
                           "</u>";
                       }
                       if (!downloadWindow) return;

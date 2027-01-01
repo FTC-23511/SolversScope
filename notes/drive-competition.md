@@ -41,3 +41,7 @@ nothing restarts until every player presses Play again (`again`, sent to the hos
   tunnel through the 0.25 in walls). `measureMiss` (the aim solver) flies without them on purpose. Without these, balls flew
   through the trays.
 - **Physics checks:** `npm run test:sim` (`test/sim/simTests.ts`). Run it after changing anything in `src/shared/physics/`.
+- **Messages from other players are untrusted** (anyone can join a lobby with the public key). `src/shared/physics/MatchMessages.ts`
+  rebuilds every snapshot and shot from plain numbers and known words before `MatchWorld` sees it (`cleanSnapshot`, `cleanShot`), and
+  `cleanMeta` in `Online.ts` does it for lobby ads. A new field in `MatchSnapshot`, `WorldSnapshot` or `FlyingShot` is dropped until it is
+  added there too. `test:sim` plays a whole match and checks that a real host's messages pass unchanged.

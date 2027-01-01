@@ -413,17 +413,17 @@ export default class DriveSimRenderer implements TabRenderer {
       match === null
         ? ""
         : '<div class="match-banner ' +
-          match.phase +
+          esc(match.phase) +
           '">' +
           '<span class="ms blue">' +
-          match.board.blue.total +
+          Number(match.board.blue.total) +
           "</span>" +
           '<span class="mt">' +
           esc(match.status) +
           (match.phase === "auto" ? " · your robot is driving itself" : "") +
           "</span>" +
           '<span class="ms red">' +
-          match.board.red.total +
+          Number(match.board.red.total) +
           "</span>" +
           '<span class="you ' +
           match.me +

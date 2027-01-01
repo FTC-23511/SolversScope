@@ -13,6 +13,7 @@
 import { robotSimTests } from "./robotSimTests";
 import { PoseSmoother, SMOOTH_SECONDS } from "../../src/hub/multiplayer/PoseSmoother";
 import { centeringExitSpeed } from "../../src/shared/physics/AutoShotCheck";
+import Log from "../../src/shared/log/Log";
 import { planPath } from "../../src/shared/physics/BotBrain";
 import { aimYawDeg, computeSolution, fireShot, stepTurret } from "../../src/shared/physics/DriveShooting";
 import {
@@ -26,6 +27,7 @@ import { simulateFlywheel } from "../../src/shared/physics/FlywheelModel";
 import { BIOBUZZ, cellMouth, hiveAngleFor, hiveSolids } from "../../src/shared/physics/GamePresets";
 import { HOLD_CAPACITY, collectPieces } from "../../src/shared/physics/Intake";
 import {
+  FlyingShot,
   IDLE_INPUT,
   MatchWorld,
   cleanModelName,
@@ -35,6 +37,7 @@ import {
   encodeInput,
   startPose
 } from "../../src/shared/physics/MatchWorld";
+import { cleanShot, cleanSnapshot } from "../../src/shared/physics/MatchMessages";
 import { computeMatchResult } from "../../src/shared/physics/MatchStats";
 import { fitFirstOrder, outputErrorRms, signOutsideRestBand } from "../../src/shared/physics/mechanism/FirstOrderFit";
 import { renderGapReport } from "../../src/shared/physics/mechanism/GapReport";
@@ -1557,6 +1560,88 @@ function check(name: string, ok: boolean, info = "") {
     "a loose ball tossed up under a CELL bounces off its bottom",
     looseTop < 50.3 * IN,
     "highest " + (looseTop / IN).toFixed(1) + " in"
+  );
+}
+
+{
+  console.log("\nHostile data (other players' messages, log names)");
+  const json = (value: unknown) => JSON.parse(JSON.stringify(value));
+  const sorted = (value: unknown): string =>
+    JSON.stringify(value, (_, v) =>
+      typeof v === "object" && v !== null && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v
+    );
+  const host = new MatchWorld(defaultShotLabConfig(), 5);
+  for (let i = 0; i < 4; i++) host.controlled.add(host.addRobot("bot-" + i, true)!.slot);
+  const shots: FlyingShot[] = [];
+  host.onShot = (shot) => shots.push(json(shot));
+  host.startMatch();
+  let honest = true;
+  for (let i = 0; host.phase !== "post"; i++) {
+    host.step(1 / 30);
+    if (i % 30 === 0 || host.phase === "post") {
+      const sent = json(host.toSnapshot());
+      honest &&= sorted(cleanSnapshot(sent)) === sorted(sent);
+    }
+  }
+  check("a real host's snapshots pass the check unchanged", honest);
+  check(
+    "a real host's shots pass the check unchanged",
+    shots.length > 5 && shots.every((shot) => sorted(cleanShot(shot)) === sorted(shot)),
+    shots.length + " shots"
+  );
+
+  const html = '<img src="x">';
+  const good = json(host.toSnapshot());
+  const bad = (change: (s: any) => void) => {
+    const copy = json(good);
+    change(copy);
+    return cleanSnapshot(copy);
+  };
+  check(
+    "a snapshot that isn't one is refused",
+    [null, 1, "x", [], {}].every((v) => cleanSnapshot(v) === null) &&
+      bad((s) => (s.phase = html)) === null &&
+      bad((s) => (s.t = html)) === null &&
+      bad((s) => (s.robots[0].id = html)) === null &&
+      bad((s) => (s.robots[0].st[0] = html)) === null &&
+      bad((s) => (s.robots[1].s = s.robots[0].s)) === null &&
+      bad((s) => s.robots.push(s.robots[0])) === null &&
+      bad((s) => (s.world.h = [])) === null
+  );
+  const text = JSON.stringify(
+    bad((s) => {
+      s.fouls = [html, html];
+      s.finals = [html, html, html, html];
+      s.robots[0].held = s.robots[0].sh = s.robots[0].hi = s.robots[0].tr[0] = html;
+      s.world.h[0][3] = html;
+      s.world.fl[0] = html;
+      s.world.f[0] = html;
+    })
+  );
+  check("text where a number belongs never gets through", text !== "null" && !text.includes("img"));
+  const huge = bad((s) => {
+    s.world.fl = [1e9, 1e9, 1e9, 1e9];
+    s.world.f = new Array(7e4).fill(1);
+  })!;
+  check("huge counts are cut down", huge.world.fl.every((n) => n <= 20) && huge.world.f.length <= 2100);
+  check(
+    "a shot that isn't one is refused",
+    cleanShot(null) === null &&
+      cleanShot({ ...shots[0], path: [] }) === null &&
+      cleanShot({ ...shots[0], path: [0, 0, 0, html] }) === null &&
+      cleanShot({ ...shots[0], final: null }) === null &&
+      cleanShot({ ...shots[0], exitSpeed: html })?.exitSpeed === 0
+  );
+
+  const log = new Log();
+  const names = ["__proto__", "/__proto__/x", "/constructor/x", "constructor", "/toString", "/a/hasOwnProperty/b"];
+  names.forEach((name) => log.putNumber(name, 0, 1));
+  log.getFieldTree();
+  const copy = Log.fromSerialized(json(log.toSerialized()));
+  check(
+    "a log can name a field anything",
+    names.every((name) => log.getFieldKeys().includes(name) && copy.getFieldKeys().includes(name)) &&
+      ({} as any).fullKey === undefined
   );
 }
 

@@ -5,6 +5,9 @@
 // at the root directory of this project.
 
 import { app, session, shell } from "electron";
+import path from "path";
+import { fileURLToPath } from "url";
+import { INSTALLED_FILES } from "./ElectronConstants";
 
 /** What SolversScope's own pages may ask Chromium for. Everything else (camera, microphone, location, USB…) is refused. */
 const ALLOWED_PERMISSIONS = ["clipboard-sanitized-write", "fullscreen", "pointerLock"];
@@ -22,6 +25,21 @@ export function openWebLink(url: unknown) {
   }
 }
 
+/** Whether an address is one of the app's own files: the installer's, or the update's this code came from. */
+function isOwnPage(url: string): boolean {
+  let file: string;
+  try {
+    // Throws for other kinds of addresses. A file on another computer gives a path outside the app
+    file = fileURLToPath(url);
+  } catch {
+    return false;
+  }
+  return [INSTALLED_FILES, path.join(__dirname, "..")].some((folder) => {
+    const inside = path.relative(folder, file);
+    return inside !== "" && !path.isAbsolute(inside) && inside.split(path.sep)[0] !== "..";
+  });
+}
+
 /** Keeps every window on SolversScope's own files, whatever a log, robot or other player sends. Call before any window opens. */
 export function secureWindows() {
   app.on("web-contents-created", (_, contents) => {
@@ -31,7 +49,7 @@ export function secureWindows() {
       return { action: "deny" };
     });
     contents.on("will-frame-navigate", (event) => {
-      if (event.url.startsWith("file:")) return;
+      if (isOwnPage(event.url)) return;
       event.preventDefault();
       openWebLink(event.url);
     });

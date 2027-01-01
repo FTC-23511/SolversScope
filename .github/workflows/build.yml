@@ -10,6 +10,10 @@ on:
   release:
     types: [published]
 
+# Packages and actions run with this token: only the jobs that attach files to a release may write
+permissions:
+  contents: read
+
 env:
   VERSION_SUFFIX: ${{ case(startsWith(github.ref, 'refs/tags/v'), github.ref_name, 'dev') }}
 
@@ -121,6 +125,8 @@ jobs:
 
   compile-lite:
     name: Compile for Lite
+    permissions:
+      contents: write
     if: github.event.release.tag_name != 'updates'
     runs-on: ubuntu-latest
 
@@ -188,6 +194,8 @@ jobs:
 
   compile-lite-ds:
     name: Compile for Lite (DS)
+    permissions:
+      contents: write
     if: github.event.release.tag_name != 'updates'
     runs-on: ubuntu-latest
 
@@ -246,6 +254,8 @@ jobs:
 
   build-win:
     name: Build for Windows (${{ matrix.arch }})
+    permissions:
+      contents: write
     needs: compile-solvers
     runs-on: windows-latest
 
@@ -305,6 +315,8 @@ jobs:
 
   build-mac:
     name: Build for macOS (${{ matrix.arch }})
+    permissions:
+      contents: write
     needs: compile-solvers
     runs-on: macos-latest
 
@@ -369,6 +381,8 @@ jobs:
 
   build-linux:
     name: Build for Linux/${{ matrix.format }} (${{ matrix.arch.electronArch }})
+    permissions:
+      contents: write
     needs: compile-solvers
     runs-on: ubuntu-latest
 
@@ -437,6 +451,8 @@ jobs:
 
   build-wpilib-win:
     name: "WPILib: Build for Windows (${{ matrix.arch }})"
+    permissions:
+      contents: write
     needs: compile-wpilib
     runs-on: windows-latest
 
@@ -499,6 +515,8 @@ jobs:
 
   build-wpilib-mac:
     name: "WPILib: Build for macOS (${{ matrix.arch }})"
+    permissions:
+      contents: write
     needs: compile-wpilib
     runs-on: macos-latest
 
@@ -569,6 +587,8 @@ jobs:
 
   build-wpilib-linux:
     name: "WPILib: Build for Linux (${{ matrix.arch }})"
+    permissions:
+      contents: write
     needs: compile-wpilib
     runs-on: ubuntu-latest
 
@@ -621,6 +641,8 @@ jobs:
 
   finalize-release:
     name: Finalize Release
+    permissions:
+      contents: write
     needs: [build-win, build-mac, build-linux, build-wpilib-win, build-wpilib-mac, build-wpilib-linux]
     if: github.event_name == 'release'
     runs-on: ubuntu-latest
@@ -644,4 +666,4 @@ jobs:
           id: ${{ github.event.release.id }}
           prerelease: false
           replacebody: false
-          body: ''
+          body: ""

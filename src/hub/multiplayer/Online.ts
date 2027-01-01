@@ -26,6 +26,7 @@
  */
 
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
+import { isCleanId } from "../../shared/physics/MatchMessages";
 import { SUPABASE_SERVERS } from "../../shared/supabaseServers";
 
 /**
@@ -133,6 +134,28 @@ export type LobbyAd = {
 };
 
 type OnlineMeta = { v: number; lobby?: LobbyAd };
+
+/** Another player's presence data, kept only as far as it is what this app would send (anyone can put anything there). */
+function cleanMeta(raw: unknown): OnlineMeta {
+  const meta = (typeof raw === "object" && raw !== null ? raw : {}) as { v?: unknown; lobby?: Partial<LobbyAd> | null };
+  const v = typeof meta.v === "number" ? meta.v : -1;
+  const ad = meta.lobby;
+  const isCount = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0;
+  if (typeof ad !== "object" || ad === null || !isCleanId(ad.id) || !isCount(ad.humans) || !isCount(ad.created))
+    return { v };
+  return {
+    v,
+    lobby: {
+      id: ad.id,
+      humans: ad.humans,
+      open: ad.open === true,
+      created: ad.created,
+      playing: ad.playing === true,
+      field: isCount(ad.field) && ad.field < 1e6 ? ad.field : 0,
+      srv: cleanServer(ad.srv)
+    }
+  };
+}
 
 export type OnlineStatus = "off" | "connecting" | "online" | "error";
 
@@ -268,7 +291,7 @@ export class OnlineService {
     this.presence = channel;
     channel.on("presence", { event: "sync" }, () => {
       const state = channel.presenceState<OnlineMeta>();
-      this.metas = Object.values(state).map((list) => list[list.length - 1] as unknown as OnlineMeta);
+      this.metas = Object.values(state).map((list) => cleanMeta(list[list.length - 1]));
       this.count = Object.keys(state).length;
       this.emit();
     });

@@ -200,7 +200,7 @@ export class RobotSim {
   private pathLength = 0;
   private nextFlower = 0;
   /** A ball on its way up the FLOWER arm: when it gets to the intake. */
-  private onArm: number[] = [];
+  private onArm: { at: number; from: Vector3 }[] = [];
   private flights: Flight[] = [];
   private engine: PhysicsEngine;
   private flightAngles = { red: NaN, blue: NaN };
@@ -986,7 +986,7 @@ export class RobotSim {
   private pullFromFlower() {
     const f = this.setup.balls.flower;
     const running = this.pathSpeed(0) > 0.1;
-    while (this.onArm.length > 0 && this.time >= this.onArm[0]) {
+    while (this.onArm.length > 0 && this.time >= this.onArm[0].at) {
       if (running && !this.pathHasRoom()) break;
       this.onArm.shift();
       if (running) this.path.push({ s: 0 });
@@ -1013,9 +1013,9 @@ export class RobotSim {
       ) {
         return;
       }
-      this.world.flowers[i]--;
+      this.world.takeFromFlower(i);
       this.nextFlower = this.time + f.secondsPerBall;
-      this.onArm.push(this.time + f.secondsPerBall);
+      this.onArm.push({ at: this.time + f.secondsPerBall, from: this.world.flowerBottom(i) });
     });
   }
 
@@ -1329,6 +1329,13 @@ export class RobotSim {
       const [ahead, z] = this.pathPoint(b.s);
       return simToLogTranslation<Vector3>([this.x + ahead * c, this.y + ahead * s, z]);
     });
+    // A ball from a FLOWER rides up the arm to where the robot takes it in
+    const [inAhead, inUp] = this.pathPoint(0);
+    const intake: Vector3 = [this.x + inAhead * c, this.y + inAhead * s, inUp];
+    const riding = this.onArm.map(({ at, from }) => {
+      const u = Math.min(1, Math.max(0, 1 - (at - this.time) / this.setup.balls.flower.secondsPerBall));
+      return simToLogTranslation<Vector3>(from.map((v, k) => v + (intake[k] - v) * u * u) as Vector3);
+    });
     return {
       t: this.time,
       pose: [...simToLogTranslation<[number, number]>([this.x, this.y]), simToLogHeading(this.heading)],
@@ -1341,7 +1348,8 @@ export class RobotSim {
       parts: this.parts(),
       pollen: [
         ...this.world.pollenLog(),
-        ...this.flights.map((f) => simToLogTranslation<Vector3>([...f.state.position] as Vector3))
+        ...this.flights.map((f) => simToLogTranslation<Vector3>([...f.state.position] as Vector3)),
+        ...riding
       ],
       held,
       nectarRed: this.world.nectarLog("red"),

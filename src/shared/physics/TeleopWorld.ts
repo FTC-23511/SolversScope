@@ -42,6 +42,8 @@ const BAR_DAMPING_PER_SECOND = 1.2;
 const STOP_RESTITUTION = 0.1;
 const INTEGRATION_STEP = 0.002;
 const GRAVITY_IN = 386.09;
+/** From one POLLEN to the next in a FLOWER (in). */
+const FLOWER_PITCH_IN = 2.8;
 const GRAMS_PER_POUND = 453.592;
 /** Piece masses come from RobotConstants.ts (GAME_PIECES): weigh real pieces and put the numbers there. */
 const POLLEN_GRAMS = GAME_PIECES.pollen.massGrams;
@@ -239,6 +241,8 @@ export class TeleopWorld {
   free: FieldPiece[] = [];
   /** POLLEN left in each FLOWER (index into FLOWER_SITES). */
   flowers: number[] = [4, 4, 4, 4];
+  /** How far each FLOWER's stack still has to fall after losing its lowest POLLEN (in), and how fast it falls (in/s). Only drawn. */
+  private falling = FLOWER_SITES.map(() => ({ drop: 0, v: 0 }));
   /** POLLEN in the robot. */
   held = HOLD_LIMIT;
   nextFlowerTime = -Infinity;
@@ -258,6 +262,7 @@ export class TeleopWorld {
   reset() {
     this.hives = [makeHive("red"), makeHive("blue")];
     this.flowers = [4, 4, 4, 4];
+    this.falling = FLOWER_SITES.map(() => ({ drop: 0, v: 0 }));
     this.held = HOLD_LIMIT;
     this.nextFlowerTime = -Infinity;
     this.seed = 12345;
@@ -291,6 +296,17 @@ export class TeleopWorld {
   /** Puts a POLLEN at rest on the tiles. */
   addFloorPiece(x: number, y: number) {
     this.free.push({ x, y, z: POLLEN_RADIUS, vx: 0, vy: 0, vz: 0 });
+  }
+
+  /** Takes the lowest POLLEN out of a FLOWER; the ones above it fall into place. */
+  takeFromFlower(site: number) {
+    this.flowers[site]--;
+    this.falling[site].drop += FLOWER_PITCH_IN;
+  }
+
+  /** Where a FLOWER's lowest POLLEN lies (sim frame, m). */
+  flowerBottom(site: number): [number, number, number] {
+    return [FLOWER_SITES[site].x, FLOWER_SITES[site].y, FLOWER_STACK_START_IN * IN];
   }
 
   hive(alliance: Alliance): Hive {
@@ -363,6 +379,10 @@ export class TeleopWorld {
   /** Same as `update` for any number of robots (a match): each body says itself whether its wedges are solid. */
   updateBodies(dt: number, bodies: PhysicsRobot[]) {
     if (dt <= 0) return;
+    for (const stack of this.falling) {
+      stack.v = stack.drop === 0 ? 0 : stack.v + GRAVITY_IN * dt;
+      stack.drop = Math.max(0, stack.drop - stack.v * dt);
+    }
     for (const hive of this.hives) {
       this.updateHive(hive, dt);
       this.rollPieces(hive, dt);
@@ -515,7 +535,7 @@ export class TeleopWorld {
           out >= -FLOWER_FROM_WALL_IN &&
           out <= FLOWER_FOOT_DEEP_IN - 2.5
         ) {
-          this.flowers[i]--;
+          this.takeFromFlower(i);
           holder.held++;
           holder.nextFlowerTime = now + FLOWER_PICKUP_PERIOD;
           result.flower = i;
@@ -617,6 +637,11 @@ export class TeleopWorld {
         nectar: kind === 1 ? "red" : kind === 2 ? "blue" : undefined
       });
     }
+    // Another player took one: the rest fall here too (and a ball put back lifts them again)
+    snap.fl.forEach((left, i) => {
+      const stack = this.falling[i];
+      stack.drop = Math.max(0, stack.drop + (this.flowers[i] - left) * FLOWER_PITCH_IN);
+    });
     this.flowers = [...snap.fl];
     this.held = snap.held;
     this.seed = snap.seed;
@@ -633,7 +658,13 @@ export class TeleopWorld {
       if (piece.nectar === undefined) out.push(simToLogTranslation([piece.x, piece.y, piece.z]));
     FLOWER_SITES.forEach((site, i) => {
       for (let k = 0; k < this.flowers[i]; k++) {
-        out.push(simToLogTranslation([site.x, site.y, (FLOWER_STACK_START_IN + k * 2.8) * IN]));
+        out.push(
+          simToLogTranslation([
+            site.x,
+            site.y,
+            (FLOWER_STACK_START_IN + k * FLOWER_PITCH_IN + this.falling[i].drop) * IN
+          ])
+        );
       }
     });
     for (const hive of this.hives) {

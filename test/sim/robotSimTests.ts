@@ -136,6 +136,31 @@ export function robotSimTests(check: Check) {
       braked + " vs " + floated + " RPM after 0.15 s"
     );
   }
+  // At a FLOWER with its arm down, the team robot's ball rides from the bottom of the stack up to the intake
+  {
+    const setup = teamRobot();
+    const sim = new RobotSim(setup, { x: -51.5 * 0.0254, y: -23.392 * 0.0254, headingDeg: 180 }, 1);
+    const arm = (sim as any).byId.get(setup.balls.flower.mechanism);
+    const at = (): number[] => sim.view().pollen[sim.view().pollen.length - 1];
+    const count = sim.view().pollen.length;
+    for (let i = 0; i < 100 && (sim as any).onArm.length === 0; i++) {
+      arm.q = 0;
+      sim.advance(0.005);
+    }
+    const first = at();
+    const during = sim.view().pollen.length;
+    sim.advance(setup.balls.flower.secondsPerBall * 0.8);
+    const later = at();
+    // Log frame: x is -y of the field, y is x of the field
+    check(
+      "a ball taken from a FLOWER rides up the arm, and none disappears",
+      (sim as any).onArm.length === 1 &&
+        during === count &&
+        Math.hypot(first[0] / 0.0254 - 23.39, first[1] / 0.0254 + 68.04) < 1 &&
+        later[1] > first[1] + 0.05,
+      [first, later].map((v) => v.map((n) => (n / 0.0254).toFixed(1)).join(",")).join(" -> ") + `, ${count}/${during} balls`
+    );
+  }
   // An arm too heavy for the motor stays down; a lighter one goes up
   {
     const lift = (loadLb: number) => {

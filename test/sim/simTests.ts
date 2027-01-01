@@ -617,6 +617,29 @@ function check(name: string, ok: boolean, info = "") {
     !fs.readFileSync("src/hub/controllers/RobotSimController.ts", "utf-8").includes("simToLog")
   );
 
+  // Taking a ball: the rest of the stack falls into place, it doesn't jump
+  const heights = () =>
+    staged
+      .pollenLog()
+      .map(toSim)
+      .filter((p) => Math.hypot(p[0] + 68.04, p[1] + 23.39) < 0.3)
+      .map((p) => p[2]);
+  staged.takeFromFlower(0);
+  const atFirst = heights();
+  staged.update(0.05);
+  const falling = heights();
+  settle(staged, 0.3);
+  const landed = heights();
+  check(
+    "a FLOWER's stack falls when its lowest POLLEN is taken",
+    atFirst.length === 3 &&
+      Math.abs(atFirst[0] - 4.2) < 0.01 &&
+      falling[0] < 4.1 &&
+      falling[0] > 1.5 &&
+      Math.abs(landed[0] - 1.4) < 0.01,
+    [atFirst[0], falling[0], landed[0]].map((z) => z.toFixed(2)).join(" -> ")
+  );
+
   // Weight rule: the Java field is tuned so 8 POLLEN tip a bar and 7 do not
   const tipsWith = (n: number) => {
     const w = new TeleopWorld();

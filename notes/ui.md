@@ -26,7 +26,8 @@
   The sign art is drawn in code as a fallback: replace `makeSignCanvas` with the official artwork when it is available.
 - **3D backdrop:** `src/shared/renderers/field3d/SolversArena.ts`: a beach at an orange sunset around every 3D field (and so the
   Drive Competition): sunset sky dome (sun toward -Y in the arena frame, clouds, far islands), moving ocean with the sun's glitter path, a sand
-  island with a foam line and the palms' long shadows, and ~22 procedural palm trees. All procedural shaders/geometry (no image files),
+  island with a foam line and the palms' long shadows, and ~22 procedural palm trees. Bark and leaf texture is drawn in the palm shader from the `surf` vertex attribute
+  (position on the part, kind, id); detail must fade out before it is smaller than a pixel, or the bumps turn into a checkerboard. All procedural shaders/geometry (no image files),
   same look in every theme; each shader does its own filmic curve and haze (`fog: false`). The scene fog is a light warm haze.
 - **Multisim tab (`TabType.MultiField`) / Compare Runs:** up to 3 3D fields side by side in one tab (`MultiFieldController` /
   `MultiFieldRenderer`; each pane wraps a normal `Field3dController` / `Field3dRenderer`, built from the

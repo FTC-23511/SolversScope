@@ -14,8 +14,8 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
  *  - Dome: sunset sky (sun disk + glow, lit stratus clouds, distant island silhouettes on the horizon).
  *  - Ocean: a large plane with moving waves, Fresnel sky reflection and the sun's glitter path.
  *  - Sand: the island, with dry/wet sand, a moving foam line, wind ripples and the palms' long shadows.
- *  - Palms: real geometry (curved ringed trunks, drooping fronds with leaflets, dead fronds, coconuts),
- *    lit from the low sun with leaf translucency, and hazed with distance.
+ *  - Palms: real geometry (curved trunks, drooping fronds with leaflets, dead fronds, coconuts) with bark and
+ *    leaf texture drawn in the shader (ring scars, cracks, lichen; midrib, veins, dry tips), lit from the low sun with leaf translucency, and hazed with distance.
  *
  * Built in WPILib coordinates (Z up, field center at the origin); add `group` to the Z-up group.
  * The sun is toward -Y (behind the field from the default camera), the island center is offset away from it.
@@ -28,6 +28,12 @@ const SUN_XY = new THREE.Vector2(SUN_DIR.x, SUN_DIR.y).normalize();
 const ISLAND_CENTER = new THREE.Vector2(-SUN_XY.x * 11, -SUN_XY.y * 11);
 const ISLAND_RADIUS = 30;
 const MAX_PALMS = 24;
+/** What a palm vertex belongs to (the third number of its "surf" attribute); the palm shader textures each one. */
+const PALM_TRUNK = 0;
+const PALM_LEAF = 1;
+const PALM_DEAD_LEAF = 2;
+const PALM_STALK = 3;
+const PALM_NUT = 4;
 
 /** GLSL shared by every arena shader: noise, the island outline, the sky and a filmic curve. */
 const COMMON_GLSL = `
@@ -477,34 +483,34 @@ export default class SolversArena {
           .addScaledVector(leanDir, lean * Math.pow(t, 1.7))
           .addScaledVector(swayDir, sway * Math.sin(t * Math.PI) * 0.5 * t);
 
-      // Trunk: tapered tube with bark rings (darker bands in the vertex color)
+      // Trunk: tapered tube (the shader adds the bark: surf = turns around, meters up, kind, tree number)
       {
         const rings = 40;
         const sides = 12;
         const pos: number[] = [];
         const col: number[] = [];
+        const surf: number[] = [];
         const idx: number[] = [];
         const baseColor = new THREE.Color().setRGB(range(0.3, 0.38), range(0.24, 0.28), 0.19);
         for (let i = 0; i <= rings; i++) {
           const t = i / rings;
           const c = trunkAt(t);
-          const tangent = trunkAt(Math.min(1, t + 0.01)).sub(trunkAt(Math.max(0, t - 0.01))).normalize();
+          const tangent = trunkAt(Math.min(1, t + 0.01))
+            .sub(trunkAt(Math.max(0, t - 0.01)))
+            .normalize();
           const side = new THREE.Vector3().crossVectors(tangent, up).normalize();
           if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
           const other = new THREE.Vector3().crossVectors(side, tangent).normalize();
           const radius = 0.2 * (1 - 0.4 * t) + 0.16 * Math.exp(-t * height * 2.5);
-          const ringPhase = (t * height) / 0.11;
-          const band = 0.78 + 0.22 * Math.pow(Math.abs(Math.sin(ringPhase * Math.PI)), 0.4);
           for (let j = 0; j <= sides; j++) {
             const a = (j / sides) * Math.PI * 2;
-            const bump = 1 + 0.06 * Math.pow(Math.abs(Math.sin(ringPhase * Math.PI)), 3);
             const p = c
               .clone()
-              .addScaledVector(side, Math.cos(a) * radius * bump)
-              .addScaledVector(other, Math.sin(a) * radius * bump);
+              .addScaledVector(side, Math.cos(a) * radius)
+              .addScaledVector(other, Math.sin(a) * radius);
             pos.push(p.x, p.y, p.z);
-            const k = band * (0.9 + 0.1 * Math.sin(a * 3 + i));
-            col.push(baseColor.r * k, baseColor.g * k, baseColor.b * k);
+            col.push(baseColor.r, baseColor.g, baseColor.b);
+            surf.push(j / sides, t * height, PALM_TRUNK, palmIndex);
           }
         }
         for (let i = 0; i < rings; i++) {
@@ -519,7 +525,7 @@ export default class SolversArena {
         g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
         g.setIndex(idx);
         g.computeVertexNormals();
-        g.setAttribute("leaf", new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3), 1));
+        g.setAttribute("surf", new THREE.Float32BufferAttribute(surf, 4));
         trunkGeos.push(g);
       }
 
@@ -529,9 +535,7 @@ export default class SolversArena {
       if (palmIndex < MAX_PALMS) {
         const tanElev = SUN_DIR.z / Math.hypot(SUN_DIR.x, SUN_DIR.y);
         const len = Math.min(top.z / tanElev, 60);
-        this.palmShadows.push(
-          new THREE.Vector4(base.x, base.y, top.x - SUN_XY.x * len, top.y - SUN_XY.y * len)
-        );
+        this.palmShadows.push(new THREE.Vector4(base.x, base.y, top.x - SUN_XY.x * len, top.y - SUN_XY.y * len));
       }
 
       // Coconuts
@@ -543,31 +547,36 @@ export default class SolversArena {
         const n = g.attributes.position.count;
         const col = new Float32Array(n * 3);
         const c = rand() < 0.5 ? [0.28, 0.2, 0.08] : [0.22, 0.26, 0.08];
-        for (let k = 0; k < n; k++) col.set(c, k * 3);
+        const surf = new Float32Array(n * 4);
+        for (let k = 0; k < n; k++) {
+          col.set(c, k * 3);
+          surf.set([0, 0, PALM_NUT, i], k * 4);
+        }
         g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-        g.setAttribute("leaf", new THREE.Float32BufferAttribute(new Float32Array(n), 1));
+        g.setAttribute("surf", new THREE.BufferAttribute(surf, 4));
         g.deleteAttribute("uv");
         nutGeos.push(g);
       }
 
-      // Fronds
+      // Fronds (surf = base to tip 0..1, edge to edge -1..1, kind, a number per leaflet)
       const frondCount = Math.floor(range(14, 20));
       const pos: number[] = [];
       const col: number[] = [];
-      const leaf: number[] = [];
+      const surf: number[] = [];
       const idx: number[] = [];
-      const addTri = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, color: THREE.Color) => {
+      type Uv = [number, number];
+      const addTri = (points: THREE.Vector3[], uvs: Uv[], color: THREE.Color, kind: number, id: number) => {
         const i0 = pos.length / 3;
-        pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
         for (let k = 0; k < 3; k++) {
+          pos.push(points[k].x, points[k].y, points[k].z);
           col.push(color.r, color.g, color.b);
-          leaf.push(1);
+          surf.push(uvs[k][0], uvs[k][1], kind, id);
         }
         idx.push(i0, i0 + 1, i0 + 2);
       };
-      const addQuad = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3, color: THREE.Color) => {
-        addTri(a, b, c, color);
-        addTri(a, c, d, color);
+      const addQuad = (points: THREE.Vector3[], uvs: Uv[], color: THREE.Color, kind: number, id: number) => {
+        addTri([points[0], points[1], points[2]], [uvs[0], uvs[1], uvs[2]], color, kind, id);
+        addTri([points[0], points[2], points[3]], [uvs[0], uvs[2], uvs[3]], color, kind, id);
       };
       for (let f = 0; f < frondCount + 3; f++) {
         const dead = f >= frondCount; // a few brown fronds hanging down the trunk
@@ -594,13 +603,28 @@ export default class SolversArena {
         }
         // Rachis (thin ribbon)
         for (let s = 0; s < steps; s++) {
-          const side = new THREE.Vector3().crossVectors(dirs[s], up).normalize().multiplyScalar(0.025 * (1 - s / steps));
+          const side = new THREE.Vector3()
+            .crossVectors(dirs[s], up)
+            .normalize()
+            .multiplyScalar(0.025 * (1 - s / steps));
+          const u0 = s / steps;
+          const u1 = (s + 1) / steps;
           addQuad(
-            rachis[s].clone().add(side),
-            rachis[s].clone().sub(side),
-            rachis[s + 1].clone().sub(side),
-            rachis[s + 1].clone().add(side),
-            green.clone().multiplyScalar(1.2)
+            [
+              rachis[s].clone().add(side),
+              rachis[s].clone().sub(side),
+              rachis[s + 1].clone().sub(side),
+              rachis[s + 1].clone().add(side)
+            ],
+            [
+              [u0, 1],
+              [u0, -1],
+              [u1, -1],
+              [u1, 1]
+            ],
+            green.clone().multiplyScalar(1.2),
+            PALM_STALK,
+            f
           );
         }
         // Leaflets: both sides, V-shaped, drooping, longest in the middle
@@ -629,15 +653,41 @@ export default class SolversArena {
             const tip = at.clone().addScaledVector(ld, len);
             tip.z -= len * 0.3;
             const shade = green.clone().multiplyScalar(range(0.8, 1.15));
-            addQuad(at.clone().add(wdir.clone().multiplyScalar(0.5)), at.clone().sub(wdir.clone().multiplyScalar(0.5)), mid.clone().sub(wdir), mid.clone().add(wdir), shade);
-            addTri(mid.clone().add(wdir), mid.clone().sub(wdir), tip, shade);
+            const kind = dead ? PALM_DEAD_LEAF : PALM_LEAF;
+            const id = (f * 7 + k * 2 + (sgn + 1) / 2) % 97;
+            const half = wdir.clone().multiplyScalar(0.5);
+            const midA = mid.clone().add(wdir);
+            const midB = mid.clone().sub(wdir);
+            addQuad(
+              [at.clone().add(half), at.clone().sub(half), midB, midA],
+              [
+                [0, 1],
+                [0, -1],
+                [0.5, -1],
+                [0.5, 1]
+              ],
+              shade,
+              kind,
+              id
+            );
+            addTri(
+              [midA, midB, tip],
+              [
+                [0.5, 1],
+                [0.5, -1],
+                [1, 0]
+              ],
+              shade,
+              kind,
+              id
+            );
           }
         }
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
       g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-      g.setAttribute("leaf", new THREE.Float32BufferAttribute(leaf, 1));
+      g.setAttribute("surf", new THREE.Float32BufferAttribute(surf, 4));
       g.setIndex(idx);
       g.computeVertexNormals();
       leafGeos.push(g);
@@ -649,15 +699,18 @@ export default class SolversArena {
       vertexColors: true,
       uniforms: this.uniforms,
       vertexShader: `
-        attribute float leaf;
+        attribute vec4 surf;
         uniform float time;
         varying vec3 vColor;
         varying vec3 vNormal;
         varying vec3 vPos;
         varying vec3 vCam;
         varying float vLeaf;
+        varying vec4 vSurf;
         void main() {
           vec3 p = position;
+          float leaf = step(0.5, surf.z) * step(surf.z, 3.5); // leaves and stalks, not trunks or coconuts
+          vSurf = surf;
           // Breeze: leaves flutter a little, more toward the tips (higher off the trunk axis = more)
           if (leaf > 0.5) {
             float ph = dot(p.xy, vec2(0.7, 0.4));
@@ -678,19 +731,104 @@ export default class SolversArena {
         varying vec3 vPos;
         varying vec3 vCam;
         varying float vLeaf;
+        varying vec4 vSurf;
+
+        /** Value noise that repeats every "turns" cells in x, so the bark has no seam around the trunk. */
+        float barkNoise(vec2 p, float turns) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          float x0 = mod(i.x, turns);
+          float x1 = mod(i.x + 1.0, turns);
+          return mix(mix(hash12(vec2(x0, i.y)), hash12(vec2(x1, i.y)), u.x),
+                     mix(hash12(vec2(x0, i.y + 1.0)), hash12(vec2(x1, i.y + 1.0)), u.x), u.y);
+        }
+
+        /** Tilts a normal by a height (meters) that varies over the surface. */
+        vec3 bumpNormal(vec3 n, vec3 p, float h) {
+          vec3 dx = dFdx(p);
+          vec3 dy = dFdy(p);
+          vec3 r1 = cross(dy, n);
+          vec3 r2 = cross(n, dx);
+          float det = dot(dx, r1);
+          vec3 grad = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
+          return normalize(abs(det) * n - grad + n * 1e-12);
+        }
+
         void main() {
           vec3 n = normalize(vNormal);
           if (!gl_FrontFacing) n = -n;
+
+          // Texture: a color multiplier/tint and a bump height per part. Fine detail fades out before it gets
+          // smaller than a pixel (px = meters per pixel), so far palms do not shimmer.
+          vec3 albedo = vColor;
+          float bump = 0.0;
+          float px = length(fwidth(vPos));
+          float acrossPx = fwidth(vSurf.y);
+          float kind = vSurf.z;
+          if (kind < 0.5) {
+            // Bark: uneven ring scars where old fronds fell off, upright fiber cracks, stains and lichen
+            float up = vSurf.y + vSurf.w * 17.0;
+            float turn = vSurf.x;
+            float wobble = barkNoise(vec2(turn * 6.0, up * 3.0), 6.0) * 0.05 + barkNoise(vec2(turn * 24.0, up * 14.0), 24.0) * 0.016;
+            float ring = (up + wobble + vnoise(vec2(up * 2.5, vSurf.w)) * 0.09) / 0.105; // uneven spacing
+            float f = fract(ring);
+            float ringTone = hash12(vec2(floor(ring), 3.0 + vSurf.w));
+            float scar = smoothstep(0.0, 0.1, f) * (1.0 - smoothstep(0.8, 1.0, f)); // 0 in the groove
+            scar = mix(1.0, scar, 0.35 + 0.65 * barkNoise(vec2(turn * 8.0, floor(ring) + 0.5), 8.0)); // some grooves are worn away
+            float fiber = barkNoise(vec2(turn * 72.0, up * 9.0), 72.0);
+            float crack = smoothstep(0.7, 0.9, barkNoise(vec2(turn * 54.0, up * 7.0), 54.0));
+            float stain = barkNoise(vec2(turn * 5.0, up * 1.1), 5.0);
+            float lichen = smoothstep(0.62, 0.8, barkNoise(vec2(turn * 9.0, up * 5.0), 9.0) * 0.7 + fiber * 0.3);
+            float ringFade = 1.0 - smoothstep(0.025, 0.08, px);
+            float fineFade = 1.0 - smoothstep(0.006, 0.025, px);
+            float tone = mix(0.85, mix(0.5, 1.0, scar) * (0.84 + 0.32 * ringTone), ringFade);
+            tone *= mix(1.0, (0.72 + 0.56 * fiber) * (1.0 - 0.35 * crack), fineFade);
+            tone *= 0.72 + 0.56 * stain;
+            albedo *= tone * 1.12;
+            albedo = mix(albedo, vec3(0.36, 0.37, 0.29) * (0.7 + 0.5 * fiber), lichen * 0.45);
+            bump = scar * (0.5 + 0.5 * f) * 0.014 * ringFade + (fiber * 0.004 - crack * 0.003) * fineFade;
+          } else if (kind < 2.5) {
+            // Leaflets: pale midrib, fine veins along the blade, yellowing patches and dry tips
+            float along = vSurf.x;
+            float across = vSurf.y;
+            float id = vSurf.w;
+            float dead = step(1.5, kind);
+            float fineFade = 1.0 - smoothstep(0.12, 0.5, acrossPx);
+            float veinFade = 1.0 - smoothstep(0.03, 0.09, acrossPx); // veins are 0.22 apart
+            float rib = 1.0 - smoothstep(0.07, 0.07 + max(0.12, acrossPx), abs(across));
+            float vein = 0.5 + 0.5 * cos(across * 28.0 + vnoise(vec2(along * 6.0, id)) * 1.5);
+            float patches = vnoise(vec2(along * 7.0 + id * 5.3, across * 1.2 + id));
+            float speck = vnoise(vec2(along * 60.0 + id, across * 7.0));
+            float age = hash12(vec2(id, 7.0));
+            albedo *= 0.78 + 0.44 * patches;
+            albedo *= mix(1.0, (0.76 + 0.34 * vein) * (0.85 + 0.3 * speck), veinFade);
+            albedo = mix(albedo, albedo * vec3(1.9, 1.35, 0.8), smoothstep(0.55, 0.9, patches) * age * (1.0 - dead));
+            float dry = smoothstep(0.72 + 0.2 * age, 1.0, along + 0.12 * (speck - 0.5)) * (1.0 - dead);
+            albedo = mix(albedo, vec3(0.27, 0.17, 0.07), dry * 0.8);
+            albedo = mix(albedo, albedo * vec3(1.9, 1.7, 1.5) + 0.01, rib * 0.6 * fineFade);
+            bump = ((1.0 - across * across) * 0.005 + vein * 0.0012 + rib * 0.002) * veinFade;
+          } else if (kind < 3.5) {
+            // Stalk: woody and yellower near the trunk, with streaks along it
+            float streak = vnoise(vec2(vSurf.x * 30.0 + vSurf.w, vSurf.y * 4.0));
+            albedo *= 0.75 + 0.5 * streak;
+            albedo = mix(vec3(0.24, 0.17, 0.07) * (0.7 + 0.6 * streak), albedo, smoothstep(0.0, 0.35, vSurf.x));
+          } else {
+            // Coconut husk
+            albedo *= 0.7 + 0.6 * vnoise(vec2(atan(n.y, n.x) * 9.0, vPos.z * 25.0));
+          }
+          n = bumpNormal(n, vPos, bump);
+
           vec3 toP = vPos - vCam;
           float dist = length(toP);
           vec3 v = toP / dist;
           float diff = max(dot(n, sunDir), 0.0);
           float sky = 0.5 + 0.5 * n.z;
           vec3 light = SUN_COLOR * diff * 1.4 + vec3(0.2, 0.12, 0.2) * sky * 0.8 + vec3(0.3, 0.14, 0.06) * (1.0 - sky) * 0.5;
-          vec3 c = vColor * light;
+          vec3 c = albedo * light;
           // Leaves glow when the sun shines through them
           float through = pow(max(dot(v, sunDir), 0.0), 6.0) * vLeaf;
-          c += vColor * vec3(3.0, 1.5, 0.2) * through * 1.6;
+          c += albedo * vec3(3.0, 1.5, 0.2) * through * 1.6;
           // Rim light on edges facing the sun
           float rim = pow(1.0 - abs(dot(n, -v)), 3.0) * pow(max(dot(v, sunDir), 0.0), 2.0);
           c += SUN_COLOR * rim * 0.35;

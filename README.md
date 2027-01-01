@@ -133,4 +133,12 @@ codesign --force --deep --sign - /Applications/SolversScope.app && xattr -cr /Ap
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): how to contribute
 - [`CLAUDE.md`](CLAUDE.md): developer guide to the code layout and conventions
 
+## License
+
+SolversScope is open source under the [GNU AGPL, version 3 or later](LICENSE). You may use, change and share it, but if you
+share a changed version, or let people use one over a network, you must offer them its source code under the same license.
+
+It is based on software by Littleton Robotics, whose BSD license notice is in [`LICENSE`](LICENSE) and must stay. Libraries,
+the AI model and reference texts keep their own licenses, listed in [`licenses/`](licenses).
+
 For questions, feedback, or support, contact FTC Team 23511 Seattle Solvers at **software@seattlesolvers.com**.

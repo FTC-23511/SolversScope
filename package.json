@@ -8,7 +8,7 @@
     "email": "software@seattlesolvers.com",
     "url": "https://seattlesolvers.com"
   },
-  "license": "BSD-3-Clause",
+  "license": "AGPL-3.0-or-later",
   "main": "bundles/launcher.js",
   "scripts": {
     "start": "electron bundles/main.js",
@@ -42,7 +42,7 @@
     "fast-build": "npm run compile && npm run wasm:compile && npm run docs:build-embed && electron-builder build --dir",
     "watch": "rolldown -c -w",
     "download-owlet": "rolldown -c --configRunOwletDownload && node runOwletDownload.js",
-    "format": "license-check-and-add add -f file-header-config.json && prettier --write .",
+    "format": "license-check-and-add add -f file-header-config.json -r \" & FTC Team 23511 Seattle Solvers\" \"an AGPL-3.0-or-later\" && prettier --write .",
     "check-format": "license-check-and-add check -f file-header-config.json && prettier --check .",
     "wasm:compile": "node wasmCompile.mjs",
     "docs:start": "cd docs && npm run start && cd ..",
@@ -120,7 +120,7 @@
   },
   "build": {
     "appId": "org.seattlesolvers.solverscope",
-    "copyright": "Copyright © 2021-2026 FTC Team 23511 Seattle Solvers",
+    "copyright": "Copyright © 2026 FTC Team 23511 Seattle Solvers; portions © 2021-2026 Littleton Robotics",
     "npmRebuild": false,
     "publish": [],
     "electronFuses": {

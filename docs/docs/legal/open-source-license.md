@@ -4,6 +4,10 @@ sidebar_position: 1
 
 # Open Source License
 
+SolversScope is free software under the [GNU Affero General Public License](https://www.gnu.org/licenses/agpl-3.0.html), version 3 or (at your option) any later version. Copyright (c) 2021-2026 FTC Team 23511 Seattle Solvers & Littleton Robotics.
+
+It is based on software by Littleton Robotics, used under the following license.
+
 Copyright (c) 2021-2026 Littleton Robotics. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without

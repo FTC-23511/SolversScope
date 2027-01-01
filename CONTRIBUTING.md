@@ -28,3 +28,7 @@ npm run ask:engine
 npm run compile
 npm start
 ```
+
+## License
+
+By contributing, you agree that your work is shared under SolversScope's license, the [GNU AGPL, version 3 or later](LICENSE).

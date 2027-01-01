@@ -10,6 +10,7 @@
     "src/hub/dataSources/ftcdashboard/configTypes.ts"
   ],
   "license": "file-header.txt",
+  "regexIdentifier": "##",
   "licenseFormats": {
     "js|ts|mjs|tsx|swift|c|h|metal": {
       "append": "",

@@ -19,6 +19,7 @@
  */
 
 import { Alliance, BIOBUZZ, HiveCell, hiveSolids, simToLogTranslation } from "./GamePresets";
+import { FIELD_HALF_IN } from "./PhysicsEngine";
 import { FieldPiece, NECTAR_RADIUS, POLLEN_RADIUS, PhysicsRobot, SolidBox, stepPieces } from "./PiecePhysics";
 import { GAME_PIECES } from "./RobotConstants";
 
@@ -69,12 +70,12 @@ const CELL_HALF_WIDTH_IN = 10.07;
 export const TIP_GRAMS = 186;
 
 // FLOWERs (BioBuzzField)
-const FIELD_HALF_IN = 72;
 const FLOWER_ALONG_IN = 23.392;
 export const FLOWER_FROM_WALL_IN = 2.629;
 export const FLOWER_FOOT_ALONG_IN = 5.951;
 export const FLOWER_FOOT_DEEP_IN = 5.013;
-const FLOWER_STACK_START_IN = 1.83;
+/** Center of the lowest POLLEN: it is smaller than the bottom ring's hole, so it lies on the tiles (field CAD). */
+const FLOWER_STACK_START_IN = 1.4;
 
 // Robot intake (BioBuzzSimConfig CAD_* / WEDGE_*), robot frame, inches
 const INTAKE_MOUTH_FORWARD_IN = 6.8;

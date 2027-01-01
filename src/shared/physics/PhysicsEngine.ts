@@ -166,10 +166,16 @@ export interface SimulationOptions {
 
 const INCH = 0.0254;
 
-/** Standard FTC field: 12 ft x 12 ft inside the perimeter, origin at center. */
+/**
+ * Field center to the inside of the perimeter wall (in), from FIRST's field CAD; the robot code uses the same. Not the 72 of
+ * "12 ft": that put everything measured from a wall 1.3 in too far out.
+ */
+export const FIELD_HALF_IN = 70.674;
+
+/** Standard FTC field, origin at center. */
 export const FTC_FIELD: FieldGeometry = {
-  halfX: 72 * INCH,
-  halfY: 72 * INCH,
+  halfX: FIELD_HALF_IN * INCH,
+  halfY: FIELD_HALF_IN * INCH,
   // Verify against the current game manual / your field; perimeter height is configurable.
   wallHeight: 12 * INCH
 };
@@ -413,7 +419,12 @@ export class PhysicsEngine {
     for (const solid of this.field.solids ?? []) {
       const contact = solidContact(solid, state.position, r);
       if (contact === null) continue;
-      planes.push({ surface: "element", normal: contact.normal, distance: contact.distance, restitution: solid.restitution });
+      planes.push({
+        surface: "element",
+        normal: contact.normal,
+        distance: contact.distance,
+        restitution: solid.restitution
+      });
     }
 
     const betaT = this.piece.tangentialRestitution ?? 0.2;

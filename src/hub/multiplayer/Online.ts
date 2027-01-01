@@ -41,7 +41,7 @@ export const SERVER_COUNT = SERVERS.length;
 const BAD_SERVER_MS = 5 * 60 * 1000;
 
 /** Bumped when the message format changes, so old and new builds never share a lobby. */
-export const PROTOCOL = 8;
+export const PROTOCOL = 9;
 export const MAX_PLAYERS = 4;
 
 const STORAGE = {

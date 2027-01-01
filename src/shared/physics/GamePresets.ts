@@ -10,12 +10,12 @@
  *
  * SIM FIELD FRAME (used by Shot Lab / Drive Competition): origin at the field center, viewed from the
  * audience: +X toward the BLUE alliance wall (right), +Y away from the audience (toward the rear
- * wall), +Z up. Red alliance wall is x = -72 in. If your robot code uses a different FTC field
+ * wall), +Z up. Red alliance wall is x = -70.674 in. If your robot code uses a different FTC field
  * frame, rotate its poses into this one before comparing.
  */
 
 import { FieldSolid, makeBox, makePrism } from "./FieldSolids";
-import type { TargetMouth } from "./PhysicsEngine";
+import { FIELD_HALF_IN, type TargetMouth } from "./PhysicsEngine";
 import { DRIVETRAIN, GAME_PIECES, LOOSE_BALLS } from "./RobotConstants";
 import type { Vector3 } from "./vector";
 
@@ -222,7 +222,9 @@ export function hiveBarSolids(alliance: Alliance, angle: number): FieldSolid[] {
   const wallTop = ridge - CELL_ROOF_SLOPE * (w - rh);
   const t = TRAY_THICKNESS;
   const name = alliance + "-hive";
-  const solids: FieldSolid[] = [makeBox(name + "-beam", -w, w, -CELL_NEAR, CELL_NEAR, floor - t, floor, angle, origin, e)];
+  const solids: FieldSolid[] = [
+    makeBox(name + "-beam", -w, w, -CELL_NEAR, CELL_NEAR, floor - t, floor, angle, origin, e)
+  ];
   for (const side of [1, -1]) {
     const cell = name + (side > 0 ? "-rear" : "-audience");
     const near = side > 0 ? CELL_NEAR : -CELL_MOUTH_DISTANCE;
@@ -383,10 +385,10 @@ function flower(id: string, x: number, y: number): PresetTarget {
   };
 }
 
-const HALF = 72 * IN;
+const HALF = FIELD_HALF_IN * IN;
 /** Wall to pose point for a robot backed against its wall (the back plate touching it). */
 const START_BACK = (DRIVETRAIN.lengthIn / 2 - DRIVETRAIN.frameCenterAheadIn + 0.15) * IN;
-const FLOWER_INSET = 3 * IN; // flowers hang on the perimeter wall; inset is an estimate
+const FLOWER_INSET = 2.629 * IN; // wall to the FLOWER's axis, from the field CAD
 
 // HIVE frame base bars and FLOWER feet: the solid parts a robot can't drive through, from the robot repo's BioBuzzField
 // (FRAME_BAR_IN/OUT, FRAME_FOOT_Y, FLOWER_ALONG, FLOWER_FOOT_*). The frame is two floor bars joined by sloped legs and a
@@ -466,12 +468,12 @@ export const BIOBUZZ: GamePreset = {
     }
   ],
   cells: [cell("red", "rear"), cell("red", "audience"), cell("blue", "rear"), cell("blue", "audience")],
-  // One FLOWER on each wall, on the tile seam 2 tiles from the corner (Fig 9-2 / 9-4), rotationally symmetric
+  // One FLOWER on each wall, near the tile seam 2 tiles from the corner (Fig 9-2 / 9-4), rotationally symmetric
   flowers: [
-    flower("flower-rear", -24 * IN, HALF - FLOWER_INSET),
-    flower("flower-blue", HALF - FLOWER_INSET, 24 * IN),
-    flower("flower-audience", 24 * IN, -HALF + FLOWER_INSET),
-    flower("flower-red", -HALF + FLOWER_INSET, -24 * IN)
+    flower("flower-rear", -FLOWER_ALONG, HALF - FLOWER_INSET),
+    flower("flower-blue", HALF - FLOWER_INSET, FLOWER_ALONG),
+    flower("flower-audience", FLOWER_ALONG, -HALF + FLOWER_INSET),
+    flower("flower-red", -HALF + FLOWER_INSET, -FLOWER_ALONG)
   ],
   zones: [
     // LOADING ZONE: ~23 in x 11 in against the alliance's wall (Fig 9-2, 9-3)
@@ -560,7 +562,7 @@ export const BIOBUZZ: GamePreset = {
   estimates: [
     "POLLEN / NECTAR mass, drag, Magnus and bounce (not in the manual: weigh and film real pieces)",
     "Perimeter wall height (12 in, from the am-0481 kit)",
-    "FLOWER inset from the wall and the CELL opening footprint (from figures)"
+    "CELL opening footprint (from figures)"
   ]
 };
 

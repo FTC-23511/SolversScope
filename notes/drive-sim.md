@@ -12,6 +12,7 @@
     `simLive.ts` (one driving tab owns the live clock). Logs to `/SolversSim/RobotSim`. Runs only with a gamepad connected; unplugging stops the OpMode.
   - Link = JSON lines on the JVM's stdin/stdout: in `s` (sensors), `pad`, `init`, `start`, `stop`; out `hello`, `ready`, `out` (motor/servo commands),
     `state`, `tel`, `log`, `fatal`. Closing stdin ends the JVM.
+  - `RobotSimView` (pose, balls, HIVEs, shot trail) is already in the log's field frame: log it as it is. Turning it again put the robot and balls 90 degrees around the field from the HIVEs.
   - Conventions: inches/degrees/lb in the setup, SI in the engine. `flip` false = the shaft turning counter-clockwise (looking at it) moves the mechanism
     in its `MECHANISM_KINDS` positive direction. Servos: the part is at `atPos` when the pulse is `atUs`. CAD part = turn about `cad.pivot`, carried by `cad.on`.
   - Each motor/servo has its own specs: `DevicePort.model` = catalog id (`MotorCatalog.ts`), "custom" (numbers in `spec`) or "" (not chosen: it doesn't turn).

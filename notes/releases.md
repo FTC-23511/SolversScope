@@ -37,3 +37,6 @@ npm run downloads            # or: npm run downloads -- owner/repo   (GITHUB_TOK
   - `solversscopeProcess.js` / `solversscopeSeal.js` always come from the installer, so an update can't weaken Ask's seal. Ask itself still contacts nothing.
   - The launcher can't be updated: keep it tiny. The private key is `~/.config/solversscope/update-key.pem`: never commit, print or replace it (the public half is built into every installer).
   - `updates` must stay a pre-release, or the README's `releases/latest` links break.
+- **Overrides** in `package.json` and `docs/package.json` force safe versions of packages that only build the app or the docs, because
+  electron-builder and Docusaurus still ask for vulnerable ones. `tar` 8 needs Node 22 or newer. When either tool updates, remove its
+  overrides and run `npm audit`; keep only what is still needed. `html-minifier-terser` (docs) has no safe version yet.
